@@ -1,0 +1,15 @@
+{
+  "name": "dependencies",
+  "http_status": 200,
+  "command": "/home/cyberbount/PY_APP/.venv/bin/python -m pip check",
+  "result": {
+    "execution_time": 0.6171178817749023,
+    "partial_results": false,
+    "return_code": 0,
+    "stderr": "",
+    "stdout": "No broken requirements found.\n",
+    "success": true,
+    "timed_out": false,
+    "timestamp": "2026-12-24T05:28:41.840363"
+  }
+}

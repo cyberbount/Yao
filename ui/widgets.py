@@ -1,11 +1,48 @@
 """Small dashboard widgets driven only by recorded tasks and actual volumes."""
 
+import os
+import shutil
+import tempfile
 from datetime import date, timedelta
 from pathlib import Path
 
-from PySide6.QtCore import QRectF, QStorageInfo, Qt
-from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPen
-from PySide6.QtWidgets import QFrame, QLabel, QVBoxLayout, QWidget
+from PySide6.QtCore import QPointF, QRectF, QStorageInfo, Qt
+from PySide6.QtGui import (
+    QAction,
+    QColor,
+    QIcon,
+    QLinearGradient,
+    QPainter,
+    QPainterPath,
+    QPen,
+    QPixmap,
+)
+from PySide6.QtWidgets import QFrame, QLabel, QLineEdit, QVBoxLayout, QWidget
+
+_VIRTUAL_FS = {
+    "tmpfs",
+    "devtmpfs",
+    "proc",
+    "sysfs",
+    "squashfs",
+    "cgroup",
+    "cgroup2",
+    "overlay",
+    "nsfs",
+    "tracefs",
+    "debugfs",
+    "securityfs",
+    "pstore",
+    "autofs",
+    "rpc_pipefs",
+    "mqueue",
+    "hugetlbfs",
+    "configfs",
+    "fusectl",
+    "binfmt_misc",
+    "devpts",
+    "efivarfs",
+}
 
 
 def format_bytes(value):
@@ -16,32 +53,76 @@ def format_bytes(value):
         number /= 1024
 
 
-def volumes():
+def _posix_volumes():
     result = {}
-    candidates = list(QStorageInfo.mountedVolumes())
+    temp_prefix = tempfile.gettempdir().rstrip("/") + "/"
+    skip_prefixes = (
+        "/usr/",
+        "/sys/",
+        "/proc/",
+        "/dev/",
+        "/Docker/",
+        "/mnt/wsl",
+        "/snap/",
+        temp_prefix,
+    )
+    candidates = []
+    mounts = Path("/proc/mounts")
+    if mounts.is_file():
+        for line in mounts.read_text(encoding="utf-8", errors="replace").splitlines():
+            parts = line.split()
+            if len(parts) < 3:
+                continue
+            mount_point = parts[1].replace("\\040", " ")
+            fs_type = parts[2]
+            if fs_type in _VIRTUAL_FS:
+                continue
+            candidates.append(mount_point)
+    else:
+        candidates.append("/")
+
+    root_dev = Path("/").stat().st_dev
     for letter in "abcdefghijklmnopqrstuvwxyz":
-        path = Path("/mnt") / letter
-        if path.is_dir():
-            candidates.append(QStorageInfo(str(path)))
-    for volume in candidates:
-        volume.refresh()
-        path = volume.rootPath()
-        if path.startswith(("/usr/", "/sys/", "/proc/", "/dev/", "/tmp/", "/mnt/wsl")):
+        drive = Path("/mnt") / letter
+        try:
+            if drive.is_dir() and drive.stat().st_dev != root_dev:
+                candidates.append(str(drive))
+        except OSError:
+            continue
+
+    for path in candidates:
+        if path.startswith(skip_prefixes):
             continue
         if path.startswith("/run/") and not path.startswith("/run/media/"):
             continue
+        try:
+            if not Path(path).is_dir():
+                continue
+            usage = shutil.disk_usage(path)
+        except OSError:
+            continue
+        if usage.total <= 0:
+            continue
+        result[path] = {
+            "path": path,
+            "label": path,
+            "total": usage.total,
+            "free": usage.free,
+        }
+    return [result[path] for path in sorted(result)]
+
+
+def volumes():
+    if os.name == "posix":
+        return _posix_volumes()
+    result = {}
+    for volume in QStorageInfo.mountedVolumes():
+        volume.refresh()
+        path = volume.rootPath()
         fs = bytes(volume.fileSystemType()).decode(errors="replace")
         if not volume.isValid() or not volume.isReady() or volume.bytesTotal() <= 0:
             continue
-        if fs in {
-            "tmpfs",
-            "devtmpfs",
-            "proc",
-            "sysfs",
-            "squashfs",
-            "cgroup",
-            "cgroup2",
-        }:
+        if fs in _VIRTUAL_FS:
             continue
         result[path] = {
             "path": path,
@@ -130,3 +211,50 @@ class ActivityChart(QWidget):
                 Qt.AlignmentFlag.AlignCenter,
                 "Chưa có tác vụ hoàn tất trong 7 ngày qua",
             )
+
+
+def _eye_icon(revealed: bool) -> QIcon:
+    """Render a vector eye icon (open or crossed-out) for password toggles."""
+    pixmap = QPixmap(20, 20)
+    pixmap.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(pixmap)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
+    pen = QPen(QColor("#777174"), 1.7)
+    pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+    pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+    painter.setPen(pen)
+    path = QPainterPath()
+    path.moveTo(2.5, 10.0)
+    path.cubicTo(5.5, 5.2, 14.5, 5.2, 17.5, 10.0)
+    path.cubicTo(14.5, 14.8, 5.5, 14.8, 2.5, 10.0)
+    painter.drawPath(path)
+    painter.drawEllipse(QPointF(10.0, 10.0), 2.5, 2.5)
+    if revealed:
+        slash_pen = QPen(QColor("#70263D"), 1.9)
+        slash_pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+        painter.setPen(slash_pen)
+        painter.drawLine(QPointF(3.5, 16.0), QPointF(16.5, 4.0))
+    painter.end()
+    return QIcon(pixmap)
+
+
+def attach_password_toggle(edit: QLineEdit) -> QAction:
+    """Attach an embedded show/hide password eye action to a QLineEdit."""
+    edit.setEchoMode(QLineEdit.EchoMode.Password)
+    action = QAction(_eye_icon(False), "Hiện mật khẩu", edit)
+    action.setToolTip("Hiện hoặc ẩn mật khẩu")
+
+    def toggle() -> None:
+        showing = edit.echoMode() == QLineEdit.EchoMode.Normal
+        if showing:
+            edit.setEchoMode(QLineEdit.EchoMode.Password)
+            action.setIcon(_eye_icon(False))
+            action.setText("Hiện mật khẩu")
+        else:
+            edit.setEchoMode(QLineEdit.EchoMode.Normal)
+            action.setIcon(_eye_icon(True))
+            action.setText("Ẩn mật khẩu")
+
+    action.triggered.connect(toggle)
+    edit.addAction(action, QLineEdit.ActionPosition.TrailingPosition)
+    return action

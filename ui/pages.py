@@ -57,6 +57,10 @@ def dashboard(w):
     hero_actions.addWidget(
         w.button("↺ Khôi phục dữ liệu", lambda: w.navigate(2), busy=True)
     )
+    w.device_inspector_button = w.button(
+        "🖥 Chi tiết thiết bị & USB", w._open_device_inspector, busy=True
+    )
+    hero_actions.addWidget(w.device_inspector_button)
     hero_row.addLayout(hero_actions)
     layout.addWidget(hero)
 
@@ -277,6 +281,13 @@ def settings(w):
     w.clear_passwords = QCheckBox("Xóa ô mật khẩu sau mỗi tác vụ")
     w.clear_passwords.setChecked(w.store.setting("clear_passwords", True))
     inside.addWidget(w.clear_passwords)
+    inside.addWidget(
+        QLabel("Google OAuth Client ID (tùy chọn đăng nhập Google)", objectName="muted")
+    )
+    w.google_client_id_edit = QLineEdit()
+    w.google_client_id_edit.setPlaceholderText("Dán Desktop Client ID (*.apps.googleusercontent.com)…")
+    w.google_client_id_edit.setText(w.store.setting("google_client_id"))
+    inside.addWidget(w.google_client_id_edit)
     w.save_settings_button = w.button("Lưu cài đặt", w._save_settings, primary=True)
     inside.addWidget(w.save_settings_button)
     w.settings_status = note(inside, "")

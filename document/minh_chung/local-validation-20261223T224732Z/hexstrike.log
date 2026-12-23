@@ -1,0 +1,484 @@
+2026-12-24 05:47:33,171 - hexstrike_server - INFO - 🔧 Process pool worker 0 started
+2026-12-24 05:47:33,172 - hexstrike_server - INFO - 🔧 Process pool worker 1 started
+2026-12-24 05:47:33,173 - hexstrike_server - INFO - 🔧 Process pool worker 2 started
+2026-12-24 05:47:33,174 - hexstrike_server - INFO - 🔧 Process pool worker 3 started
+2026-12-24 05:47:33,235 - hexstrike_server - INFO - 🚀 EXECUTING: env QT_QPA_PLATFORM=offscreen /home/cyberbount/PY_APP/.venv/bin/python -m unittest discover -s tests -v
+2026-12-24 05:47:33,235 - hexstrike_server - INFO - ⏱️  TIMEOUT: 300s | PID: Starting...
+2026-12-24 05:47:33,235 - hexstrike_server - INFO - 🆔 PROCESS: PID 100718 started
+2026-12-24 05:47:33,235 - hexstrike_server - INFO - 🆔 REGISTERED: Process 100718 - env QT_QPA_PLATFORM=offscreen /home/cyberbount/PY_...
+2026-12-24 05:47:33,236 - hexstrike_server - INFO - ⚡ PROGRESS ⠋: [[38;5;196m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m] [38;5;160m0.0%[0m Speed: 0 B/s | 0.0s | PID: 100718
+2026-12-24 05:47:33,712 - hexstrike_server - WARNING - 📥 STDERR: test_backup_and_restore_directory (test_archive.ArchiveTests.test_backup_and_restore_directory) ... ok
+2026-12-24 05:47:33,908 - hexstrike_server - WARNING - 📥 STDERR: test_empty_file_is_preserved (test_archive.ArchiveTests.test_empty_file_is_preserved) ... ok
+2026-12-24 05:47:34,037 - hexstrike_server - INFO - ⚡ PROGRESS ⠙: [[38;5;196m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m] [38;5;160m0.3%[0m Speed: 245 B/s | 0.8s | PID: 100718
+2026-12-24 05:47:34,168 - hexstrike_server - WARNING - 📥 STDERR: test_modified_archive_is_rejected (test_archive.ArchiveTests.test_modified_archive_is_rejected) ... ok
+2026-12-24 05:47:34,429 - hexstrike_server - WARNING - 📥 STDERR: test_trailing_data_after_end_marker_rejected (test_archive.ArchiveTests.test_trailing_data_after_end_marker_rejected) ... ok
+2026-12-24 05:47:34,701 - hexstrike_server - WARNING - 📥 STDERR: test_wrong_password_is_rejected (test_archive.ArchiveTests.test_wrong_password_is_rejected) ... ok
+2026-12-24 05:47:34,723 - hexstrike_server - WARNING - 📥 STDERR: test_device_profile_includes_real_machine_metadata (test_auth_permissions.AuthAndPermissionTests.test_device_profile_includes_real_machine_metadata) ... ok
+2026-12-24 05:47:34,773 - hexstrike_server - WARNING - 📥 STDERR: test_google_oauth_pkce_url_and_callback_flow (test_auth_permissions.AuthAndPermissionTests.test_google_oauth_pkce_url_and_callback_flow) ... ERROR
+2026-12-24 05:47:34,837 - hexstrike_server - INFO - ⚡ PROGRESS ⠹: [[38;5;196m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m] [38;5;160m0.5%[0m Speed: 516 B/s | 1.6s | PID: 100718
+2026-12-24 05:47:34,890 - hexstrike_server - WARNING - 📥 STDERR: test_local_auth_server_register_and_single_use_callback (test_auth_permissions.AuthAndPermissionTests.test_local_auth_server_register_and_single_use_callback) ... /usr/lib/python3.12/email/feedparser.py:473: ResourceWarning: unclosed <socket.socket [closed] fd=4, family=2, type=1, proto=6>
+2026-12-24 05:47:34,891 - hexstrike_server - WARNING - 📥 STDERR: for lineno, line in enumerate(lines):
+2026-12-24 05:47:34,891 - hexstrike_server - WARNING - 📥 STDERR: ResourceWarning: Enable tracemalloc to get the object allocation traceback
+2026-12-24 05:47:34,947 - hexstrike_server - WARNING - 📥 STDERR: ok
+2026-12-24 05:47:34,968 - hexstrike_server - WARNING - 📥 STDERR: test_open_url_in_browser_falls_back_when_chrome_absent (test_auth_permissions.AuthAndPermissionTests.test_open_url_in_browser_falls_back_when_chrome_absent) ... ok
+2026-12-24 05:47:34,990 - hexstrike_server - WARNING - 📥 STDERR: test_open_url_in_browser_uses_detected_chrome_executable (test_auth_permissions.AuthAndPermissionTests.test_open_url_in_browser_uses_detected_chrome_executable) ... ok
+2026-12-24 05:47:35,013 - hexstrike_server - WARNING - 📥 STDERR: test_preflight_permissions_and_persistent_grants (test_auth_permissions.AuthAndPermissionTests.test_preflight_permissions_and_persistent_grants) ... ok
+2026-12-24 05:47:35,031 - hexstrike_server - WARNING - 📥 STDERR: test_preflight_reports_missing_or_unreadable_source (test_auth_permissions.AuthAndPermissionTests.test_preflight_reports_missing_or_unreadable_source) ... ok
+2026-12-24 05:47:35,127 - hexstrike_server - WARNING - 📥 STDERR: test_register_authenticate_and_change_password (test_auth_permissions.AuthAndPermissionTests.test_register_authenticate_and_change_password) ... ok
+2026-12-24 05:47:35,283 - hexstrike_server - WARNING - 📥 STDERR: test_cancel_during_backup_removes_only_temporary_output (test_folder_backup.FolderBackupTests.test_cancel_during_backup_removes_only_temporary_output) ... ok
+2026-12-24 05:47:35,284 - hexstrike_server - WARNING - 📥 STDERR: test_existing_backup_folder_not_overwritten (test_folder_backup.FolderBackupTests.test_existing_backup_folder_not_overwritten) ... ok
+2026-12-24 05:47:35,513 - hexstrike_server - WARNING - 📥 STDERR: test_folder_roundtrip_and_metadata (test_folder_backup.FolderBackupTests.test_folder_roundtrip_and_metadata) ... ok
+2026-12-24 05:47:35,514 - hexstrike_server - WARNING - 📥 STDERR: test_missing_metadata_rejected (test_folder_backup.FolderBackupTests.test_missing_metadata_rejected) ... ok
+2026-12-24 05:47:35,637 - hexstrike_server - INFO - ⚡ PROGRESS ⠸: [[38;5;196m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m] [38;5;160m0.8%[0m Speed: 1058 B/s | 2.4s | PID: 100718
+2026-12-24 05:47:35,734 - hexstrike_server - WARNING - 📥 STDERR: test_multiple_sources_same_basename (test_folder_backup.FolderBackupTests.test_multiple_sources_same_basename) ... ok
+2026-12-24 05:47:35,735 - hexstrike_server - WARNING - 📥 STDERR: test_normalize_user_path_maps_windows_drive_on_wsl (test_folder_backup.FolderBackupTests.test_normalize_user_path_maps_windows_drive_on_wsl) ... ok
+2026-12-24 05:47:35,736 - hexstrike_server - WARNING - 📥 STDERR: test_overlapping_sources_not_duplicated (test_folder_backup.FolderBackupTests.test_overlapping_sources_not_duplicated) ... ok
+2026-12-24 05:47:35,834 - hexstrike_server - WARNING - 📥 STDERR: test_restore_cannot_target_backup_folder (test_folder_backup.FolderBackupTests.test_restore_cannot_target_backup_folder) ... ok
+2026-12-24 05:47:35,838 - hexstrike_server - WARNING - 📥 STDERR: test_scan_cancelled (test_folder_backup.FolderBackupTests.test_scan_cancelled) ... ok
+2026-12-24 05:47:35,881 - hexstrike_server - WARNING - 📥 STDERR: test_scan_counts_every_file_but_limits_preview_only (test_folder_backup.FolderBackupTests.test_scan_counts_every_file_but_limits_preview_only) ... ok
+2026-12-24 05:47:35,883 - hexstrike_server - WARNING - 📥 STDERR: test_scan_skips_unreadable_subdirectory (test_folder_backup.FolderBackupTests.test_scan_skips_unreadable_subdirectory) ... ok
+2026-12-24 05:47:35,906 - hexstrike_server - WARNING - 📥 STDERR: test_settings_and_history_persist (test_folder_backup.FolderBackupTests.test_settings_and_history_persist) ... ok
+2026-12-24 05:47:35,908 - hexstrike_server - WARNING - 📥 STDERR: test_backup_inside_source_rejected (test_functional.FunctionalTests.test_backup_inside_source_rejected) ... ok
+2026-12-24 05:47:35,908 - hexstrike_server - WARNING - 📥 STDERR: test_conflict_should_not_leave_partial_restore (test_functional.FunctionalTests.test_conflict_should_not_leave_partial_restore)
+2026-12-24 05:47:36,178 - hexstrike_server - WARNING - 📥 STDERR: Acceptance requirement: discover name conflicts before copying files. ... ok
+2026-12-24 05:47:36,180 - hexstrike_server - WARNING - 📥 STDERR: test_empty_password_rejected_without_archive (test_functional.FunctionalTests.test_empty_password_rejected_without_archive) ... ok
+2026-12-24 05:47:36,434 - hexstrike_server - WARNING - 📥 STDERR: test_existing_file_is_preserved_on_conflict (test_functional.FunctionalTests.test_existing_file_is_preserved_on_conflict) ... ok
+2026-12-24 05:47:36,434 - hexstrike_server - WARNING - 📥 STDERR: test_missing_archive_rejected_without_destination (test_functional.FunctionalTests.test_missing_archive_rejected_without_destination) ... ok
+2026-12-24 05:47:36,435 - hexstrike_server - WARNING - 📥 STDERR: test_missing_source_rejected_without_archive (test_functional.FunctionalTests.test_missing_source_rejected_without_archive) ... ok
+2026-12-24 05:47:36,436 - hexstrike_server - INFO - ⚡ PROGRESS ⠼: [[38;5;196m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m] [38;5;160m1.1%[0m Speed: 1370 B/s | 3.2s | PID: 100718
+2026-12-24 05:47:36,714 - hexstrike_server - WARNING - 📥 STDERR: test_mixed_file_types_restore_byte_for_byte (test_functional.FunctionalTests.test_mixed_file_types_restore_byte_for_byte) ... ok
+2026-12-24 05:47:36,988 - hexstrike_server - WARNING - 📥 STDERR: test_multiple_chunks_preserve_bytes_and_progress (test_functional.FunctionalTests.test_multiple_chunks_preserve_bytes_and_progress) ... ok
+2026-12-24 05:47:37,233 - hexstrike_server - WARNING - 📥 STDERR: test_unicode_names_nested_empty_directory_and_empty_file (test_functional.FunctionalTests.test_unicode_names_nested_empty_directory_and_empty_file) ... ok
+2026-12-24 05:47:37,234 - hexstrike_server - WARNING - 📥 STDERR: test_unsafe_relative_paths_rejected (test_functional.FunctionalTests.test_unsafe_relative_paths_rejected)
+2026-12-24 05:47:37,234 - hexstrike_server - WARNING - 📥 STDERR: Basic path validation unit checks, not a complete filesystem audit. ... ok
+2026-12-24 05:47:37,236 - hexstrike_server - INFO - ⚡ PROGRESS ⠴: [[38;5;196m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m] [38;5;160m1.3%[0m Speed: 1247 B/s | 4.0s | PID: 100718
+2026-12-24 05:47:37,354 - hexstrike_server - WARNING - 📥 STDERR: test_auth_dialog_background_worker_registers_and_accepts (test_ui.UiTests.test_auth_dialog_background_worker_registers_and_accepts) ... This plugin does not support propagateSizeHints()
+2026-12-24 05:47:37,503 - hexstrike_server - WARNING - 📥 STDERR: ok
+2026-12-24 05:47:37,611 - hexstrike_server - WARNING - 📥 STDERR: test_auth_dialog_exposes_localhost_url_and_accepts_browser_signal (test_ui.UiTests.test_auth_dialog_exposes_localhost_url_and_accepts_browser_signal) ... This plugin does not support propagateSizeHints()
+2026-12-24 05:47:37,660 - hexstrike_server - WARNING - 📥 STDERR: ok
+2026-12-24 05:47:38,037 - hexstrike_server - INFO - ⚡ PROGRESS ⠦: [[38;5;196m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m] [38;5;160m1.6%[0m Speed: 1122 B/s | 4.8s | PID: 100718
+2026-12-24 05:47:38,649 - hexstrike_server - WARNING - 📥 STDERR: test_backup_restore_through_ui_keeps_event_loop_responsive (test_ui.UiTests.test_backup_restore_through_ui_keeps_event_loop_responsive) ... ok
+2026-12-24 05:47:38,763 - hexstrike_server - WARNING - 📥 STDERR: test_browse_drive_files_starts_at_selected_drive (test_ui.UiTests.test_browse_drive_files_starts_at_selected_drive) ... ok
+2026-12-24 05:47:38,837 - hexstrike_server - INFO - ⚡ PROGRESS ⠧: [[38;5;196m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m] [38;5;160m1.9%[0m Speed: 1009 B/s | 5.6s | PID: 100718
+2026-12-24 05:47:38,892 - hexstrike_server - WARNING - 📥 STDERR: test_browse_drive_starts_at_selected_drive (test_ui.UiTests.test_browse_drive_starts_at_selected_drive) ... ok
+2026-12-24 05:47:39,012 - hexstrike_server - WARNING - 📥 STDERR: test_choose_folder_directly (test_ui.UiTests.test_choose_folder_directly) ... ok
+2026-12-24 05:47:39,637 - hexstrike_server - INFO - ⚡ PROGRESS ⠇: [[38;5;196m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m] [38;5;160m2.1%[0m Speed: 913 B/s | 6.4s | PID: 100718
+2026-12-24 05:47:40,054 - hexstrike_server - WARNING - 📥 STDERR: test_close_during_task_exits_cleanly (test_ui.UiTests.test_close_during_task_exits_cleanly) ... ok
+2026-12-24 05:47:40,214 - hexstrike_server - WARNING - 📥 STDERR: test_dashboard_contains_no_input_forms (test_ui.UiTests.test_dashboard_contains_no_input_forms) ... ok
+2026-12-24 05:47:40,407 - hexstrike_server - WARNING - 📥 STDERR: test_device_inspector_dialog_displays_drives_and_toggles_grant (test_ui.UiTests.test_device_inspector_dialog_displays_drives_and_toggles_grant) ... ok
+2026-12-24 05:47:40,438 - hexstrike_server - INFO - ⚡ PROGRESS ⠏: [[38;5;196m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m] [38;5;160m2.4%[0m Speed: 860 B/s | 7.2s | PID: 100718
+2026-12-24 05:47:40,526 - hexstrike_server - WARNING - 📥 STDERR: test_drive_checkbox_adds_and_removes_source (test_ui.UiTests.test_drive_checkbox_adds_and_removes_source) ... ok
+2026-12-24 05:47:40,645 - hexstrike_server - WARNING - 📥 STDERR: test_drive_selection_adds_the_selected_root (test_ui.UiTests.test_drive_selection_adds_the_selected_root) ... ok
+2026-12-24 05:47:40,840 - hexstrike_server - WARNING - 📥 STDERR: test_file_dialog_exposes_all_volumes_and_avoids_cwd_lock (test_ui.UiTests.test_file_dialog_exposes_all_volumes_and_avoids_cwd_lock) ... ok
+2026-12-24 05:47:40,973 - hexstrike_server - WARNING - 📥 STDERR: test_history_export_writes_csv (test_ui.UiTests.test_history_export_writes_csv) ... ok
+2026-12-24 05:47:41,074 - hexstrike_server - WARNING - 📥 STDERR: test_history_reuses_selected_backup_on_restore_page (test_ui.UiTests.test_history_reuses_selected_backup_on_restore_page) ... ok
+2026-12-24 05:47:41,175 - hexstrike_server - WARNING - 📥 STDERR: test_hotplug_volume_changes_refresh_drives_and_status (test_ui.UiTests.test_hotplug_volume_changes_refresh_drives_and_status) ... ok
+2026-12-24 05:47:41,238 - hexstrike_server - INFO - ⚡ PROGRESS ⠋: [[38;5;196m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m] [38;5;160m2.7%[0m Speed: 864 B/s | 8.0s | PID: 100718
+2026-12-24 05:47:41,266 - hexstrike_server - WARNING - 📥 STDERR: test_missing_backup_fields_show_warning (test_ui.UiTests.test_missing_backup_fields_show_warning) ... ok
+2026-12-24 05:47:41,353 - hexstrike_server - WARNING - 📥 STDERR: test_missing_restore_fields_show_warning (test_ui.UiTests.test_missing_restore_fields_show_warning) ... ok
+2026-12-24 05:47:41,452 - hexstrike_server - WARNING - 📥 STDERR: test_navigation_buttons_select_distinct_pages (test_ui.UiTests.test_navigation_buttons_select_distinct_pages) ... ok
+2026-12-24 05:47:41,549 - hexstrike_server - WARNING - 📥 STDERR: test_password_confirmation_prevents_task (test_ui.UiTests.test_password_confirmation_prevents_task) ... ok
+2026-12-24 05:47:41,666 - hexstrike_server - WARNING - 📥 STDERR: test_password_fields_have_eye_visibility_toggle (test_ui.UiTests.test_password_fields_have_eye_visibility_toggle) ... ok
+2026-12-24 05:47:41,830 - hexstrike_server - WARNING - 📥 STDERR: test_path_picker_dialog_selects_dir_files_and_save (test_ui.UiTests.test_path_picker_dialog_selects_dir_files_and_save) ... ok
+2026-12-24 05:47:42,039 - hexstrike_server - INFO - ⚡ PROGRESS ⠙: [[38;5;196m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m] [38;5;160m2.9%[0m Speed: 863 B/s | 8.8s | PID: 100718
+2026-12-24 05:47:42,133 - hexstrike_server - WARNING - 📥 STDERR: test_permission_gate_blocks_on_reject_and_remembers_on_accept (test_ui.UiTests.test_permission_gate_blocks_on_reject_and_remembers_on_accept) ... ok
+2026-12-24 05:47:42,840 - hexstrike_server - INFO - ⚡ PROGRESS ⠹: [[38;5;196m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m] [38;5;160m3.2%[0m Speed: 806 B/s | 9.6s | PID: 100718
+2026-12-24 05:47:43,053 - hexstrike_server - WARNING - 📥 STDERR: test_realtime_clock_and_theme_toggle_persist (test_ui.UiTests.test_realtime_clock_and_theme_toggle_persist) ... ok
+2026-12-24 05:47:43,231 - hexstrike_server - WARNING - 📥 STDERR: test_redundant_dev_strings_removed_from_ui (test_ui.UiTests.test_redundant_dev_strings_removed_from_ui) ... ok
+2026-12-24 05:47:43,388 - hexstrike_server - WARNING - 📥 STDERR: test_safe_combo_is_used_for_drive_and_conflict_selectors (test_ui.UiTests.test_safe_combo_is_used_for_drive_and_conflict_selectors) ... ok
+2026-12-24 05:47:43,640 - hexstrike_server - INFO - ⚡ PROGRESS ⠸: [[38;5;196m█[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m] [38;5;160m3.5%[0m Speed: 779 B/s | 10.4s | PID: 100718
+2026-12-24 05:47:43,654 - hexstrike_server - WARNING - 📥 STDERR: test_scan_button_runs_real_inventory (test_ui.UiTests.test_scan_button_runs_real_inventory) ... ok
+2026-12-24 05:47:43,839 - hexstrike_server - WARNING - 📥 STDERR: test_selected_file_populates_source (test_ui.UiTests.test_selected_file_populates_source) ... ok
+2026-12-24 05:47:44,057 - hexstrike_server - WARNING - 📥 STDERR: test_settings_persists_google_client_id (test_ui.UiTests.test_settings_persists_google_client_id) ... ok
+2026-12-24 05:47:44,232 - hexstrike_server - WARNING - 📥 STDERR: test_settings_save_button_persists_values (test_ui.UiTests.test_settings_save_button_persists_values) ... ok
+2026-12-24 05:47:44,420 - hexstrike_server - WARNING - 📥 STDERR: test_splash_screen_animates_and_finishes (test_ui.UiTests.test_splash_screen_animates_and_finishes) ... This plugin does not support propagateSizeHints()
+2026-12-24 05:47:44,441 - hexstrike_server - INFO - ⚡ PROGRESS ⠼: [[38;5;196m█[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m] [38;5;160m3.7%[0m Speed: 774 B/s | 11.2s | PID: 100718
+2026-12-24 05:47:44,630 - hexstrike_server - WARNING - 📥 STDERR: ok
+2026-12-24 05:47:44,886 - hexstrike_server - WARNING - 📥 STDERR: test_ui_uses_bundled_jetbrains_mono_font (test_ui.UiTests.test_ui_uses_bundled_jetbrains_mono_font) ... ok
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: 
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: ======================================================================
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: ERROR: test_google_oauth_pkce_url_and_callback_flow (test_auth_permissions.AuthAndPermissionTests.test_google_oauth_pkce_url_and_callback_flow)
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: ----------------------------------------------------------------------
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: Traceback (most recent call last):
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: File "/home/cyberbount/PY_APP/tests/test_auth_permissions.py", line 221, in test_google_oauth_pkce_url_and_callback_flow
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: auth_html = urllib.request.urlopen(f"{base}/auth?state={server.state}").read().decode(
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: File "/usr/lib/python3.12/urllib/request.py", line 215, in urlopen
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: return opener.open(url, data, timeout)
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: File "/usr/lib/python3.12/urllib/request.py", line 521, in open
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: response = meth(req, response)
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: ^^^^^^^^^^^^^^^^^^^
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: File "/usr/lib/python3.12/urllib/request.py", line 630, in http_response
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: response = self.parent.error(
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: ^^^^^^^^^^^^^^^^^^
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: File "/usr/lib/python3.12/urllib/request.py", line 559, in error
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: return self._call_chain(*args)
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: ^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: File "/usr/lib/python3.12/urllib/request.py", line 492, in _call_chain
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: result = func(*args)
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: ^^^^^^^^^^^
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: File "/usr/lib/python3.12/urllib/request.py", line 639, in http_error_default
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: raise HTTPError(req.full_url, code, msg, hdrs, fp)
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: urllib.error.HTTPError: HTTP Error 403: Forbidden
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: 
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: ----------------------------------------------------------------------
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: Ran 66 tests in 11.399s
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: 
+2026-12-24 05:47:44,887 - hexstrike_server - WARNING - 📥 STDERR: FAILED (errors=1)
+2026-12-24 05:47:45,000 - hexstrike_server - INFO - 🧹 CLEANUP: Process 100718 removed from registry
+2026-12-24 05:47:45,001 - hexstrike_server - WARNING - ⚠️  WARNING: Command completed with errors | Exit Code: 1 | Duration: 11.77s
+2026-12-24 05:47:45,001 - hexstrike_server - INFO - [38;5;46m[1m╭─────────────────────────────────────────────────────────────────────────────╮[0m
+2026-12-24 05:47:45,001 - hexstrike_server - INFO - [1m│[0m [38;5;196m📊 FINAL RESULTS ❌[0m
+2026-12-24 05:47:45,001 - hexstrike_server - INFO - [1m├─────────────────────────────────────────────────────────────────────────────┤[0m
+2026-12-24 05:47:45,001 - hexstrike_server - INFO - [1m│[0m [38;5;51m🚀 Command:[0m env QT_QPA_PLATFORM=offscreen /home/cyberbount/PY_APP/....
+2026-12-24 05:47:45,001 - hexstrike_server - INFO - [1m│[0m [38;5;208m⏱️  Duration:[0m 11.77s
+2026-12-24 05:47:45,001 - hexstrike_server - INFO - [1m│[0m [38;5;208m📊 Output Size:[0m 10388 bytes
+2026-12-24 05:47:45,001 - hexstrike_server - INFO - [1m│[0m [38;5;129m🔢 Exit Code:[0m 1
+2026-12-24 05:47:45,001 - hexstrike_server - INFO - [1m│[0m [38;5;196m📈 Status:[0m FAILED | Cached: Yes
+2026-12-24 05:47:45,001 - hexstrike_server - INFO - [38;5;46m[1m╰─────────────────────────────────────────────────────────────────────────────╯[0m
+2026-12-24 05:47:45,005 - hexstrike_server - INFO - 🚀 EXECUTING: /home/cyberbount/PY_APP/tools/hexstrike-ai/.venv/bin/python -m bandit -r yao ui app.py benchmark.py -t B102,B103,B108,B110,B112,B201,B301,B302,B307,B403,B404,B602,B603,B604,B605,B606,B607,B609,B701,B702,B703 -f json
+2026-12-24 05:47:45,006 - hexstrike_server - INFO - ⏱️  TIMEOUT: 300s | PID: Starting...
+2026-12-24 05:47:45,007 - hexstrike_server - INFO - 🆔 PROCESS: PID 101446 started
+2026-12-24 05:47:45,008 - hexstrike_server - INFO - 🆔 REGISTERED: Process 101446 - /home/cyberbount/PY_APP/tools/hexstrike-ai/.venv/b...
+2026-12-24 05:47:45,009 - hexstrike_server - INFO - ⚡ PROGRESS ⠋: [[38;5;196m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m] [38;5;160m0.0%[0m Speed: 0 B/s | 0.0s | PID: 101446
+2026-12-24 05:47:45,241 - hexstrike_server - WARNING - 📥 STDERR: [main]	INFO	profile include tests: None
+2026-12-24 05:47:45,241 - hexstrike_server - WARNING - 📥 STDERR: [main]	INFO	profile exclude tests: None
+2026-12-24 05:47:45,241 - hexstrike_server - WARNING - 📥 STDERR: [main]	INFO	cli include tests: B102,B103,B108,B110,B112,B201,B301,B302,B307,B403,B404,B602,B603,B604,B605,B606,B607,B609,B701,B702,B703
+2026-12-24 05:47:45,241 - hexstrike_server - WARNING - 📥 STDERR: [main]	INFO	cli exclude tests: None
+2026-12-24 05:47:45,531 - hexstrike_server - WARNING - 📥 STDERR: [manager]	WARNING	Test in comment: scheme is not a test name or id, ignoring
+2026-12-24 05:47:45,531 - hexstrike_server - WARNING - 📥 STDERR: [manager]	WARNING	Test in comment: validated is not a test name or id, ignoring
+2026-12-24 05:47:45,531 - hexstrike_server - WARNING - 📥 STDERR: [manager]	WARNING	Test in comment: above is not a test name or id, ignoring
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: {
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "errors": [],
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "generated_at": "2026-12-23T22:47:45Z",
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "metrics": {
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "./app.py": {
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.HIGH": 0,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.LOW": 0,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.MEDIUM": 0,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.UNDEFINED": 0,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.HIGH": 0,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.LOW": 0,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.MEDIUM": 0,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.UNDEFINED": 0,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "loc": 4,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "nosec": 0,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "skipped_tests": 0
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "./benchmark.py": {
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.HIGH": 0,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.LOW": 0,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.MEDIUM": 0,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.UNDEFINED": 0,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.HIGH": 0,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.LOW": 0,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.MEDIUM": 0,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.UNDEFINED": 0,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "loc": 54,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "nosec": 0,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "skipped_tests": 0
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "_totals": {
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.HIGH": 0,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.LOW": 0,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.MEDIUM": 0,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.UNDEFINED": 0,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.HIGH": 0,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.LOW": 0,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.MEDIUM": 0,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.UNDEFINED": 0,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "loc": 4987,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "nosec": 0,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "skipped_tests": 0
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "ui/__init__.py": {
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.HIGH": 0,
+2026-12-24 05:47:45,635 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.LOW": 0,
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.MEDIUM": 0,
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.UNDEFINED": 0,
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.HIGH": 0,
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.LOW": 0,
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.MEDIUM": 0,
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.UNDEFINED": 0,
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "loc": 0,
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "nosec": 0,
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "skipped_tests": 0
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "ui/branding.py": {
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.HIGH": 0,
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.LOW": 0,
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.MEDIUM": 0,
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.UNDEFINED": 0,
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.HIGH": 0,
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.LOW": 0,
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.MEDIUM": 0,
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.UNDEFINED": 0,
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "loc": 168,
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "nosec": 0,
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "skipped_tests": 0
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "ui/dialogs.py": {
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.HIGH": 0,
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.LOW": 0,
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.MEDIUM": 0,
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.UNDEFINED": 0,
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.HIGH": 0,
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.LOW": 0,
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.MEDIUM": 0,
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.UNDEFINED": 0,
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "loc": 643,
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "nosec": 0,
+2026-12-24 05:47:45,636 - hexstrike_server - INFO - 📤 STDOUT: "skipped_tests": 0
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "ui/main_window.py": {
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.HIGH": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.LOW": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.MEDIUM": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.UNDEFINED": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.HIGH": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.LOW": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.MEDIUM": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.UNDEFINED": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "loc": 1292,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "nosec": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "skipped_tests": 0
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "ui/pages.py": {
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.HIGH": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.LOW": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.MEDIUM": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.UNDEFINED": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.HIGH": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.LOW": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.MEDIUM": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.UNDEFINED": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "loc": 293,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "nosec": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "skipped_tests": 0
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "ui/picker.py": {
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.HIGH": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.LOW": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.MEDIUM": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.UNDEFINED": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.HIGH": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.LOW": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.MEDIUM": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.UNDEFINED": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "loc": 310,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "nosec": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "skipped_tests": 0
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "ui/splash.py": {
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.HIGH": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.LOW": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.MEDIUM": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.UNDEFINED": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.HIGH": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.LOW": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.MEDIUM": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.UNDEFINED": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "loc": 128,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "nosec": 0,
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: "skipped_tests": 0
+2026-12-24 05:47:45,637 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "ui/widgets.py": {
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.HIGH": 0,
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.LOW": 0,
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.MEDIUM": 0,
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.UNDEFINED": 0,
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.HIGH": 0,
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.LOW": 0,
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.MEDIUM": 0,
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.UNDEFINED": 0,
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "loc": 236,
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "nosec": 0,
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "skipped_tests": 0
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "yao/__init__.py": {
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.HIGH": 0,
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.LOW": 0,
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.MEDIUM": 0,
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.UNDEFINED": 0,
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.HIGH": 0,
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.LOW": 0,
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.MEDIUM": 0,
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.UNDEFINED": 0,
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "loc": 2,
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "nosec": 0,
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "skipped_tests": 0
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "yao/archive.py": {
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.HIGH": 0,
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.LOW": 0,
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.MEDIUM": 0,
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.UNDEFINED": 0,
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.HIGH": 0,
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.LOW": 0,
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.MEDIUM": 0,
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.UNDEFINED": 0,
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "loc": 399,
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "nosec": 0,
+2026-12-24 05:47:45,638 - hexstrike_server - INFO - 📤 STDOUT: "skipped_tests": 0
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "yao/auth.py": {
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.HIGH": 0,
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.LOW": 0,
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.MEDIUM": 0,
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.UNDEFINED": 0,
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.HIGH": 0,
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.LOW": 0,
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.MEDIUM": 0,
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.UNDEFINED": 0,
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "loc": 716,
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "nosec": 0,
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "skipped_tests": 0
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "yao/crypto.py": {
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.HIGH": 0,
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.LOW": 0,
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.MEDIUM": 0,
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.UNDEFINED": 0,
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.HIGH": 0,
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.LOW": 0,
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.MEDIUM": 0,
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.UNDEFINED": 0,
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "loc": 72,
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "nosec": 0,
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "skipped_tests": 0
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "yao/errors.py": {
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.HIGH": 0,
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.LOW": 0,
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.MEDIUM": 0,
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.UNDEFINED": 0,
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.HIGH": 0,
+2026-12-24 05:47:45,639 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.LOW": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.MEDIUM": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.UNDEFINED": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "loc": 12,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "nosec": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "skipped_tests": 0
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "yao/folder_backup.py": {
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.HIGH": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.LOW": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.MEDIUM": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.UNDEFINED": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.HIGH": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.LOW": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.MEDIUM": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.UNDEFINED": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "loc": 117,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "nosec": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "skipped_tests": 0
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "yao/permissions.py": {
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.HIGH": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.LOW": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.MEDIUM": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.UNDEFINED": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.HIGH": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.LOW": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.MEDIUM": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.UNDEFINED": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "loc": 205,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "nosec": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "skipped_tests": 0
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "yao/sources.py": {
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.HIGH": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.LOW": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.MEDIUM": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.UNDEFINED": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.HIGH": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.LOW": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.MEDIUM": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.UNDEFINED": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "loc": 141,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "nosec": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "skipped_tests": 0
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "yao/state.py": {
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.HIGH": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.LOW": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.MEDIUM": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.UNDEFINED": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.HIGH": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.LOW": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.MEDIUM": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.UNDEFINED": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "loc": 195,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "nosec": 0,
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: "skipped_tests": 0
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: }
+2026-12-24 05:47:45,640 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-24 05:47:45,641 - hexstrike_server - INFO - 📤 STDOUT: "results": []
+2026-12-24 05:47:45,691 - hexstrike_server - INFO - 📤 STDOUT: }
+2026-12-24 05:47:45,727 - hexstrike_server - INFO - 🧹 CLEANUP: Process 101446 removed from registry
+2026-12-24 05:47:45,727 - hexstrike_server - INFO - ✅ SUCCESS: Command completed | Exit Code: 0 | Duration: 0.72s
+2026-12-24 05:47:45,727 - hexstrike_server - INFO - [38;5;46m[1m╭─────────────────────────────────────────────────────────────────────────────╮[0m
+2026-12-24 05:47:45,727 - hexstrike_server - INFO - [1m│[0m [38;5;46m📊 FINAL RESULTS ✅[0m
+2026-12-24 05:47:45,727 - hexstrike_server - INFO - [1m├─────────────────────────────────────────────────────────────────────────────┤[0m
+2026-12-24 05:47:45,727 - hexstrike_server - INFO - [1m│[0m [38;5;51m🚀 Command:[0m /home/cyberbount/PY_APP/tools/hexstrike-ai/.venv/bin/py...
+2026-12-24 05:47:45,727 - hexstrike_server - INFO - [1m│[0m [38;5;208m⏱️  Duration:[0m 0.72s
+2026-12-24 05:47:45,727 - hexstrike_server - INFO - [1m│[0m [38;5;208m📊 Output Size:[0m 6959 bytes
+2026-12-24 05:47:45,727 - hexstrike_server - INFO - [1m│[0m [38;5;129m🔢 Exit Code:[0m 0
+2026-12-24 05:47:45,727 - hexstrike_server - INFO - [1m│[0m [38;5;46m📈 Status:[0m SUCCESS | Cached: Yes
+2026-12-24 05:47:45,727 - hexstrike_server - INFO - [38;5;46m[1m╰─────────────────────────────────────────────────────────────────────────────╯[0m
+2026-12-24 05:47:45,728 - hexstrike_server - INFO - 🚀 EXECUTING: /home/cyberbount/PY_APP/tools/hexstrike-ai/.venv/bin/python -m ruff check --isolated --select E4,E7,E9,F,I,UP,BLE --target-version py312 yao ui app.py benchmark.py --output-format json
+2026-12-24 05:47:45,728 - hexstrike_server - INFO - ⏱️  TIMEOUT: 300s | PID: Starting...
+2026-12-24 05:47:45,728 - hexstrike_server - INFO - 🆔 PROCESS: PID 101455 started
+2026-12-24 05:47:45,728 - hexstrike_server - INFO - 🆔 REGISTERED: Process 101455 - /home/cyberbount/PY_APP/tools/hexstrike-ai/.venv/b...
+2026-12-24 05:47:45,729 - hexstrike_server - INFO - ⚡ PROGRESS ⠋: [[38;5;196m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m] [38;5;160m0.0%[0m Speed: 0 B/s | 0.0s | PID: 101455
+2026-12-24 05:47:45,767 - hexstrike_server - INFO - 📤 STDOUT: []
+2026-12-24 05:47:45,794 - hexstrike_server - INFO - 🧹 CLEANUP: Process 101455 removed from registry
+2026-12-24 05:47:45,794 - hexstrike_server - INFO - ✅ SUCCESS: Command completed | Exit Code: 0 | Duration: 0.07s
+2026-12-24 05:47:45,794 - hexstrike_server - INFO - [38;5;46m[1m╭─────────────────────────────────────────────────────────────────────────────╮[0m
+2026-12-24 05:47:45,794 - hexstrike_server - INFO - [1m│[0m [38;5;46m📊 FINAL RESULTS ✅[0m
+2026-12-24 05:47:45,794 - hexstrike_server - INFO - [1m├─────────────────────────────────────────────────────────────────────────────┤[0m
+2026-12-24 05:47:45,794 - hexstrike_server - INFO - [1m│[0m [38;5;51m🚀 Command:[0m /home/cyberbount/PY_APP/tools/hexstrike-ai/.venv/bin/py...
+2026-12-24 05:47:45,794 - hexstrike_server - INFO - [1m│[0m [38;5;208m⏱️  Duration:[0m 0.07s
+2026-12-24 05:47:45,794 - hexstrike_server - INFO - [1m│[0m [38;5;208m📊 Output Size:[0m 2 bytes
+2026-12-24 05:47:45,794 - hexstrike_server - INFO - [1m│[0m [38;5;129m🔢 Exit Code:[0m 0
+2026-12-24 05:47:45,794 - hexstrike_server - INFO - [1m│[0m [38;5;46m📈 Status:[0m SUCCESS | Cached: Yes
+2026-12-24 05:47:45,794 - hexstrike_server - INFO - [38;5;46m[1m╰─────────────────────────────────────────────────────────────────────────────╯[0m
+2026-12-24 05:47:45,795 - hexstrike_server - INFO - 🚀 EXECUTING: /home/cyberbount/PY_APP/.venv/bin/python -m pip check
+2026-12-24 05:47:45,795 - hexstrike_server - INFO - ⏱️  TIMEOUT: 300s | PID: Starting...
+2026-12-24 05:47:45,795 - hexstrike_server - INFO - 🆔 PROCESS: PID 101484 started
+2026-12-24 05:47:45,795 - hexstrike_server - INFO - 🆔 REGISTERED: Process 101484 - /home/cyberbount/PY_APP/.venv/bin/python -m pip ch...
+2026-12-24 05:47:45,796 - hexstrike_server - INFO - ⚡ PROGRESS ⠋: [[38;5;196m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m] [38;5;160m0.0%[0m Speed: 0 B/s | 0.0s | PID: 101484
+2026-12-24 05:47:46,159 - hexstrike_server - INFO - 📤 STDOUT: No broken requirements found.
+2026-12-24 05:47:46,211 - hexstrike_server - INFO - 🧹 CLEANUP: Process 101484 removed from registry
+2026-12-24 05:47:46,211 - hexstrike_server - INFO - ✅ SUCCESS: Command completed | Exit Code: 0 | Duration: 0.42s
+2026-12-24 05:47:46,212 - hexstrike_server - INFO - [38;5;46m[1m╭─────────────────────────────────────────────────────────────────────────────╮[0m
+2026-12-24 05:47:46,212 - hexstrike_server - INFO - [1m│[0m [38;5;46m📊 FINAL RESULTS ✅[0m
+2026-12-24 05:47:46,212 - hexstrike_server - INFO - [1m├─────────────────────────────────────────────────────────────────────────────┤[0m
+2026-12-24 05:47:46,212 - hexstrike_server - INFO - [1m│[0m [38;5;51m🚀 Command:[0m /home/cyberbount/PY_APP/.venv/bin/python -m pip check
+2026-12-24 05:47:46,212 - hexstrike_server - INFO - [1m│[0m [38;5;208m⏱️  Duration:[0m 0.42s
+2026-12-24 05:47:46,212 - hexstrike_server - INFO - [1m│[0m [38;5;208m📊 Output Size:[0m 30 bytes
+2026-12-24 05:47:46,212 - hexstrike_server - INFO - [1m│[0m [38;5;129m🔢 Exit Code:[0m 0
+2026-12-24 05:47:46,212 - hexstrike_server - INFO - [1m│[0m [38;5;46m📈 Status:[0m SUCCESS | Cached: Yes
+2026-12-24 05:47:46,212 - hexstrike_server - INFO - [38;5;46m[1m╰─────────────────────────────────────────────────────────────────────────────╯[0m
+2026-12-24 05:47:46,213 - hexstrike_server - INFO - 🚀 EXECUTING: /home/cyberbount/PY_APP/.venv/bin/python benchmark.py --root /tmp/yao-validation-benchmark-mhfmwi98/datasets --output-prefix /tmp/yao-validation-benchmark-mhfmwi98/backup
+2026-12-24 05:47:46,213 - hexstrike_server - INFO - ⏱️  TIMEOUT: 300s | PID: Starting...
+2026-12-24 05:47:46,214 - hexstrike_server - INFO - 🆔 PROCESS: PID 101493 started
+2026-12-24 05:47:46,214 - hexstrike_server - INFO - 🆔 REGISTERED: Process 101493 - /home/cyberbount/PY_APP/.venv/bin/python benchmark...
+2026-12-24 05:47:46,214 - hexstrike_server - INFO - ⚡ PROGRESS ⠋: [[38;5;196m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m] [38;5;160m0.0%[0m Speed: 0 B/s | 0.0s | PID: 101493
+2026-12-24 05:47:47,015 - hexstrike_server - INFO - ⚡ PROGRESS ⠙: [[38;5;196m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m] [38;5;160m0.3%[0m Speed: 0 B/s | 0.8s | PID: 101493
+2026-12-24 05:47:47,500 - hexstrike_server - INFO - 📤 STDOUT: size_mib,backup_seconds,restore_seconds,bytes_match
+2026-12-24 05:47:47,500 - hexstrike_server - INFO - 📤 STDOUT: 1,0.1069,0.0998,true
+2026-12-24 05:47:47,500 - hexstrike_server - INFO - 📤 STDOUT: 10,0.1067,0.1015,true
+2026-12-24 05:47:47,500 - hexstrike_server - INFO - 📤 STDOUT: 100,0.2637,0.2849,true
+2026-12-24 05:47:47,533 - hexstrike_server - INFO - 🧹 CLEANUP: Process 101493 removed from registry
+2026-12-24 05:47:47,533 - hexstrike_server - INFO - ✅ SUCCESS: Command completed | Exit Code: 0 | Duration: 1.32s
+2026-12-24 05:47:47,533 - hexstrike_server - INFO - [38;5;46m[1m╭─────────────────────────────────────────────────────────────────────────────╮[0m
+2026-12-24 05:47:47,533 - hexstrike_server - INFO - [1m│[0m [38;5;46m📊 FINAL RESULTS ✅[0m
+2026-12-24 05:47:47,533 - hexstrike_server - INFO - [1m├─────────────────────────────────────────────────────────────────────────────┤[0m
+2026-12-24 05:47:47,533 - hexstrike_server - INFO - [1m│[0m [38;5;51m🚀 Command:[0m /home/cyberbount/PY_APP/.venv/bin/python benchmark.py -...
+2026-12-24 05:47:47,533 - hexstrike_server - INFO - [1m│[0m [38;5;208m⏱️  Duration:[0m 1.32s
+2026-12-24 05:47:47,533 - hexstrike_server - INFO - [1m│[0m [38;5;208m📊 Output Size:[0m 118 bytes
+2026-12-24 05:47:47,533 - hexstrike_server - INFO - [1m│[0m [38;5;129m🔢 Exit Code:[0m 0
+2026-12-24 05:47:47,533 - hexstrike_server - INFO - [1m│[0m [38;5;46m📈 Status:[0m SUCCESS | Cached: Yes
+2026-12-24 05:47:47,533 - hexstrike_server - INFO - [38;5;46m[1m╰─────────────────────────────────────────────────────────────────────────────╯[0m

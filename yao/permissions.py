@@ -3,14 +3,18 @@
 from __future__ import annotations
 
 import getpass
+import hashlib
 import os
 import platform
+import socket
+import sys
 import tempfile
+import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .sources import normalize_user_path
+from .sources import _is_wsl, normalize_user_path
 from .state import StateStore
 
 
@@ -36,12 +40,70 @@ class PreflightReport:
         return [item for item in self.items if item.ok]
 
 
-def current_device_id() -> str:
-    """Return a human-readable identifier for the current device and OS user."""
-    host = platform.node() or "local-device"
-    system = platform.system() or "OS"
+def _read_linux_os_name() -> str:
+    os_release = Path("/etc/os-release")
+    if os_release.is_file():
+        for line in os_release.read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.startswith("PRETTY_NAME="):
+                return line.split("=", 1)[1].strip().strip('"')
+    return f"{platform.system()} {platform.release()}".strip()
+
+
+def _read_machine_fingerprint() -> str:
+    raw = ""
+    if sys.platform == "win32":
+        try:
+            import winreg
+
+            with winreg.OpenKey(
+                winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Cryptography"
+            ) as key:
+                raw, _kind = winreg.QueryValueEx(key, "MachineGuid")
+        except OSError:
+            raw = ""
+    else:
+        for candidate in (Path("/etc/machine-id"), Path("/var/lib/dbus/machine-id")):
+            try:
+                if candidate.is_file():
+                    raw = candidate.read_text(encoding="utf-8", errors="replace").strip()
+                    if raw:
+                        break
+            except OSError:
+                continue
+    if not raw:
+        raw = f"{platform.node()}:{uuid.getnode()}"
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:12].upper()
+
+
+def device_profile() -> dict[str, str]:
+    """Collect real hardware, OS and user identifiers from the current device."""
+    hostname = socket.gethostname() or platform.node() or "local-device"
+    if platform.system() == "Linux":
+        os_name = _read_linux_os_name()
+        os_short = f"{os_name} (WSL2)" if _is_wsl() else os_name
+    else:
+        os_short = f"{platform.system()} {platform.release()}".strip()
+    arch = platform.machine() or "unknown"
+    cpus = str(os.cpu_count() or 1)
     user = getpass.getuser() or "user"
-    return f"{host} ({system} · {user})"
+    fingerprint = _read_machine_fingerprint()
+    return {
+        "hostname": hostname,
+        "os_short": os_short,
+        "arch": arch,
+        "cpus": cpus,
+        "user": user,
+        "fingerprint": fingerprint,
+    }
+
+
+def current_device_id() -> str:
+    """Return a real, per-machine identifier for the current device and OS user."""
+    profile = device_profile()
+    return (
+        f"{profile['hostname']} [{profile['fingerprint']}] "
+        f"({profile['os_short']} · {profile['user']})"
+    )
 
 
 def check_read_access(raw_path: str | Path) -> PermissionCheck:

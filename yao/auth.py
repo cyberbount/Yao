@@ -2,20 +2,25 @@
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import hmac
 import html
+import json
 import os
 import re
 import secrets
 import shutil
 import sqlite3
 import threading
+import urllib.error
+import urllib.request
 import webbrowser
 from collections.abc import Callable
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, urlencode, urlparse
 
 from .crypto import KdfParams, b64decode, b64encode, derive_key, new_salt
 from .sources import _is_wsl
@@ -23,6 +28,9 @@ from .state import StateStore
 
 _USERNAME_RE = re.compile(r"^[a-zA-Z0-9_.-]{3,40}$")
 _MIN_PASSWORD_LEN = 6
+_GOOGLE_AUTH_ENDPOINT = "https://accounts.google.com/o/oauth2/v2/auth"
+_GOOGLE_TOKEN_ENDPOINT = "https://oauth2.googleapis.com/token"
+_GOOGLE_USERINFO_ENDPOINT = "https://openidconnect.googleapis.com/v1/userinfo"
 
 
 def _find_browser_executable() -> str | None:
@@ -32,6 +40,9 @@ def _find_browser_executable() -> str | None:
             Path("/mnt/c/Program Files (x86)/Google/Chrome/Application/chrome.exe"),
             Path("/mnt/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"),
             Path("/mnt/c/Program Files/Microsoft/Edge/Application/msedge.exe"),
+            Path("/mnt/c/Program Files/Mozilla Firefox/firefox.exe"),
+            Path("/mnt/c/Program Files (x86)/Mozilla Firefox/firefox.exe"),
+            Path("/mnt/c/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe"),
         ]
         users_dir = Path("/mnt/c/Users")
         if users_dir.is_dir():
@@ -40,13 +51,30 @@ def _find_browser_executable() -> str | None:
                     "*/AppData/Local/Google/Chrome/Application/chrome.exe"
                 )
             )
+            candidates.extend(
+                users_dir.glob(
+                    "*/AppData/Local/BraveSoftware/Brave-Browser/Application/brave.exe"
+                )
+            )
         for path in candidates:
             if path.is_file():
                 return str(path)
         wslview = shutil.which("wslview")
         if wslview:
             return wslview
-    for name in ("google-chrome", "chromium", "chromium-browser", "chrome", "msedge"):
+        explorer = Path("/mnt/c/Windows/explorer.exe")
+        if explorer.is_file():
+            return str(explorer)
+    for name in (
+        "google-chrome",
+        "chromium",
+        "chromium-browser",
+        "chrome",
+        "msedge",
+        "firefox",
+        "brave-browser",
+        "opera",
+    ):
         found = shutil.which(name)
         if found:
             return found
@@ -136,6 +164,100 @@ def change_local_password(
     )
 
 
+def _pkce_challenge(verifier: str) -> str:
+    digest = hashlib.sha256(verifier.encode("ascii")).digest()
+    return base64.urlsafe_b64encode(digest).decode("ascii").rstrip("=")
+
+
+def build_google_auth_url(
+    *, client_id: str, redirect_uri: str, state: str, code_verifier: str
+) -> str:
+    """Build an RFC 7636 PKCE Google OAuth 2.0 authorization URL."""
+    if not client_id.strip():
+        raise ValueError("Chưa cấu hình Google OAuth Client ID.")
+    query = urlencode(
+        {
+            "client_id": client_id.strip(),
+            "redirect_uri": redirect_uri,
+            "response_type": "code",
+            "scope": "openid email profile",
+            "state": state,
+            "code_challenge": _pkce_challenge(code_verifier),
+            "code_challenge_method": "S256",
+            "prompt": "select_account",
+        }
+    )
+    return f"{_GOOGLE_AUTH_ENDPOINT}?{query}"
+
+
+def _https_json_request(url: str, *, data: bytes | None = None, headers: dict | None = None) -> dict:
+    if not url.startswith("https://"):
+        raise ValueError("Chỉ chấp nhận kết nối HTTPS tới Google OAuth.")
+    req = urllib.request.Request(url, data=data, headers=headers or {})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:  # nosec B310 -- scheme validated above
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")
+        raise ValueError(f"Google OAuth từ chối yêu cầu ({exc.code}): {detail[:180]}") from exc
+    except (urllib.error.URLError, OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"Không thể kết nối tới Google OAuth: {exc}") from exc
+
+
+def exchange_google_code(
+    *,
+    code: str,
+    client_id: str,
+    redirect_uri: str,
+    code_verifier: str,
+    client_secret: str = "",
+) -> dict[str, str]:
+    """Exchange a Google OAuth authorization code for verified user email/profile."""
+    payload = {
+        "code": code,
+        "client_id": client_id.strip(),
+        "redirect_uri": redirect_uri,
+        "grant_type": "authorization_code",
+        "code_verifier": code_verifier,
+    }
+    if client_secret.strip():
+        payload["client_secret"] = client_secret.strip()
+    token_data = _https_json_request(
+        _GOOGLE_TOKEN_ENDPOINT,
+        data=urlencode(payload).encode("utf-8"),
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+    )
+    access_token = token_data.get("access_token")
+    if not access_token:
+        raise ValueError("Google OAuth không trả về access_token hợp lệ.")
+    profile = _https_json_request(
+        _GOOGLE_USERINFO_ENDPOINT,
+        headers={"Authorization": f"Bearer {access_token}"},
+    )
+    email = str(profile.get("email") or "").strip().casefold()
+    if not email:
+        raise ValueError("Không lấy được địa chỉ email từ tài khoản Google.")
+    return {"email": email, "name": str(profile.get("name") or email)}
+
+
+def ensure_google_local_user(
+    store: StateStore, email: str, *, params: KdfParams | None = None
+) -> str:
+    """Create or return a local profile bound to a verified Google email."""
+    username = f"google:{email.strip().casefold()}"
+    if store.get_user(username):
+        return username
+    kdf = params or KdfParams()
+    salt = new_salt()
+    random_secret = secrets.token_urlsafe(32)
+    digest = derive_key(random_secret, salt, kdf)
+    try:
+        store.create_user(username, b64encode(salt), b64encode(digest), kdf.as_dict())
+    except sqlite3.IntegrityError:
+        return username
+    return username
+
+
 def _render_html(title: str, body: str) -> bytes:
     page = f"""<!doctype html>
 <html lang="vi">
@@ -161,69 +283,91 @@ def _render_html(title: str, body: str) -> bytes:
       min-height: 100vh;
       display: grid;
       place-items: center;
-      padding: 24px;
+      padding: 28px 18px;
       background: var(--bg);
       color: var(--ink);
-      font-family: "Inter", "Segoe UI", "Lato", "Noto Sans", sans-serif;
+      font-family: "JetBrains Mono", "Inter", "Segoe UI", "Lato", monospace;
     }}
     .shell {{
       width: 100%;
-      max-width: 480px;
+      max-width: 460px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 22px;
+      border-radius: 24px;
       padding: 28px;
-      box-shadow: 0 18px 42px rgba(39, 39, 43, 0.08);
+      box-shadow: 0 20px 44px rgba(39, 39, 43, 0.10);
     }}
     .badge {{
       display: inline-block;
       background: #EADDE1;
       color: var(--plum);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       padding: 6px 12px;
       border-radius: 999px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }}
-    h1 {{ margin: 0 0 6px; font-size: 24px; }}
-    p.sub {{ margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.5; }}
+    h1 {{ margin: 0 0 8px; font-size: 22px; letter-spacing: -0.3px; }}
+    p.sub {{ margin: 0 0 18px; color: var(--muted); font-size: 13px; line-height: 1.55; }}
     .error {{
       background: var(--danger-bg);
       color: var(--danger-ink);
       border-radius: 12px;
       padding: 10px 14px;
-      font-size: 13px;
+      font-size: 12px;
       margin-bottom: 16px;
+      line-height: 1.45;
     }}
     .section {{
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      margin-top: 14px;
+      border-radius: 18px;
+      padding: 20px;
       background: #FFFDFB;
     }}
-    .section h2 {{ margin: 0 0 12px; font-size: 16px; }}
-    label {{ display: block; font-size: 12px; color: var(--muted); margin: 10px 0 5px; }}
+    .section h2 {{ margin: 0 0 14px; font-size: 15px; }}
+    .field {{ margin-bottom: 12px; }}
+    label {{ display: block; font-size: 12px; color: var(--muted); margin: 0 0 6px; font-weight: 600; }}
+    .pw-wrap {{
+      position: relative;
+      display: flex;
+      align-items: center;
+    }}
     input[type=text], input[type=password] {{
       width: 100%;
-      padding: 10px 12px;
+      padding: 10px 13px;
       border: 1px solid var(--border);
       border-radius: 12px;
-      font-size: 14px;
+      font-size: 13px;
       font-family: inherit;
       background: #FFFFFF;
     }}
+    .pw-wrap input {{ padding-right: 54px; }}
+    .eye-btn {{
+      position: absolute;
+      right: 6px;
+      width: auto;
+      margin: 0;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: #EFE7E4;
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 600;
+    }}
+    .eye-btn:hover {{ background: #DFC8D0; }}
     input:focus {{ outline: 2px solid #DFC8D0; border-color: var(--plum); }}
     button {{
       width: 100%;
-      margin-top: 14px;
+      margin-top: 10px;
       padding: 11px 16px;
       border: none;
       border-radius: 12px;
       background: var(--plum);
       color: #FFFCF8;
       font-weight: 700;
-      font-size: 14px;
+      font-size: 13px;
       font-family: inherit;
       cursor: pointer;
     }}
@@ -233,6 +377,21 @@ def _render_html(title: str, body: str) -> bytes:
       color: var(--plum);
     }}
     .secondary:hover {{ background: #DFC8D0; }}
+    .google-btn {{
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      width: 100%;
+      margin-top: 14px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 13px;
+    }}
+    .google-btn:hover {{ background: #F5F0EC; }}
     .tabs {{
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -240,7 +399,7 @@ def _render_html(title: str, body: str) -> bytes:
       background: #EDE5E0;
       padding: 4px;
       border-radius: 14px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }}
     .tab-btn {{
       margin: 0;
@@ -265,7 +424,7 @@ def _render_html(title: str, body: str) -> bytes:
 
 
 class LocalAuthServer:
-    """Ephemeral 127.0.0.1 HTTP server for browser-based local login and registration."""
+    """Ephemeral 127.0.0.1 HTTP server for browser-based local login, registration and Google OAuth PKCE."""
 
     def __init__(
         self,
@@ -274,12 +433,18 @@ class LocalAuthServer:
         device_label: str,
         on_authenticated: Callable[[str], None] | None = None,
         kdf_params: KdfParams | None = None,
+        google_client_id: str = "",
+        google_client_secret: str = "",
     ) -> None:
         self.store = store
         self.device_label = device_label
         self.on_authenticated = on_authenticated
         self.kdf_params = kdf_params
+        self.google_client_id = google_client_id.strip()
+        self.google_client_secret = google_client_secret.strip()
         self.state = secrets.token_urlsafe(24)
+        self.google_state = secrets.token_urlsafe(24)
+        self.google_verifier = secrets.token_urlsafe(48)
         self._codes: dict[str, str] = {}
         self._lock = threading.Lock()
         self._httpd: ThreadingHTTPServer | None = None
@@ -289,6 +454,18 @@ class LocalAuthServer:
     @property
     def url(self) -> str:
         return f"http://127.0.0.1:{self.port}/auth?state={self.state}"
+
+    @property
+    def google_redirect_uri(self) -> str:
+        return f"http://127.0.0.1:{self.port}/oauth/google/callback"
+
+    def google_auth_url(self) -> str:
+        return build_google_auth_url(
+            client_id=self.google_client_id,
+            redirect_uri=self.google_redirect_uri,
+            state=self.google_state,
+            code_verifier=self.google_verifier,
+        )
 
     def start(self) -> str:
         if self._httpd is not None:
@@ -326,6 +503,13 @@ class LocalAuthServer:
                 reg_cls = "active" if tab == "register" else ""
                 login_hide = "" if tab == "login" else "hidden"
                 reg_hide = "" if tab == "register" else "hidden"
+                google_btn = ""
+                if server_ref.google_client_id:
+                    g_url = html.escape(server_ref.google_auth_url())
+                    google_btn = (
+                        f'<a class="google-btn" href="{g_url}">'
+                        "Đăng nhập bằng tài khoản Google</a>"
+                    )
                 body = f"""
                   <div class="badge">Yao · {html.escape(server_ref.device_label)}</div>
                   <h1>Xác thực truy cập Yao</h1>
@@ -339,10 +523,17 @@ class LocalAuthServer:
                     <h2>Đăng nhập tài khoản</h2>
                     <form method="post" action="/auth/login">
                       <input type="hidden" name="state" value="{state_val}" />
-                      <label>Tên tài khoản</label>
-                      <input type="text" name="username" required autocomplete="username" />
-                      <label>Mật khẩu</label>
-                      <input type="password" name="password" required autocomplete="current-password" />
+                      <div class="field">
+                        <label>Tên tài khoản</label>
+                        <input type="text" name="username" required autocomplete="username" placeholder="Nhập tên tài khoản" />
+                      </div>
+                      <div class="field">
+                        <label>Mật khẩu</label>
+                        <div class="pw-wrap">
+                          <input type="password" id="login-pw" name="password" required autocomplete="current-password" placeholder="Nhập mật khẩu" />
+                          <button type="button" class="eye-btn" onclick="togglePw('login-pw', this)">Hiện</button>
+                        </div>
+                      </div>
                       <button type="submit">Đăng nhập &amp; Mở Yao</button>
                     </form>
                   </div>
@@ -350,15 +541,28 @@ class LocalAuthServer:
                     <h2>Tạo tài khoản mới</h2>
                     <form method="post" action="/auth/register">
                       <input type="hidden" name="state" value="{state_val}" />
-                      <label>Tên tài khoản (3–40 ký tự)</label>
-                      <input type="text" name="username" required autocomplete="username" />
-                      <label>Mật khẩu (tối thiểu 6 ký tự)</label>
-                      <input type="password" name="password" required autocomplete="new-password" />
-                      <label>Nhập lại mật khẩu</label>
-                      <input type="password" name="confirm" required autocomplete="new-password" />
+                      <div class="field">
+                        <label>Tên tài khoản (3–40 ký tự)</label>
+                        <input type="text" name="username" required autocomplete="username" placeholder="Ví dụ: cyberbount" />
+                      </div>
+                      <div class="field">
+                        <label>Mật khẩu (tối thiểu 6 ký tự)</label>
+                        <div class="pw-wrap">
+                          <input type="password" id="reg-pw" name="password" required autocomplete="new-password" placeholder="Tối thiểu 6 ký tự" />
+                          <button type="button" class="eye-btn" onclick="togglePw('reg-pw', this)">Hiện</button>
+                        </div>
+                      </div>
+                      <div class="field">
+                        <label>Nhập lại mật khẩu</label>
+                        <div class="pw-wrap">
+                          <input type="password" id="reg-cf" name="confirm" required autocomplete="new-password" placeholder="Xác nhận mật khẩu" />
+                          <button type="button" class="eye-btn" onclick="togglePw('reg-cf', this)">Hiện</button>
+                        </div>
+                      </div>
                       <button type="submit">Tạo tài khoản &amp; Mở Yao</button>
                     </form>
                   </div>
+                  {google_btn}
                   <script>
                     function switchAuthTab(tab) {{
                       var isLogin = tab === 'login';
@@ -366,6 +570,12 @@ class LocalAuthServer:
                       document.getElementById('pane-register').classList.toggle('hidden', isLogin);
                       document.getElementById('btn-login').classList.toggle('active', isLogin);
                       document.getElementById('btn-reg').classList.toggle('active', !isLogin);
+                    }}
+                    function togglePw(id, btn) {{
+                      var input = document.getElementById(id);
+                      var show = input.type === 'password';
+                      input.type = show ? 'text' : 'password';
+                      btn.textContent = show ? 'Ẩn' : 'Hiện';
                     }}
                   </script>
                 """
@@ -375,6 +585,56 @@ class LocalAuthServer:
                 parsed = urlparse(self.path)
                 params = parse_qs(parsed.query)
                 req_state = (params.get("state") or [""])[0]
+                if parsed.path == "/oauth/google/callback":
+                    if not server_ref.google_client_id or not hmac.compare_digest(
+                        req_state, server_ref.google_state
+                    ):
+                        self._send_html(
+                            HTTPStatus.FORBIDDEN,
+                            "Phiên Google OAuth không hợp lệ",
+                            "<h1>Phiên Google OAuth không hợp lệ</h1><p class='sub'>Vui lòng thử lại từ ứng dụng Yao.</p>",
+                        )
+                        return
+                    oauth_err = (params.get("error") or [""])[0]
+                    if oauth_err:
+                        self._send_html(
+                            HTTPStatus.BAD_REQUEST,
+                            "Google từ chối đăng nhập",
+                            f"<h1>Đăng nhập Google bị hủy</h1><p class='sub'>{html.escape(oauth_err)}</p>",
+                        )
+                        return
+                    code = (params.get("code") or [""])[0]
+                    try:
+                        profile = exchange_google_code(
+                            code=code,
+                            client_id=server_ref.google_client_id,
+                            redirect_uri=server_ref.google_redirect_uri,
+                            code_verifier=server_ref.google_verifier,
+                            client_secret=server_ref.google_client_secret,
+                        )
+                        username = ensure_google_local_user(
+                            server_ref.store,
+                            profile["email"],
+                            params=server_ref.kdf_params,
+                        )
+                    except ValueError as exc:
+                        self._send_html(
+                            HTTPStatus.BAD_REQUEST,
+                            "Lỗi Google OAuth",
+                            f"<h1>Không thể xác thực Google</h1><p class='sub'>{html.escape(str(exc))}</p>",
+                        )
+                        return
+                    if server_ref.on_authenticated:
+                        server_ref.on_authenticated(username)
+                    self._send_html(
+                        HTTPStatus.OK,
+                        "Đăng nhập Google thành công",
+                        f"<div class='badge'>Yao · Google OAuth</div>"
+                        f"<h1>Xin chào, {html.escape(profile['name'])}!</h1>"
+                        f"<p class='sub'>Đã đăng nhập bằng {html.escape(profile['email'])}. Bạn có thể đóng tab trình duyệt này.</p>",
+                    )
+                    return
+
                 if not hmac.compare_digest(req_state, server_ref.state):
                     self._send_html(
                         HTTPStatus.FORBIDDEN,

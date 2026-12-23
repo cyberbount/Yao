@@ -13,11 +13,12 @@ from PySide6.QtCore import QTimer
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialog, QFileDialog, QLabel, QLineEdit
 
-from ui.dialogs import AuthDialog, PermissionDialog
+from ui.dialogs import AuthDialog, DeviceInspectorDialog, PermissionDialog
 from ui.main_window import MainWindow
 from ui.picker import PathPickerDialog, SafeComboBox
 from ui.splash import SplashScreen
 from ui.widgets import volumes
+from yao.permissions import current_device_id
 
 
 class UiTests(unittest.TestCase):
@@ -222,15 +223,17 @@ class UiTests(unittest.TestCase):
             file_mode=QFileDialog.FileMode.Directory,
             accept_mode=QFileDialog.AcceptMode.AcceptOpen,
         )
-        sidebar_paths = {u.toLocalFile() for u in dialog.sidebarUrls()}
-        self.assertIn(str(Path.home()), sidebar_paths)
-        for volume in volumes():
-            self.assertIn(volume["path"], sidebar_paths)
-        self.assertEqual(dialog.directory().absolutePath(), str(Path.home()))
-        dialog.close()
-        QTest.qWait(50)
-        dialog.deleteLater()
-        self.app.processEvents()
+        try:
+            sidebar_paths = {u.toLocalFile() for u in dialog.sidebarUrls()}
+            self.assertIn(str(Path.home()), sidebar_paths)
+            for volume in volumes():
+                self.assertIn(volume["path"], sidebar_paths)
+            self.assertEqual(dialog.directory().absolutePath(), str(Path.home()))
+        finally:
+            dialog.close()
+            QTest.qWait(50)
+            dialog.deleteLater()
+            self.app.processEvents()
 
     def test_redundant_dev_strings_removed_from_ui(self):
         texts = "\n".join(label.text() for label in self.window.findChildren(QLabel))
@@ -407,6 +410,56 @@ class UiTests(unittest.TestCase):
             dialog.close()
             dialog.deleteLater()
             self.app.processEvents()
+
+    def test_password_fields_have_eye_visibility_toggle(self):
+        for field in (
+            self.window.password_edit,
+            self.window.confirm_password,
+            self.window.restore_password_edit,
+        ):
+            self.assertEqual(field.echoMode(), QLineEdit.EchoMode.Password)
+            actions = field.actions()
+            self.assertEqual(len(actions), 1)
+            actions[0].trigger()
+            self.assertEqual(field.echoMode(), QLineEdit.EchoMode.Normal)
+            actions[0].trigger()
+            self.assertEqual(field.echoMode(), QLineEdit.EchoMode.Password)
+
+    def test_hotplug_volume_changes_refresh_drives_and_status(self):
+        initial = volumes()
+        extra = initial + [{"path": "/mnt/usb-drive", "free": 1024**3, "total": 4 * 1024**3}]
+        with patch("ui.main_window.volumes", return_value=extra):
+            self.window._check_volume_changes()
+        self.assertIn("/mnt/usb-drive", self.window._drive_checkboxes)
+        self.assertIn("/mnt/usb-drive", self.window.status.text())
+
+    def test_device_inspector_dialog_displays_drives_and_toggles_grant(self):
+        dialog = DeviceInspectorDialog(
+            store=self.window.store,
+            username="alice",
+            parent=self.window,
+        )
+        try:
+            self.assertGreaterEqual(dialog.drives_layout.count(), 2)
+            first_path = volumes()[0]["path"]
+            dialog._toggle_drive_grant(first_path, False)
+            grants = self.window.store.list_device_permissions("alice", current_device_id())
+            self.assertTrue(any(row["path"] == first_path for row in grants))
+            dialog._toggle_drive_grant(first_path, True)
+            grants_after = self.window.store.list_device_permissions("alice", current_device_id())
+            self.assertFalse(any(row["path"] == first_path for row in grants_after))
+        finally:
+            dialog.close()
+            dialog.deleteLater()
+            self.app.processEvents()
+
+    def test_settings_persists_google_client_id(self):
+        self.window.google_client_id_edit.setText("999.apps.googleusercontent.com")
+        self.window._save_settings()
+        self.assertEqual(
+            self.window.store.setting("google_client_id"),
+            "999.apps.googleusercontent.com",
+        )
 
 
 if __name__ == "__main__":

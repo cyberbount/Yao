@@ -12,7 +12,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QStandardPaths, QThread, QTimer, QUrl, Signal, Slot
+from PySide6.QtCore import QStandardPaths, QThread, QTimer, QUrl, Signal, Slot
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -44,6 +44,7 @@ from yao.folder_backup import read_folder_metadata
 from yao.folder_backup import restore_folder_backup as restore_backup
 from yao.permissions import (
     current_device_id,
+    device_profile,
     missing_device_grants,
     preflight_permissions,
 )
@@ -54,13 +55,14 @@ from .branding import APP_NAME, YaoLogoWidget, brand_icon
 from .dialogs import (
     AuthDialog,
     ChangePasswordDialog,
+    DeviceInspectorDialog,
     PermissionDialog,
     resolve_ui_font,
 )
 from .pages import build_pages
 from .picker import PathPickerDialog
 from .splash import show_startup_splash
-from .widgets import format_bytes, volumes
+from .widgets import attach_password_toggle, format_bytes, volumes
 
 _WEEKDAYS_VI = (
     "Thứ Hai",
@@ -295,19 +297,19 @@ QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0px; }}
 STYLESHEET = build_stylesheet(False)
 
 
-class TaskWorker(QObject):
+class TaskWorker(QThread):
     progress = Signal(object, str)
     result = Signal(object)
     failed = Signal(str)
     stopped = Signal()
-    done = Signal()
 
-    def __init__(self, mode, source, destination, password, event, overwrite=False):
-        super().__init__()
+    def __init__(
+        self, mode, source, destination, password, event, overwrite=False, parent=None
+    ):
+        super().__init__(parent)
         self.mode, self.source, self.destination = mode, source, destination
         self.password, self.cancel_event, self.overwrite = password, event, overwrite
 
-    @Slot()
     def run(self):
         last_emit = 0.0
 
@@ -341,13 +343,12 @@ class TaskWorker(QObject):
             self.failed.emit(str(exc))
         finally:
             self.password = ""
-            self.done.emit()
 
 
 class MainWindow(QMainWindow):
     def __init__(self, *, require_auth=False, require_permission_prompt=False):
         super().__init__()
-        self.setWindowTitle(f"{APP_NAME} · Sao lưu mã hóa")
+        self.setWindowTitle(f"{APP_NAME} · Cyber Bount")
         self.setWindowIcon(brand_icon())
         self.resize(1260, 840)
         self.setMinimumSize(960, 660)
@@ -373,6 +374,7 @@ class MainWindow(QMainWindow):
         self._busy_controls = []
         self._drive_checkboxes: dict[str, QCheckBox] = {}
         self._last_browse_dir = ""
+        self._known_volume_sig = [(v["path"], v["total"]) for v in volumes()]
         self._build_ui()
         self._apply_theme(self._dark_mode)
         self._update_clock()
@@ -385,6 +387,9 @@ class MainWindow(QMainWindow):
         self._clock_timer = QTimer(self)
         self._clock_timer.timeout.connect(self._update_clock)
         self._clock_timer.start(1000)
+        self._volume_timer = QTimer(self)
+        self._volume_timer.timeout.connect(self._check_volume_changes)
+        self._volume_timer.start(3000)
 
     def button(self, text, callback, *, primary=False, busy=False):
         button = QPushButton(text, objectName="primary" if primary else "secondary")
@@ -426,7 +431,7 @@ class MainWindow(QMainWindow):
         brand_row.addWidget(YaoLogoWidget(42, show_wordmark=True, light_text=True))
         brand_row.addStretch()
         side.addLayout(brand_row)
-        side.addWidget(QLabel("SAO LƯU MÃ HÓA", objectName="side-caption"))
+        side.addWidget(QLabel("", objectName="side-caption"))
 
         clock_box = QFrame(objectName="side-clock")
         clock_layout = QVBoxLayout(clock_box)
@@ -472,7 +477,7 @@ class MainWindow(QMainWindow):
         self.account_action_button.clicked.connect(self._switch_or_logout_account)
         account_layout.addWidget(self.account_action_button)
         side.addWidget(account_box)
-        side.addWidget(QLabel("v0.2.0 · JetBrains Mono", objectName="side-caption"))
+        side.addWidget(QLabel("v0.2.0 · Bount", objectName="side-caption"))
         outer.addWidget(sidebar)
 
         right = QVBoxLayout()
@@ -555,6 +560,7 @@ class MainWindow(QMainWindow):
         edit = QLineEdit()
         edit.setEchoMode(QLineEdit.EchoMode.Password)
         edit.setPlaceholderText(placeholder)
+        attach_password_toggle(edit)
         self._busy_controls.append(edit)
         return edit
 
@@ -977,20 +983,17 @@ class MainWindow(QMainWindow):
                 "restore": "Đang khôi phục…",
             }[mode]
         )
-        self._thread = QThread(self)
-        self._worker = TaskWorker(
-            mode, source, destination, password, self._event, overwrite
+        worker = TaskWorker(
+            mode, source, destination, password, self._event, overwrite, parent=self
         )
-        self._worker.moveToThread(self._thread)
-        self._thread.started.connect(self._worker.run)
-        self._worker.progress.connect(self._on_progress)
-        self._worker.result.connect(self._task_result)
-        self._worker.failed.connect(self._task_failed)
-        self._worker.stopped.connect(self._task_cancelled)
-        self._worker.done.connect(self._worker.deleteLater)
-        self._worker.done.connect(self._thread.quit)
-        self._thread.finished.connect(self._cleanup_task)
-        self._thread.start()
+        self._thread = worker
+        self._worker = worker
+        worker.progress.connect(self._on_progress)
+        worker.result.connect(self._task_result)
+        worker.failed.connect(self._task_failed)
+        worker.stopped.connect(self._task_cancelled)
+        worker.finished.connect(self._cleanup_task)
+        worker.start()
 
     @Slot(object, str)
     def _on_progress(self, count, path):
@@ -1086,7 +1089,51 @@ class MainWindow(QMainWindow):
         else:
             self._refresh_timer.stop()
             self._clock_timer.stop()
+            self._volume_timer.stop()
             event.accept()
+
+    def _check_volume_changes(self):
+        current = volumes()
+        sig = [(v["path"], v["total"]) for v in current]
+        if sig == self._known_volume_sig:
+            return
+        old_paths = {p for p, _ in self._known_volume_sig}
+        new_paths = {p for p, _ in sig}
+        added = sorted(new_paths - old_paths)
+        removed = sorted(old_paths - new_paths)
+        self._known_volume_sig = sig
+        if hasattr(self, "drive_combo"):
+            self._refresh_drives()
+        self.refresh_dashboard()
+        if added:
+            self.status.setText(
+                f"Phát hiện ổ / phân vùng mới kết nối: {', '.join(added)}"
+            )
+        elif removed:
+            self.status.setText(
+                f"Đã ngắt kết nối ổ / phân vùng: {', '.join(removed)}"
+            )
+
+    def _open_device_inspector(self):
+        def _browse_drive(path: str):
+            self.navigate(1)
+            chosen = self._dialog_existing_dir("Chọn thư mục từ thiết bị / USB", path)
+            if chosen:
+                self._add_paths([chosen])
+
+        dialog = DeviceInspectorDialog(
+            store=self.store,
+            username=self.current_user,
+            on_browse_drive=_browse_drive,
+            parent=self,
+        )
+        try:
+            dialog.exec()
+        finally:
+            dialog.deleteLater()
+            if hasattr(self, "drive_combo"):
+                self._refresh_drives()
+            self.refresh_dashboard()
 
     def refresh_dashboard(self):
         if not hasattr(self, "metrics"):
@@ -1096,6 +1143,7 @@ class MainWindow(QMainWindow):
         restore = [
             r for r in rows if r["kind"] == "restore" and r["status"] == "success"
         ]
+        profile = device_profile()
         device_id = current_device_id()
         account_key = self.current_user or "local"
         grants = self.store.list_device_permissions(account_key, device_id)
@@ -1111,7 +1159,8 @@ class MainWindow(QMainWindow):
             widget.setText(value)
         user_text = self.current_user or "cục bộ"
         self.system_detail.setText(
-            f"Thiết bị: {device_id} · {os.cpu_count()} CPU logic · "
+            f"Máy: {profile['hostname']} · {profile['os_short']} ({profile['arch']}) · "
+            f"{profile['cpus']} CPU · Mã {profile['fingerprint']} · "
             f"Tài khoản: {user_text} · Đã cấp quyền {len(grants)} vùng"
         )
         self.chart.set_history(rows)
@@ -1251,6 +1300,7 @@ class MainWindow(QMainWindow):
                     "backup_dir": normalize_user_path(self.default_backup.text()),
                     "restore_dir": normalize_user_path(self.default_restore.text()),
                     "clear_passwords": self.clear_passwords.isChecked(),
+                    "google_client_id": self.google_client_id_edit.text().strip(),
                 }
             )
             self.settings_status.setText("Đã lưu cài đặt trên máy này.")

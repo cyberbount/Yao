@@ -12,13 +12,16 @@ from unittest.mock import patch
 from yao.auth import (
     LocalAuthServer,
     authenticate_local_user,
+    build_google_auth_url,
     change_local_password,
+    ensure_google_local_user,
     open_url_in_browser,
     register_local_user,
 )
 from yao.crypto import KdfParams
 from yao.permissions import (
     current_device_id,
+    device_profile,
     missing_device_grants,
     preflight_permissions,
 )
@@ -171,6 +174,79 @@ class AuthAndPermissionTests(unittest.TestCase):
         bg_cls.return_value.open.assert_called_once_with(
             "http://127.0.0.1:1234/auth?state=abc", new=2
         )
+
+    def test_open_url_in_browser_falls_back_when_chrome_absent(self):
+        with (
+            patch.dict(os.environ, {}, clear=False),
+            patch("yao.auth._find_browser_executable", return_value=""),
+            patch("yao.auth.webbrowser.open", return_value=True) as wb_open,
+        ):
+            os.environ.pop("YAO_NO_AUTO_BROWSER", None)
+            opened, name = open_url_in_browser("http://127.0.0.1:4321/auth?state=xyz")
+        self.assertTrue(opened)
+        self.assertEqual(name, "default")
+        wb_open.assert_called_once_with("http://127.0.0.1:4321/auth?state=xyz", new=2)
+
+    def test_device_profile_includes_real_machine_metadata(self):
+        profile = device_profile()
+        for key in ("hostname", "os_short", "arch", "cpus", "user", "fingerprint"):
+            self.assertTrue(profile[key], f"Missing {key}")
+        device_id = current_device_id()
+        self.assertIn(profile["hostname"], device_id)
+        self.assertIn(profile["fingerprint"], device_id)
+
+    def test_google_oauth_pkce_url_and_callback_flow(self):
+        auth_url = build_google_auth_url(
+            client_id="client-123.apps.googleusercontent.com",
+            redirect_uri="http://127.0.0.1:5000/oauth/google/callback",
+            state="state123",
+            code_verifier="verifier-secret-value-0123456789abcdef",
+        )
+        parsed = urllib.parse.urlparse(auth_url)
+        qs = urllib.parse.parse_qs(parsed.query)
+        self.assertEqual(parsed.netloc, "accounts.google.com")
+        self.assertEqual(qs["client_id"], ["client-123.apps.googleusercontent.com"])
+        self.assertEqual(qs["code_challenge_method"], ["S256"])
+
+        authenticated: list[str] = []
+        server = LocalAuthServer(
+            self.store,
+            device_label="TestPC",
+            on_authenticated=authenticated.append,
+            kdf_params=FAST_KDF,
+            google_client_id="client-123.apps.googleusercontent.com",
+        )
+        auth_url = server.start()
+        self.addCleanup(server.stop)
+        base = auth_url.split("/auth")[0]
+        with urllib.request.urlopen(auth_url) as resp:
+            self.assertEqual(resp.status, 200)
+            auth_html = resp.read().decode("utf-8")
+        self.assertIn("togglePw", auth_html)
+        self.assertIn("Đăng nhập bằng tài khoản Google", auth_html)
+
+        with (
+            patch(
+                "yao.auth.exchange_google_code",
+                return_value={
+                    "email": "Google.User@gmail.com",
+                    "name": "Google User",
+                    "sub": "10987654321",
+                },
+            ),
+            urllib.request.urlopen(
+                f"{base}/oauth/google/callback?code=sample-code&state={server.google_state}"
+            ) as cb,
+        ):
+            self.assertEqual(cb.status, 200)
+            cb_html = cb.read().decode("utf-8")
+        self.assertIn("Google.User@gmail.com", cb_html)
+        self.assertEqual(len(authenticated), 1)
+        same_user = ensure_google_local_user(
+            self.store, "Google.User@gmail.com", params=FAST_KDF
+        )
+        self.assertEqual(same_user, authenticated[0])
+
 
 
 if __name__ == "__main__":

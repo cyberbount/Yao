@@ -1,0 +1,15 @@
+{
+  "name": "benchmark",
+  "http_status": 200,
+  "command": "/home/cyberbount/PY_APP/.venv/bin/python benchmark.py --root /tmp/yao-validation-benchmark-2ir6ip8s/datasets --output-prefix /tmp/yao-validation-benchmark-2ir6ip8s/backup",
+  "result": {
+    "execution_time": 2.7302658557891846,
+    "partial_results": false,
+    "return_code": 0,
+    "stderr": "",
+    "stdout": "size_mib,backup_seconds,restore_seconds,bytes_match\n1,0.2251,0.1545,true\n10,0.1986,0.2237,true\n100,0.7960,0.6006,true\n",
+    "success": true,
+    "timed_out": false,
+    "timestamp": "2026-12-24T05:42:22.055307"
+  }
+}
