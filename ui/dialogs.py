@@ -32,11 +32,12 @@ from yao.auth import (
     open_url_in_browser,
     register_local_user,
 )
+from yao.devices import scan_storage_devices
 from yao.permissions import PermissionCheck, current_device_id, device_profile
 from yao.state import StateStore
 
 from .branding import APP_NAME, YaoLogoWidget, load_jetbrains_mono
-from .widgets import attach_password_toggle, format_bytes, volumes
+from .widgets import attach_password_toggle, format_bytes
 
 
 def resolve_ui_font(point_size: int = 10) -> QFont:
@@ -107,40 +108,47 @@ class AuthDialog(QDialog):
         )
         self.setWindowTitle(f"{APP_NAME} · Mở khóa thiết bị")
         self.setModal(True)
-        self.resize(540, 560)
+        self.setMinimumWidth(560)
+        self.resize(580, 580)
         self._browser_authenticated.connect(self._accept_from_browser)
         self._build_ui()
         self._server.start()
         self.auth_url_edit.setText(self._server.url)
+        self.auth_url_edit.setCursorPosition(0)
 
     def _build_ui(self) -> None:
         root = QVBoxLayout(self)
-        root.setContentsMargins(24, 24, 24, 24)
+        root.setContentsMargins(24, 22, 24, 22)
         root.setSpacing(14)
 
+        profile = device_profile()
         hero = QFrame(objectName="hero")
         hero_layout = QHBoxLayout(hero)
-        hero_layout.setContentsMargins(18, 16, 18, 16)
-        hero_layout.setSpacing(14)
-        hero_layout.addWidget(YaoLogoWidget(48, show_wordmark=False))
+        hero_layout.setContentsMargins(20, 16, 20, 16)
+        hero_layout.setSpacing(16)
+        hero_layout.addWidget(YaoLogoWidget(46, show_wordmark=False))
         hero_text = QVBoxLayout()
-        hero_text.setSpacing(3)
+        hero_text.setContentsMargins(0, 0, 0, 0)
+        hero_text.setSpacing(4)
         hero_text.addWidget(
             QLabel(f"{APP_NAME} · Mở khóa thiết bị", objectName="hero-title")
         )
-        device_note = QLabel(f"Thiết bị: {self._device_label}")
+        device_note = QLabel(
+            f"Thiết bị: {profile['hostname']} · {profile['os_short']} · {profile['user']}"
+        )
         device_note.setWordWrap(True)
         hero_text.addWidget(device_note)
         hero_layout.addLayout(hero_text, 1)
         root.addWidget(hero)
 
         self.mode_stack = QStackedWidget()
+        self.mode_stack.setObjectName("transparent-stack")
         self.mode_stack.addWidget(self._build_chrome_page())
         self.mode_stack.addWidget(self._build_local_page())
         root.addWidget(self.mode_stack, 1)
 
     def _build_chrome_page(self) -> QWidget:
-        page = QWidget()
+        page = QWidget(objectName="transparent-pane")
         layout = QVBoxLayout(page)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(12)
@@ -174,7 +182,7 @@ class AuthDialog(QDialog):
         inside.addLayout(url_row)
 
         self.open_browser_button = QPushButton(
-            "Mở trình duyệt & Xác thực ngay", objectName="primary"
+            "Mở trình duyệt && Xác thực ngay", objectName="primary"
         )
         self.open_browser_button.clicked.connect(self._open_browser)
         inside.addWidget(self.open_browser_button)
@@ -197,18 +205,19 @@ class AuthDialog(QDialog):
         return page
 
     def _build_local_page(self) -> QWidget:
-        page = QWidget()
+        page = QWidget(objectName="transparent-pane")
         layout = QVBoxLayout(page)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(12)
 
         card = QFrame(objectName="card")
         inside = QVBoxLayout(card)
-        inside.setContentsMargins(22, 20, 22, 20)
+        inside.setContentsMargins(24, 22, 24, 22)
         inside.setSpacing(12)
 
         toggle_row = QHBoxLayout()
-        toggle_row.setSpacing(8)
+        toggle_row.setContentsMargins(0, 0, 0, 0)
+        toggle_row.setSpacing(10)
         self.login_mode_btn = QPushButton("Đăng nhập")
         self.login_mode_btn.setCheckable(True)
         self.register_mode_btn = QPushButton("Tạo tài khoản")
@@ -220,6 +229,7 @@ class AuthDialog(QDialog):
         inside.addLayout(toggle_row)
 
         self.local_stack = QStackedWidget()
+        self.local_stack.setObjectName("transparent-stack")
         self.local_stack.addWidget(self._build_login_pane())
         self.local_stack.addWidget(self._build_register_pane())
         inside.addWidget(self.local_stack)
@@ -240,10 +250,10 @@ class AuthDialog(QDialog):
         return page
 
     def _build_login_pane(self) -> QWidget:
-        pane = QWidget()
+        pane = QWidget(objectName="transparent-pane")
         layout = QVBoxLayout(pane)
-        layout.setContentsMargins(0, 6, 0, 0)
-        layout.setSpacing(10)
+        layout.setContentsMargins(0, 8, 0, 0)
+        layout.setSpacing(8)
         self.login_user = QLineEdit()
         self.login_user.setPlaceholderText("Tên tài khoản")
         self.login_pass = QLineEdit()
@@ -252,9 +262,10 @@ class AuthDialog(QDialog):
         self.login_pass.returnPressed.connect(self._submit_login)
         layout.addWidget(QLabel("Tên tài khoản", objectName="muted"))
         layout.addWidget(self.login_user)
+        layout.addSpacing(2)
         layout.addWidget(QLabel("Mật khẩu", objectName="muted"))
         layout.addWidget(self.login_pass)
-        layout.addSpacing(4)
+        layout.addSpacing(6)
         self.login_button = QPushButton("Đăng nhập tại đây", objectName="primary")
         self.login_button.clicked.connect(self._submit_login)
         layout.addWidget(self.login_button)
@@ -262,10 +273,10 @@ class AuthDialog(QDialog):
         return pane
 
     def _build_register_pane(self) -> QWidget:
-        pane = QWidget()
+        pane = QWidget(objectName="transparent-pane")
         layout = QVBoxLayout(pane)
-        layout.setContentsMargins(0, 6, 0, 0)
-        layout.setSpacing(10)
+        layout.setContentsMargins(0, 8, 0, 0)
+        layout.setSpacing(8)
         self.reg_user = QLineEdit()
         self.reg_user.setPlaceholderText("Tên tài khoản (3–40 ký tự)")
         self.reg_pass = QLineEdit()
@@ -283,7 +294,7 @@ class AuthDialog(QDialog):
         layout.addWidget(self.reg_confirm)
         layout.addSpacing(4)
         self.register_button = QPushButton(
-            "Tạo tài khoản & Đăng nhập", objectName="primary"
+            "Tạo tài khoản && Đăng nhập", objectName="primary"
         )
         self.register_button.clicked.connect(self._submit_register)
         layout.addWidget(self.register_button)
@@ -475,7 +486,7 @@ class PermissionDialog(QDialog):
         buttons.addStretch()
         self.deny_button = QPushButton("Từ chối")
         self.deny_button.clicked.connect(self.reject)
-        self.allow_button = QPushButton("Cho phép & Tiếp tục", objectName="primary")
+        self.allow_button = QPushButton("Cho phép && Tiếp tục", objectName="primary")
         self.allow_button.clicked.connect(self.accept)
         buttons.addWidget(self.deny_button)
         buttons.addWidget(self.allow_button)
@@ -550,8 +561,25 @@ class ChangePasswordDialog(QDialog):
         self.accept()
 
 
+class _DeviceScanWorker(QThread):
+    """Run full host/local storage device scan (USB, NVMe SSD, SATA SSD, HDD) off UI thread."""
+
+    scanned = Signal(object)
+
+    def __init__(self, *, include_host: bool = True, parent=None) -> None:
+        super().__init__(parent)
+        self.include_host = include_host
+
+    def run(self) -> None:
+        try:
+            devices = scan_storage_devices(include_host=self.include_host)
+        except OSError:
+            devices = []
+        self.scanned.emit(devices)
+
+
 class DeviceInspectorDialog(QDialog):
-    """Interactive modal showing real machine metadata, connected drives/USB and permission grants."""
+    """Interactive modal scanning USB, NVMe SSD, SATA SSD, HDD and device permission grants."""
 
     def __init__(
         self,
@@ -559,6 +587,7 @@ class DeviceInspectorDialog(QDialog):
         store: StateStore,
         username: str,
         on_browse_drive=None,
+        initial_devices: list[dict] | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
@@ -567,49 +596,73 @@ class DeviceInspectorDialog(QDialog):
         self.on_browse_drive = on_browse_drive
         self._profile = device_profile()
         self._device_id = current_device_id()
-        self.setWindowTitle(f"Thiết bị · {self._profile['hostname']}")
+        self._scan_worker: _DeviceScanWorker | None = None
+        self._devices: list[dict] = (
+            list(initial_devices)
+            if initial_devices is not None
+            else scan_storage_devices(include_host=False)
+        )
+        self._initial_paths = {d["path"] for d in self._devices}
+        self._new_paths: set[str] = set()
+        self.setWindowTitle(f"Thiết bị & Bộ nhớ · {self._profile['hostname']}")
         self.setModal(True)
-        self.resize(680, 540)
+        self.setMinimumWidth(680)
+        self.resize(740, 580)
         self._build_ui()
-        self._populate_drives()
+        self._render_drives()
+
+    def closeEvent(self, event) -> None:
+        if self._scan_worker is not None and self._scan_worker.isRunning():
+            self._scan_worker.wait(3000)
+        super().closeEvent(event)
 
     def _build_ui(self) -> None:
         root = QVBoxLayout(self)
-        root.setContentsMargins(24, 24, 24, 24)
+        root.setContentsMargins(24, 22, 24, 22)
         root.setSpacing(14)
 
         hero = QFrame(objectName="hero")
         hero_layout = QVBoxLayout(hero)
-        hero_layout.setContentsMargins(20, 16, 20, 16)
-        hero_layout.setSpacing(4)
+        hero_layout.setContentsMargins(22, 18, 22, 18)
+        hero_layout.setSpacing(6)
         hero_layout.addWidget(
             QLabel(
-                f"Thiết bị: {self._profile['hostname']}",
+                f"Thiết bị: {self._profile['hostname']} · Quét bộ nhớ lưu trữ",
                 objectName="hero-title",
             )
         )
         meta = QLabel(
-            f"Hệ điều hành: {self._profile['os_short']} · {self._profile['arch']} ({self._profile['cpus']} CPU logic)\n"
-            f"Mã máy: {self._profile['fingerprint']} · Người dùng OS: {self._profile['user']} · Tài khoản Yao: {self.username}"
+            f"Hệ điều hành: {self._profile['os_short']} ({self._profile['arch']} · {self._profile['cpus']} CPU)\n"
+            f"Mã máy: {self._profile['fingerprint']} · Người dùng: {self._profile['user']} · Tài khoản Yao: {self.username}"
         )
         meta.setWordWrap(True)
         hero_layout.addWidget(meta)
         root.addWidget(hero)
 
         header_row = QHBoxLayout()
+        header_row.setContentsMargins(0, 0, 0, 0)
+        header_row.setSpacing(10)
         header_row.addWidget(
-            QLabel("Ổ đĩa & Thiết bị lưu trữ đang kết nối (kể cả USB mới cắm)", objectName="section-title")
+            QLabel("Bộ nhớ phát hiện (USB · NVMe SSD · SSD · HDD · Phân vùng)", objectName="section-title")
         )
         header_row.addStretch()
-        refresh_btn = QPushButton("Quét lại ổ đĩa")
-        refresh_btn.clicked.connect(self._populate_drives)
-        header_row.addWidget(refresh_btn)
+        self.scan_btn = QPushButton("◈ Quét thiết bị mới", objectName="primary")
+        self.scan_btn.clicked.connect(self._trigger_host_scan)
+        header_row.addWidget(self.scan_btn)
         root.addLayout(header_row)
 
+        self.scan_status = QLabel(
+            "Hiển thị các phân vùng đang gắn. Bấm «Quét thiết bị mới» để dò USB, SSD hoặc HDD vừa cắm.",
+            objectName="muted",
+        )
+        self.scan_status.setWordWrap(True)
+        root.addWidget(self.scan_status)
+
         scroll = QScrollArea()
+        scroll.setObjectName("transparent-scroll")
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.Shape.NoFrame)
-        container = QWidget()
+        container = QWidget(objectName="transparent-pane")
         self.drives_layout = QVBoxLayout(container)
         self.drives_layout.setContentsMargins(0, 0, 0, 0)
         self.drives_layout.setSpacing(10)
@@ -617,19 +670,66 @@ class DeviceInspectorDialog(QDialog):
         root.addWidget(scroll, 1)
 
         footer = QHBoxLayout()
+        footer.setContentsMargins(0, 0, 0, 0)
         footer.addWidget(
             QLabel(
-                "Cấp hoặc thu hồi quyền đọc/ghi nhanh theo từng phân vùng / USB.",
+                "Cấp/thu hồi quyền đọc & ghi theo từng ổ đĩa hoặc thiết bị ngoài.",
                 objectName="muted",
             )
         )
         footer.addStretch()
-        close_btn = QPushButton("Đóng", objectName="primary")
+        close_btn = QPushButton("Đóng")
         close_btn.clicked.connect(self.accept)
         footer.addWidget(close_btn)
         root.addLayout(footer)
 
+    def _trigger_host_scan(self) -> None:
+        if self._scan_worker is not None and self._scan_worker.isRunning():
+            return
+        self.scan_btn.setEnabled(False)
+        self.scan_btn.setText("Đang quét thiết bị…")
+        self.scan_status.setText("Đang quét phần cứng lưu trữ (USB, SSD, HDD, phân vùng)…")
+        self._scan_worker = _DeviceScanWorker(include_host=True, parent=self)
+        self._scan_worker.scanned.connect(self._on_scan_finished)
+        self._scan_worker.start()
+
+    def _on_scan_finished(self, devices: list[dict]) -> None:
+        self.scan_btn.setEnabled(True)
+        self.scan_btn.setText("◈ Quét thiết bị mới")
+        if devices:
+            current_paths = {d["path"] for d in devices}
+            self._new_paths = current_paths - self._initial_paths
+            self._devices = devices
+            self._initial_paths = current_paths
+        unmounted = [d for d in self._devices if d.get("needs_mount")]
+        if self._new_paths:
+            self.scan_status.setText(
+                f"Phát hiện {len(self._new_paths)} thiết bị mới: {', '.join(sorted(self._new_paths))}."
+            )
+        elif unmounted:
+            names = ", ".join(d.get("host_path") or d["path"] for d in unmounted)
+            self.scan_status.setText(
+                f"Tìm thấy {len(self._devices)} thiết bị. Chưa mount vào WSL: {names}."
+            )
+        else:
+            self.scan_status.setText(
+                f"Đã quét xong: {len(self._devices)} thiết bị / phân vùng đang hoạt động."
+            )
+        self._render_drives()
+
+    def _copy_mount_hint(self, hint: str, host_label: str) -> None:
+        cb = QApplication.clipboard()
+        if cb is not None:
+            cb.setText(hint)
+        self.scan_status.setText(
+            f"Đã sao chép lệnh gắn {host_label} vào khay nhớ tạm: {hint}"
+        )
+
     def _populate_drives(self) -> None:
+        self._devices = scan_storage_devices(include_host=False)
+        self._render_drives()
+
+    def _render_drives(self) -> None:
         while self.drives_layout.count():
             item = self.drives_layout.takeAt(0)
             if item.widget():
@@ -639,32 +739,50 @@ class DeviceInspectorDialog(QDialog):
         granted_read = {g["path"] for g in grants if g["scope"] == "read"}
         granted_write = {g["path"] for g in grants if g["scope"] == "write"}
 
-        for vol in volumes():
+        for vol in self._devices:
             vpath = vol["path"]
+            host_path = vol.get("host_path") or vpath
+            kind = vol.get("kind") or "Ổ đĩa"
+            model = vol.get("model") or ""
+            vlabel = vol.get("volume_label") or ""
+            mounted = vol.get("mounted", True)
+            needs_mount = vol.get("needs_mount", False)
             has_read = vpath in granted_read
             has_write = vpath in granted_write
+
             box = QFrame(objectName="soft-box")
             row = QHBoxLayout(box)
-            row.setContentsMargins(14, 12, 14, 12)
-            row.setSpacing(12)
+            row.setContentsMargins(16, 14, 16, 14)
+            row.setSpacing(14)
 
             left = QVBoxLayout()
+            left.setContentsMargins(0, 0, 0, 0)
             left.setSpacing(6)
             title_row = QHBoxLayout()
-            title_row.addWidget(QLabel(vpath, objectName="section-title"))
-            if has_read and has_write:
-                status_text = "Đã cấp READ / WRITE"
+            title_row.setContentsMargins(0, 0, 0, 0)
+            title_row.setSpacing(8)
+            heading = f"{host_path} → {vpath}" if host_path != vpath else vpath
+            title_row.addWidget(QLabel(heading, objectName="section-title"))
+            title_row.addWidget(QLabel(kind, objectName="pill"))
+            if vpath in self._new_paths:
+                title_row.addWidget(QLabel("MỚI", objectName="pill"))
+            if not mounted:
+                perm_badge = "Chưa mount WSL"
+            elif has_read and has_write:
+                perm_badge = "Đã cấp READ / WRITE"
             elif has_read:
-                status_text = "Đã cấp READ"
+                perm_badge = "Đã cấp READ"
             else:
-                status_text = "Chưa phê duyệt"
-            title_row.addWidget(QLabel(status_text, objectName="pill"))
+                perm_badge = "Chưa phê duyệt"
+            title_row.addWidget(QLabel(perm_badge, objectName="pill"))
             title_row.addStretch()
             left.addLayout(title_row)
 
+            detail_parts = [p for p in (model, vlabel) if p]
+            detail_prefix = f"{' · '.join(detail_parts)} · " if detail_parts else ""
             left.addWidget(
                 QLabel(
-                    f"Trống {format_bytes(vol['free'])} / Tổng {format_bytes(vol['total'])}",
+                    f"{detail_prefix}Trống {format_bytes(vol['free'])} / Tổng {format_bytes(vol['total'])}",
                     objectName="muted",
                 )
             )
@@ -676,23 +794,32 @@ class DeviceInspectorDialog(QDialog):
             row.addLayout(left, 1)
 
             actions = QVBoxLayout()
+            actions.setContentsMargins(0, 0, 0, 0)
             actions.setSpacing(6)
-            toggle_btn = QPushButton(
-                "Thu hồi quyền" if (has_read or has_write) else "Phê duyệt READ/WRITE"
-            )
-            toggle_btn.clicked.connect(
-                lambda _c=False, p=vpath, granted=(has_read or has_write): self._toggle_drive_grant(
-                    p, granted
+            if needs_mount:
+                hint = vol.get("mount_hint") or f"sudo mount -t drvfs {host_path[:2]} {vpath}"
+                copy_btn = QPushButton("Sao chép lệnh gắn WSL", objectName="primary")
+                copy_btn.clicked.connect(
+                    lambda _c=False, h=hint, hl=host_path: self._copy_mount_hint(h, hl)
                 )
-            )
-            actions.addWidget(toggle_btn)
+                actions.addWidget(copy_btn)
+            else:
+                toggle_btn = QPushButton(
+                    "Thu hồi quyền" if (has_read or has_write) else "Phê duyệt READ/WRITE"
+                )
+                toggle_btn.clicked.connect(
+                    lambda _c=False, p=vpath, granted=(has_read or has_write): self._toggle_drive_grant(
+                        p, granted
+                    )
+                )
+                actions.addWidget(toggle_btn)
 
-            if self.on_browse_drive is not None:
-                browse_btn = QPushButton("Duyệt ổ này →", objectName="primary")
-                browse_btn.clicked.connect(
-                    lambda _c=False, p=vpath: self._browse_selected(p)
-                )
-                actions.addWidget(browse_btn)
+                if self.on_browse_drive is not None:
+                    browse_btn = QPushButton("Duyệt ổ này →", objectName="primary")
+                    browse_btn.clicked.connect(
+                        lambda _c=False, p=vpath: self._browse_selected(p)
+                    )
+                    actions.addWidget(browse_btn)
             row.addLayout(actions)
             self.drives_layout.addWidget(box)
         self.drives_layout.addStretch()
@@ -716,7 +843,7 @@ class DeviceInspectorDialog(QDialog):
             self.store.grant_device_permissions(
                 self.username, self._device_id, [("read", path), ("write", path)]
             )
-        self._populate_drives()
+        self._render_drives()
 
     def _browse_selected(self, path: str) -> None:
         self.accept()

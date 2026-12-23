@@ -1,10 +1,7 @@
 """Small dashboard widgets driven only by recorded tasks and actual volumes."""
 
 import os
-import shutil
-import tempfile
 from datetime import date, timedelta
-from pathlib import Path
 
 from PySide6.QtCore import QPointF, QRectF, QStorageInfo, Qt
 from PySide6.QtGui import (
@@ -18,6 +15,8 @@ from PySide6.QtGui import (
     QPixmap,
 )
 from PySide6.QtWidgets import QFrame, QLabel, QLineEdit, QVBoxLayout, QWidget
+
+from yao.devices import scan_storage_devices
 
 _VIRTUAL_FS = {
     "tmpfs",
@@ -54,62 +53,7 @@ def format_bytes(value):
 
 
 def _posix_volumes():
-    result = {}
-    temp_prefix = tempfile.gettempdir().rstrip("/") + "/"
-    skip_prefixes = (
-        "/usr/",
-        "/sys/",
-        "/proc/",
-        "/dev/",
-        "/Docker/",
-        "/mnt/wsl",
-        "/snap/",
-        temp_prefix,
-    )
-    candidates = []
-    mounts = Path("/proc/mounts")
-    if mounts.is_file():
-        for line in mounts.read_text(encoding="utf-8", errors="replace").splitlines():
-            parts = line.split()
-            if len(parts) < 3:
-                continue
-            mount_point = parts[1].replace("\\040", " ")
-            fs_type = parts[2]
-            if fs_type in _VIRTUAL_FS:
-                continue
-            candidates.append(mount_point)
-    else:
-        candidates.append("/")
-
-    root_dev = Path("/").stat().st_dev
-    for letter in "abcdefghijklmnopqrstuvwxyz":
-        drive = Path("/mnt") / letter
-        try:
-            if drive.is_dir() and drive.stat().st_dev != root_dev:
-                candidates.append(str(drive))
-        except OSError:
-            continue
-
-    for path in candidates:
-        if path.startswith(skip_prefixes):
-            continue
-        if path.startswith("/run/") and not path.startswith("/run/media/"):
-            continue
-        try:
-            if not Path(path).is_dir():
-                continue
-            usage = shutil.disk_usage(path)
-        except OSError:
-            continue
-        if usage.total <= 0:
-            continue
-        result[path] = {
-            "path": path,
-            "label": path,
-            "total": usage.total,
-            "free": usage.free,
-        }
-    return [result[path] for path in sorted(result)]
+    return [d for d in scan_storage_devices(include_host=False) if d.get("mounted", True)]
 
 
 def volumes():
@@ -126,7 +70,13 @@ def volumes():
             continue
         result[path] = {
             "path": path,
+            "host_path": path,
             "label": volume.displayName() or path,
+            "kind": "Ổ đĩa",
+            "model": "",
+            "mounted": True,
+            "needs_mount": False,
+            "mount_hint": "",
             "total": volume.bytesTotal(),
             "free": volume.bytesAvailable(),
         }
@@ -193,6 +143,9 @@ class ActivityChart(QWidget):
                 painter.setBrush(grad)
                 painter.drawRoundedRect(bar_rect, 7, 7)
             painter.setPen(muted_color)
+            axis_font = painter.font()
+            axis_font.setPointSize(8)
+            painter.setFont(axis_font)
             painter.drawText(
                 QRectF(x, bottom + 8, width, 20),
                 Qt.AlignmentFlag.AlignCenter,

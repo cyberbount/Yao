@@ -37,10 +37,10 @@ def dashboard(w):
     )
     hero = QFrame(objectName="hero")
     hero_row = QHBoxLayout(hero)
-    hero_row.setContentsMargins(24, 22, 24, 22)
-    hero_row.setSpacing(16)
+    hero_row.setContentsMargins(26, 22, 26, 22)
+    hero_row.setSpacing(24)
     hero_left = QVBoxLayout()
-    hero_left.setSpacing(6)
+    hero_left.setSpacing(8)
     w.hero_badge = QLabel("ARGON2ID · AES-256-GCM · AAD VERIFIED", objectName="hero-pill")
     hero_left.addWidget(w.hero_badge)
     hero_left.addWidget(QLabel("Trung tâm Điều khiển Yao", objectName="hero-title"))
@@ -51,16 +51,14 @@ def dashboard(w):
 
     hero_actions = QVBoxLayout()
     hero_actions.setSpacing(8)
-    hero_actions.addWidget(
-        w.button("+ Tạo bản sao mới", lambda: w.navigate(1), busy=True)
-    )
-    hero_actions.addWidget(
-        w.button("↺ Khôi phục dữ liệu", lambda: w.navigate(2), busy=True)
-    )
+    b1 = w.button("+ Tạo bản sao mới", lambda: w.navigate(1), busy=True)
+    b2 = w.button("↺ Khôi phục dữ liệu", lambda: w.navigate(2), busy=True)
     w.device_inspector_button = w.button(
-        "🖥 Chi tiết thiết bị & USB", w._open_device_inspector, busy=True
+        "◈ Quét thiết bị · Ổ đĩa", w._open_device_inspector, busy=True
     )
-    hero_actions.addWidget(w.device_inspector_button)
+    for btn in (b1, b2, w.device_inspector_button):
+        btn.setMinimumWidth(220)
+        hero_actions.addWidget(btn)
     hero_row.addLayout(hero_actions)
     layout.addWidget(hero)
 
@@ -133,6 +131,7 @@ def backup(w):
         QLabel("Chọn nhanh ổ đĩa (tích để thêm hoặc bỏ ổ khỏi danh sách quét)", objectName="muted")
     )
     drive_header.addStretch()
+    drive_header.addWidget(w.button("◈ Quét thiết bị mới", w._scan_new_devices, busy=True))
     drive_header.addWidget(w.button("Làm mới ổ", w._refresh_drives, busy=True))
     drive_box_layout.addLayout(drive_header)
     w.drive_checks_layout = QVBoxLayout()

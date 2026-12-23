@@ -57,6 +57,7 @@ from .dialogs import (
     ChangePasswordDialog,
     DeviceInspectorDialog,
     PermissionDialog,
+    _DeviceScanWorker,
     resolve_ui_font,
 )
 from .pages import build_pages
@@ -126,6 +127,14 @@ QWidget {{
 }}
 QMainWindow, QDialog, QMessageBox, QWidget#root, QWidget#page, QScrollArea, QStackedWidget {{
     background: {bg};
+}}
+QFrame#card QStackedWidget,
+QFrame#card QWidget#transparent-pane,
+QDialog QStackedWidget#transparent-stack,
+QDialog QWidget#transparent-pane,
+QDialog QScrollArea#transparent-scroll,
+QDialog QScrollArea#transparent-scroll > QWidget > QWidget {{
+    background: transparent;
 }}
 QFrame#sidebar {{
     background: {side_bg};
@@ -375,6 +384,10 @@ class MainWindow(QMainWindow):
         self._drive_checkboxes: dict[str, QCheckBox] = {}
         self._last_browse_dir = ""
         self._known_volume_sig = [(v["path"], v["total"]) for v in volumes()]
+        self._host_devices: list[dict] = []
+        self._known_host_sig: list[tuple[str, int, bool]] = []
+        self._device_scan_worker: _DeviceScanWorker | None = None
+        self._announce_next_host_scan = False
         self._build_ui()
         self._apply_theme(self._dark_mode)
         self._update_clock()
@@ -390,6 +403,13 @@ class MainWindow(QMainWindow):
         self._volume_timer = QTimer(self)
         self._volume_timer.timeout.connect(self._check_volume_changes)
         self._volume_timer.start(3000)
+        self._host_probe_timer = QTimer(self)
+        self._host_probe_timer.timeout.connect(self._start_host_device_probe)
+        app = QApplication.instance()
+        platform_name = app.platformName() if app else ""
+        if platform_name not in {"offscreen", "minimal"}:
+            self._host_probe_timer.start(8000)
+            QTimer.singleShot(500, self._start_host_device_probe)
 
     def button(self, text, callback, *, primary=False, busy=False):
         button = QPushButton(text, objectName="primary" if primary else "secondary")
@@ -462,7 +482,7 @@ class MainWindow(QMainWindow):
 
         side.addStretch()
 
-        self.theme_button = QPushButton("🌙 Chế độ Đêm", objectName="side-btn")
+        self.theme_button = QPushButton("◆ Chế độ Đêm", objectName="side-btn")
         self.theme_button.clicked.connect(self._toggle_theme)
         side.addWidget(self.theme_button)
 
@@ -521,7 +541,7 @@ class MainWindow(QMainWindow):
             self.chart.set_dark_mode(self._dark_mode)
         if hasattr(self, "theme_button"):
             self.theme_button.setText(
-                "☀ Chế độ Ngày" if self._dark_mode else "🌙 Chế độ Đêm"
+                "☀ Chế độ Ngày" if self._dark_mode else "◆ Chế độ Đêm"
             )
 
     def _toggle_theme(self):
@@ -583,9 +603,14 @@ class MainWindow(QMainWindow):
             if item.widget():
                 item.widget().hide()
                 item.widget().deleteLater()
+        host_by_path = {d["path"]: d for d in self._host_devices}
         for volume in volumes():
             path = volume["path"]
-            text = f"{path} · trống {format_bytes(volume['free'])}"
+            enriched = host_by_path.get(path, volume)
+            kind = enriched.get("kind") or volume.get("kind") or "Ổ đĩa"
+            model = enriched.get("model") or enriched.get("volume_label") or ""
+            tag = f"[{kind}{' · ' + model if model else ''}] " if kind else ""
+            text = f"{path} · {tag}trống {format_bytes(volume['free'])}"
             self.drive_combo.addItem(text, path)
             checkbox = QCheckBox(text)
             checkbox.toggled.connect(
@@ -593,6 +618,18 @@ class MainWindow(QMainWindow):
             )
             self._drive_checkboxes[path] = checkbox
             self.drive_checks_layout.addWidget(checkbox)
+        for dev in self._host_devices:
+            if not dev.get("needs_mount"):
+                continue
+            host_p = dev.get("host_path") or dev["path"]
+            name = dev.get("label") or dev.get("model") or ""
+            notice = QLabel(
+                f"Phát hiện [{dev.get('kind', 'Thiết bị rời')}] {host_p} ({name} · trống {format_bytes(dev['free'])}) "
+                f"— Chưa mount vào WSL: `{dev.get('mount_hint', '')}`",
+                objectName="muted",
+            )
+            notice.setWordWrap(True)
+            self.drive_checks_layout.addWidget(notice)
         self._sync_drive_checkboxes()
 
     def _sync_drive_checkboxes(self):
@@ -1090,7 +1127,66 @@ class MainWindow(QMainWindow):
             self._refresh_timer.stop()
             self._clock_timer.stop()
             self._volume_timer.stop()
+            self._host_probe_timer.stop()
+            if (
+                self._device_scan_worker is not None
+                and self._device_scan_worker.isRunning()
+            ):
+                self._device_scan_worker.wait(3000)
             event.accept()
+
+    def _scan_new_devices(self):
+        self._announce_next_host_scan = True
+        self.status.setText("Đang quét thiết bị lưu trữ mới (USB, SSD, HDD, phân vùng)…")
+        self._start_host_device_probe()
+
+    def _start_host_device_probe(self):
+        if (
+            self._device_scan_worker is not None
+            and self._device_scan_worker.isRunning()
+        ):
+            return
+        self._device_scan_worker = _DeviceScanWorker(include_host=True, parent=self)
+        self._device_scan_worker.scanned.connect(self._on_host_devices_scanned)
+        self._device_scan_worker.start()
+
+    def _on_host_devices_scanned(self, devices: list[dict]):
+        manual = self._announce_next_host_scan
+        self._announce_next_host_scan = False
+        if not devices:
+            if manual:
+                self.status.setText("Không phát hiện thêm thiết bị mới.")
+            return
+        new_sig = [(d["path"], int(d["total"]), bool(d.get("mounted", True))) for d in devices]
+        old_paths = {p for p, _, _ in self._known_host_sig}
+        added = [d for d in devices if d["path"] not in old_paths]
+        changed = new_sig != self._known_host_sig
+        self._host_devices = devices
+        self._known_host_sig = new_sig
+        if changed or manual:
+            if hasattr(self, "drive_combo"):
+                self._refresh_drives()
+            self.refresh_dashboard()
+        if added and (old_paths or manual):
+            summary = ", ".join(
+                f"{d.get('host_path') or d['path']} [{d.get('kind', 'Ổ đĩa')}]"
+                for d in added
+            )
+            self.status.setText(f"Phát hiện thiết bị lưu trữ mới: {summary}")
+        elif manual:
+            removable = [
+                f"{d.get('host_path') or d['path']} [{d.get('kind')}{' · chưa mount WSL' if d.get('needs_mount') else ''}]"
+                for d in devices
+                if d.get("removable") or d.get("needs_mount")
+            ]
+            if removable:
+                self.status.setText(
+                    f"Đã quét {len(devices)} ổ đĩa · Thiết bị ngoài: {', '.join(removable)}"
+                )
+            else:
+                self.status.setText(
+                    f"Đã quét xong {len(devices)} ổ đĩa / phân vùng (USB, SSD, HDD)."
+                )
 
     def _check_volume_changes(self):
         current = volumes()
@@ -1117,7 +1213,7 @@ class MainWindow(QMainWindow):
     def _open_device_inspector(self):
         def _browse_drive(path: str):
             self.navigate(1)
-            chosen = self._dialog_existing_dir("Chọn thư mục từ thiết bị / USB", path)
+            chosen = self._dialog_existing_dir("Chọn thư mục từ thiết bị lưu trữ", path)
             if chosen:
                 self._add_paths([chosen])
 
@@ -1125,10 +1221,13 @@ class MainWindow(QMainWindow):
             store=self.store,
             username=self.current_user,
             on_browse_drive=_browse_drive,
+            initial_devices=self._host_devices or None,
             parent=self,
         )
         try:
             dialog.exec()
+            if dialog._devices:
+                self._host_devices = list(dialog._devices)
         finally:
             dialog.deleteLater()
             if hasattr(self, "drive_combo"):
@@ -1159,9 +1258,8 @@ class MainWindow(QMainWindow):
             widget.setText(value)
         user_text = self.current_user or "cục bộ"
         self.system_detail.setText(
-            f"Máy: {profile['hostname']} · {profile['os_short']} ({profile['arch']}) · "
-            f"{profile['cpus']} CPU · Mã {profile['fingerprint']} · "
-            f"Tài khoản: {user_text} · Đã cấp quyền {len(grants)} vùng"
+            f"Thiết bị: {profile['hostname']} · {profile['os_short']} ({profile['arch']} · {profile['cpus']} CPU) · Mã {profile['fingerprint']}\n"
+            f"Tài khoản: {user_text} · Đã cấp quyền {len(grants)} vùng lưu trữ"
         )
         self.chart.set_history(rows)
         while self.disk_layout.count():
@@ -1170,15 +1268,30 @@ class MainWindow(QMainWindow):
                 item.widget().hide()
                 item.widget().deleteLater()
         granted_paths = {row["path"] for row in grants}
-        for volume in volumes():
+        host_by_path = {d["path"]: d for d in self._host_devices}
+        display_vols = list(volumes())
+        seen_paths = {v["path"] for v in display_vols}
+        for dev in self._host_devices:
+            if dev["path"] not in seen_paths:
+                display_vols.append(dev)
+        for volume in display_vols:
             vpath = volume["path"]
-            perm_tag = "Đã cấp quyền" if vpath in granted_paths else "Chưa phê duyệt"
-            self.disk_layout.addWidget(
-                QLabel(
-                    f"{vpath} · {format_bytes(volume['free'])} trống / {format_bytes(volume['total'])} · {perm_tag}",
-                    objectName="muted",
-                )
+            enriched = host_by_path.get(vpath, volume)
+            kind = enriched.get("kind") or volume.get("kind") or "Ổ đĩa"
+            host_p = enriched.get("host_path") or vpath
+            label_p = f"{host_p} ({vpath})" if host_p != vpath and enriched.get("needs_mount") else vpath
+            if enriched.get("needs_mount"):
+                perm_tag = "Chưa mount WSL"
+            elif vpath in granted_paths:
+                perm_tag = "Đã cấp quyền"
+            else:
+                perm_tag = "Chưa phê duyệt"
+            disk_lbl = QLabel(
+                f"{label_p} [{kind}] · {format_bytes(volume['free'])} trống / {format_bytes(volume['total'])} · {perm_tag}",
+                objectName="muted",
             )
+            disk_lbl.setWordWrap(True)
+            self.disk_layout.addWidget(disk_lbl)
             bar = QProgressBar()
             bar.setTextVisible(False)
             bar.setRange(0, 100)
@@ -1313,10 +1426,10 @@ class MainWindow(QMainWindow):
         grants = self.store.list_device_permissions(account_key, device_id)
         if self.current_user:
             self.sidebar_user_label.setText(f"Tài khoản: {self.current_user}")
-            self.account_action_button.setText("Đăng xuất / Đổi tài khoản")
+            self.account_action_button.setText("Đổi tài khoản")
         else:
             self.sidebar_user_label.setText("Chưa đăng nhập")
-            self.account_action_button.setText("Đăng nhập / Tạo tài khoản")
+            self.account_action_button.setText("Đăng nhập / Đăng ký")
         if hasattr(self, "account_summary"):
             user_text = self.current_user or "Chưa đăng nhập"
             self.account_summary.setText(

@@ -461,6 +461,29 @@ class UiTests(unittest.TestCase):
             "999.apps.googleusercontent.com",
         )
 
+    def test_host_device_scan_detects_unmounted_usb_and_updates_ui(self):
+        self.assertNotIn("🖥", self.window.device_inspector_button.text())
+        self.assertNotIn("&USB", self.window.device_inspector_button.text())
+        fake_usb = {
+            "path": "/mnt/g",
+            "host_path": "G:\\",
+            "label": "WIN8 · CCCOMA_X64F",
+            "volume_label": "CCCOMA_X64F",
+            "model": "WIN8",
+            "bus": "USB",
+            "kind": "USB",
+            "removable": True,
+            "mounted": False,
+            "needs_mount": True,
+            "mount_hint": "sudo mkdir -p /mnt/g && sudo mount -t drvfs G: /mnt/g",
+            "total": 64 * 1024**3,
+            "free": 60 * 1024**3,
+        }
+        self.window._announce_next_host_scan = True
+        self.window._on_host_devices_scanned([fake_usb])
+        self.assertIn("G:\\", self.window.status.text())
+        self.assertIn("USB", self.window.status.text())
+
 
 if __name__ == "__main__":
     unittest.main()

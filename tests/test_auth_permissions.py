@@ -19,6 +19,7 @@ from yao.auth import (
     register_local_user,
 )
 from yao.crypto import KdfParams
+from yao.devices import classify_storage_kind, scan_storage_devices
 from yao.permissions import (
     current_device_id,
     device_profile,
@@ -247,6 +248,48 @@ class AuthAndPermissionTests(unittest.TestCase):
         )
         self.assertEqual(same_user, authenticated[0])
 
+    def test_storage_device_classification_and_host_usb_ssd_hdd_detection(self):
+        self.assertEqual(classify_storage_kind(bus="USB", model="WIN8"), "USB")
+        self.assertEqual(
+            classify_storage_kind(bus="NVMe", model="WD Green SN3000 1TB"), "NVMe SSD"
+        )
+        self.assertEqual(classify_storage_kind(bus="SATA", media="SSD"), "SSD")
+        self.assertEqual(classify_storage_kind(bus="SATA", media="HDD"), "HDD")
+
+        fake_host = [
+            {
+                "letter": "G",
+                "host_path": "G:\\",
+                "label": "CCCOMA_X64F",
+                "model": "WIN8",
+                "bus": "USB",
+                "kind": "USB",
+                "removable": True,
+                "total": 64 * 1024**3,
+                "free": 60 * 1024**3,
+            },
+            {
+                "letter": "H",
+                "host_path": "H:\\",
+                "label": "DATA_HDD",
+                "model": "Seagate 2TB",
+                "bus": "SATA",
+                "kind": "HDD",
+                "removable": False,
+                "total": 2000 * 1024**3,
+                "free": 1500 * 1024**3,
+            },
+        ]
+        with (
+            patch("yao.devices.is_wsl", return_value=True),
+            patch("yao.devices.query_windows_volumes", return_value=fake_host),
+        ):
+            detected = scan_storage_devices(include_host=True)
+        by_path = {d["path"]: d for d in detected}
+        self.assertIn("/mnt/g", by_path)
+        self.assertEqual(by_path["/mnt/g"]["kind"], "USB")
+        self.assertIn("/mnt/h", by_path)
+        self.assertEqual(by_path["/mnt/h"]["kind"], "HDD")
 
 
 if __name__ == "__main__":
