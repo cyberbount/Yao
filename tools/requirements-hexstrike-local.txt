@@ -1,0 +1,11 @@
+# Minimal server import dependencies and local checks used for Yao validation.
+# Install in tools/hexstrike-ai/.venv, separate from the application environment.
+flask>=2.3,<4
+requests>=2.31,<3
+psutil>=5.9,<6
+beautifulsoup4>=4.12,<5
+selenium>=4.15,<5
+aiohttp>=3.8,<4
+mitmproxy>=9,<11
+bandit
+ruff

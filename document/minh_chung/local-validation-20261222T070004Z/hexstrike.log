@@ -1,0 +1,576 @@
+2026-12-22 14:00:05,898 - hexstrike_server - INFO - 🔧 Process pool worker 0 started
+2026-12-22 14:00:05,898 - hexstrike_server - INFO - 🔧 Process pool worker 1 started
+2026-12-22 14:00:05,899 - hexstrike_server - INFO - 🔧 Process pool worker 2 started
+2026-12-22 14:00:05,899 - hexstrike_server - INFO - 🔧 Process pool worker 3 started
+2026-12-22 14:00:05,987 - hexstrike_server - INFO - 🚀 EXECUTING: env QT_QPA_PLATFORM=offscreen /home/cyberbount/PY_APP/.venv/bin/python -m unittest discover -s tests -v
+2026-12-22 14:00:05,987 - hexstrike_server - INFO - ⏱️  TIMEOUT: 300s | PID: Starting...
+2026-12-22 14:00:05,987 - hexstrike_server - INFO - 🆔 PROCESS: PID 7402 started
+2026-12-22 14:00:05,988 - hexstrike_server - INFO - 🆔 REGISTERED: Process 7402 - env QT_QPA_PLATFORM=offscreen /home/cyberbount/PY_...
+2026-12-22 14:00:05,989 - hexstrike_server - INFO - ⚡ PROGRESS ⠋: [[38;5;196m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m] [38;5;160m0.0%[0m Speed: 0 B/s | 0.0s | PID: 7402
+2026-12-22 14:00:06,462 - hexstrike_server - WARNING - 📥 STDERR: test_backup_and_restore_directory (test_archive.ArchiveTests.test_backup_and_restore_directory) ... ok
+2026-12-22 14:00:06,679 - hexstrike_server - WARNING - 📥 STDERR: test_empty_file_is_preserved (test_archive.ArchiveTests.test_empty_file_is_preserved) ... ok
+2026-12-22 14:00:06,789 - hexstrike_server - INFO - ⚡ PROGRESS ⠙: [[38;5;196m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m] [38;5;160m0.3%[0m Speed: 245 B/s | 0.8s | PID: 7402
+2026-12-22 14:00:06,884 - hexstrike_server - WARNING - 📥 STDERR: test_modified_archive_is_rejected (test_archive.ArchiveTests.test_modified_archive_is_rejected) ... ok
+2026-12-22 14:00:07,106 - hexstrike_server - WARNING - 📥 STDERR: test_wrong_password_is_rejected (test_archive.ArchiveTests.test_wrong_password_is_rejected) ... ok
+2026-12-22 14:00:07,108 - hexstrike_server - WARNING - 📥 STDERR: test_backup_inside_source_rejected (test_functional.FunctionalTests.test_backup_inside_source_rejected) ... ok
+2026-12-22 14:00:07,108 - hexstrike_server - WARNING - 📥 STDERR: test_conflict_should_not_leave_partial_restore (test_functional.FunctionalTests.test_conflict_should_not_leave_partial_restore)
+2026-12-22 14:00:07,325 - hexstrike_server - WARNING - 📥 STDERR: Acceptance requirement: discover name conflicts before copying files. ... FAIL
+2026-12-22 14:00:07,327 - hexstrike_server - WARNING - 📥 STDERR: test_empty_password_rejected_without_archive (test_functional.FunctionalTests.test_empty_password_rejected_without_archive) ... ok
+2026-12-22 14:00:07,528 - hexstrike_server - WARNING - 📥 STDERR: test_existing_file_is_preserved_on_conflict (test_functional.FunctionalTests.test_existing_file_is_preserved_on_conflict) ... ok
+2026-12-22 14:00:07,529 - hexstrike_server - WARNING - 📥 STDERR: test_missing_archive_rejected_without_destination (test_functional.FunctionalTests.test_missing_archive_rejected_without_destination) ... ok
+2026-12-22 14:00:07,530 - hexstrike_server - WARNING - 📥 STDERR: test_missing_source_rejected_without_archive (test_functional.FunctionalTests.test_missing_source_rejected_without_archive) ... ok
+2026-12-22 14:00:07,590 - hexstrike_server - INFO - ⚡ PROGRESS ⠹: [[38;5;196m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m] [38;5;160m0.5%[0m Speed: 780 B/s | 1.6s | PID: 7402
+2026-12-22 14:00:07,763 - hexstrike_server - WARNING - 📥 STDERR: test_multiple_chunks_preserve_bytes_and_progress (test_functional.FunctionalTests.test_multiple_chunks_preserve_bytes_and_progress) ... ok
+2026-12-22 14:00:07,987 - hexstrike_server - WARNING - 📥 STDERR: test_unicode_names_nested_empty_directory_and_empty_file (test_functional.FunctionalTests.test_unicode_names_nested_empty_directory_and_empty_file) ... ok
+2026-12-22 14:00:08,391 - hexstrike_server - INFO - ⚡ PROGRESS ⠸: [[38;5;196m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m] [38;5;160m0.8%[0m Speed: 642 B/s | 2.4s | PID: 7402
+2026-12-22 14:00:08,713 - hexstrike_server - WARNING - 📥 STDERR: test_backup_restore_through_ui_keeps_event_loop_responsive (test_ui.UiTests.test_backup_restore_through_ui_keeps_event_loop_responsive) ... ok
+2026-12-22 14:00:09,163 - hexstrike_server - WARNING - 📥 STDERR: test_close_during_task_exits_cleanly (test_ui.UiTests.test_close_during_task_exits_cleanly) ... FAIL
+2026-12-22 14:00:09,170 - hexstrike_server - WARNING - 📥 STDERR: test_missing_backup_fields_show_warning (test_ui.UiTests.test_missing_backup_fields_show_warning) ... ok
+2026-12-22 14:00:09,177 - hexstrike_server - WARNING - 📥 STDERR: test_missing_restore_fields_show_warning (test_ui.UiTests.test_missing_restore_fields_show_warning) ... ok
+2026-12-22 14:00:09,184 - hexstrike_server - WARNING - 📥 STDERR: test_selected_file_populates_source (test_ui.UiTests.test_selected_file_populates_source) ... ok
+2026-12-22 14:00:09,184 - hexstrike_server - WARNING - 📥 STDERR: 
+2026-12-22 14:00:09,184 - hexstrike_server - WARNING - 📥 STDERR: ======================================================================
+2026-12-22 14:00:09,184 - hexstrike_server - WARNING - 📥 STDERR: FAIL: test_conflict_should_not_leave_partial_restore (test_functional.FunctionalTests.test_conflict_should_not_leave_partial_restore)
+2026-12-22 14:00:09,184 - hexstrike_server - WARNING - 📥 STDERR: Acceptance requirement: discover name conflicts before copying files.
+2026-12-22 14:00:09,184 - hexstrike_server - WARNING - 📥 STDERR: ----------------------------------------------------------------------
+2026-12-22 14:00:09,184 - hexstrike_server - WARNING - 📥 STDERR: Traceback (most recent call last):
+2026-12-22 14:00:09,184 - hexstrike_server - WARNING - 📥 STDERR: File "/home/cyberbount/PY_APP/tests/test_functional.py", line 87, in test_conflict_should_not_leave_partial_restore
+2026-12-22 14:00:09,185 - hexstrike_server - WARNING - 📥 STDERR: self.assertFalse((self.target / "a.txt").exists(), "Failed restore left a.txt in destination")
+2026-12-22 14:00:09,185 - hexstrike_server - WARNING - 📥 STDERR: AssertionError: True is not false : Failed restore left a.txt in destination
+2026-12-22 14:00:09,185 - hexstrike_server - WARNING - 📥 STDERR: 
+2026-12-22 14:00:09,185 - hexstrike_server - WARNING - 📥 STDERR: ======================================================================
+2026-12-22 14:00:09,185 - hexstrike_server - WARNING - 📥 STDERR: FAIL: test_close_during_task_exits_cleanly (test_ui.UiTests.test_close_during_task_exits_cleanly)
+2026-12-22 14:00:09,185 - hexstrike_server - WARNING - 📥 STDERR: ----------------------------------------------------------------------
+2026-12-22 14:00:09,185 - hexstrike_server - WARNING - 📥 STDERR: Traceback (most recent call last):
+2026-12-22 14:00:09,185 - hexstrike_server - WARNING - 📥 STDERR: File "/home/cyberbount/PY_APP/tests/test_ui.py", line 102, in test_close_during_task_exits_cleanly
+2026-12-22 14:00:09,185 - hexstrike_server - WARNING - 📥 STDERR: self.assertEqual(result.returncode, 0, result.stderr)
+2026-12-22 14:00:09,185 - hexstrike_server - WARNING - 📥 STDERR: AssertionError: -6 != 0 : This plugin does not support propagateSizeHints()
+2026-12-22 14:00:09,185 - hexstrike_server - WARNING - 📥 STDERR: QThread: Destroyed while thread '' is still running
+2026-12-22 14:00:09,186 - hexstrike_server - WARNING - 📥 STDERR: 
+2026-12-22 14:00:09,186 - hexstrike_server - WARNING - 📥 STDERR: 
+2026-12-22 14:00:09,186 - hexstrike_server - WARNING - 📥 STDERR: ----------------------------------------------------------------------
+2026-12-22 14:00:09,186 - hexstrike_server - WARNING - 📥 STDERR: Ran 17 tests in 3.010s
+2026-12-22 14:00:09,186 - hexstrike_server - WARNING - 📥 STDERR: 
+2026-12-22 14:00:09,186 - hexstrike_server - WARNING - 📥 STDERR: FAILED (failures=2)
+2026-12-22 14:00:09,191 - hexstrike_server - INFO - ⚡ PROGRESS ⠼: [[38;5;196m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m] [38;5;160m1.1%[0m Speed: 1078 B/s | 3.2s | PID: 7402
+2026-12-22 14:00:09,217 - hexstrike_server - INFO - 🧹 CLEANUP: Process 7402 removed from registry
+2026-12-22 14:00:09,217 - hexstrike_server - WARNING - ⚠️  WARNING: Command completed with errors | Exit Code: 1 | Duration: 3.23s
+2026-12-22 14:00:09,217 - hexstrike_server - INFO - [38;5;46m[1m╭─────────────────────────────────────────────────────────────────────────────╮[0m
+2026-12-22 14:00:09,217 - hexstrike_server - INFO - [1m│[0m [38;5;196m📊 FINAL RESULTS ❌[0m
+2026-12-22 14:00:09,217 - hexstrike_server - INFO - [1m├─────────────────────────────────────────────────────────────────────────────┤[0m
+2026-12-22 14:00:09,217 - hexstrike_server - INFO - [1m│[0m [38;5;51m🚀 Command:[0m env QT_QPA_PLATFORM=offscreen /home/cyberbount/PY_APP/....
+2026-12-22 14:00:09,218 - hexstrike_server - INFO - [1m│[0m [38;5;208m⏱️  Duration:[0m 3.23s
+2026-12-22 14:00:09,218 - hexstrike_server - INFO - [1m│[0m [38;5;208m📊 Output Size:[0m 3451 bytes
+2026-12-22 14:00:09,218 - hexstrike_server - INFO - [1m│[0m [38;5;129m🔢 Exit Code:[0m 1
+2026-12-22 14:00:09,218 - hexstrike_server - INFO - [1m│[0m [38;5;196m📈 Status:[0m FAILED | Cached: Yes
+2026-12-22 14:00:09,218 - hexstrike_server - INFO - [38;5;46m[1m╰─────────────────────────────────────────────────────────────────────────────╯[0m
+2026-12-22 14:00:09,221 - hexstrike_server - INFO - 🚀 EXECUTING: /home/cyberbount/PY_APP/tools/hexstrike-ai/.venv/bin/python -m bandit -r yao ui app.py benchmark.py -t B102,B103,B108,B110,B112,B201,B301,B302,B307,B403,B404,B602,B603,B604,B605,B606,B607,B609,B701,B702,B703 -f json
+2026-12-22 14:00:09,221 - hexstrike_server - INFO - ⏱️  TIMEOUT: 300s | PID: Starting...
+2026-12-22 14:00:09,222 - hexstrike_server - INFO - 🆔 PROCESS: PID 7845 started
+2026-12-22 14:00:09,222 - hexstrike_server - INFO - 🆔 REGISTERED: Process 7845 - /home/cyberbount/PY_APP/tools/hexstrike-ai/.venv/b...
+2026-12-22 14:00:09,223 - hexstrike_server - INFO - ⚡ PROGRESS ⠋: [[38;5;196m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m] [38;5;160m0.0%[0m Speed: 0 B/s | 0.0s | PID: 7845
+2026-12-22 14:00:09,364 - hexstrike_server - WARNING - 📥 STDERR: [main]	INFO	profile include tests: None
+2026-12-22 14:00:09,364 - hexstrike_server - WARNING - 📥 STDERR: [main]	INFO	profile exclude tests: None
+2026-12-22 14:00:09,364 - hexstrike_server - WARNING - 📥 STDERR: [main]	INFO	cli include tests: B102,B103,B108,B110,B112,B201,B301,B302,B307,B403,B404,B602,B603,B604,B605,B606,B607,B609,B701,B702,B703
+2026-12-22 14:00:09,364 - hexstrike_server - WARNING - 📥 STDERR: [main]	INFO	cli exclude tests: None
+2026-12-22 14:00:09,426 - hexstrike_server - INFO - 📤 STDOUT: {
+2026-12-22 14:00:09,426 - hexstrike_server - INFO - 📤 STDOUT: "errors": [],
+2026-12-22 14:00:09,426 - hexstrike_server - INFO - 📤 STDOUT: "generated_at": "2026-12-22T07:00:09Z",
+2026-12-22 14:00:09,426 - hexstrike_server - INFO - 📤 STDOUT: "metrics": {
+2026-12-22 14:00:09,426 - hexstrike_server - INFO - 📤 STDOUT: "./app.py": {
+2026-12-22 14:00:09,426 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.HIGH": 0,
+2026-12-22 14:00:09,426 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.LOW": 0,
+2026-12-22 14:00:09,426 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.MEDIUM": 0,
+2026-12-22 14:00:09,426 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.UNDEFINED": 0,
+2026-12-22 14:00:09,427 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.HIGH": 0,
+2026-12-22 14:00:09,427 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.LOW": 0,
+2026-12-22 14:00:09,427 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.MEDIUM": 0,
+2026-12-22 14:00:09,427 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.UNDEFINED": 0,
+2026-12-22 14:00:09,427 - hexstrike_server - INFO - 📤 STDOUT: "loc": 4,
+2026-12-22 14:00:09,427 - hexstrike_server - INFO - 📤 STDOUT: "nosec": 0,
+2026-12-22 14:00:09,427 - hexstrike_server - INFO - 📤 STDOUT: "skipped_tests": 0
+2026-12-22 14:00:09,427 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,427 - hexstrike_server - INFO - 📤 STDOUT: "./benchmark.py": {
+2026-12-22 14:00:09,427 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.HIGH": 0,
+2026-12-22 14:00:09,427 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.LOW": 0,
+2026-12-22 14:00:09,427 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.MEDIUM": 0,
+2026-12-22 14:00:09,428 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.UNDEFINED": 0,
+2026-12-22 14:00:09,428 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.HIGH": 0,
+2026-12-22 14:00:09,428 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.LOW": 0,
+2026-12-22 14:00:09,428 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.MEDIUM": 0,
+2026-12-22 14:00:09,428 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.UNDEFINED": 0,
+2026-12-22 14:00:09,428 - hexstrike_server - INFO - 📤 STDOUT: "loc": 47,
+2026-12-22 14:00:09,428 - hexstrike_server - INFO - 📤 STDOUT: "nosec": 0,
+2026-12-22 14:00:09,428 - hexstrike_server - INFO - 📤 STDOUT: "skipped_tests": 0
+2026-12-22 14:00:09,428 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,428 - hexstrike_server - INFO - 📤 STDOUT: "_totals": {
+2026-12-22 14:00:09,428 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.HIGH": 0,
+2026-12-22 14:00:09,428 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.LOW": 0,
+2026-12-22 14:00:09,429 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.MEDIUM": 0,
+2026-12-22 14:00:09,429 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.UNDEFINED": 0,
+2026-12-22 14:00:09,429 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.HIGH": 0,
+2026-12-22 14:00:09,429 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.LOW": 0,
+2026-12-22 14:00:09,429 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.MEDIUM": 0,
+2026-12-22 14:00:09,429 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.UNDEFINED": 0,
+2026-12-22 14:00:09,429 - hexstrike_server - INFO - 📤 STDOUT: "loc": 722,
+2026-12-22 14:00:09,429 - hexstrike_server - INFO - 📤 STDOUT: "nosec": 0,
+2026-12-22 14:00:09,429 - hexstrike_server - INFO - 📤 STDOUT: "skipped_tests": 0
+2026-12-22 14:00:09,429 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,429 - hexstrike_server - INFO - 📤 STDOUT: "ui/__init__.py": {
+2026-12-22 14:00:09,429 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.HIGH": 0,
+2026-12-22 14:00:09,429 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.LOW": 0,
+2026-12-22 14:00:09,429 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.MEDIUM": 0,
+2026-12-22 14:00:09,430 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.UNDEFINED": 0,
+2026-12-22 14:00:09,430 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.HIGH": 0,
+2026-12-22 14:00:09,430 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.LOW": 0,
+2026-12-22 14:00:09,430 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.MEDIUM": 0,
+2026-12-22 14:00:09,430 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.UNDEFINED": 0,
+2026-12-22 14:00:09,430 - hexstrike_server - INFO - 📤 STDOUT: "loc": 0,
+2026-12-22 14:00:09,430 - hexstrike_server - INFO - 📤 STDOUT: "nosec": 0,
+2026-12-22 14:00:09,430 - hexstrike_server - INFO - 📤 STDOUT: "skipped_tests": 0
+2026-12-22 14:00:09,430 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,430 - hexstrike_server - INFO - 📤 STDOUT: "ui/main_window.py": {
+2026-12-22 14:00:09,430 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.HIGH": 0,
+2026-12-22 14:00:09,430 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.LOW": 0,
+2026-12-22 14:00:09,430 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.MEDIUM": 0,
+2026-12-22 14:00:09,431 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.UNDEFINED": 0,
+2026-12-22 14:00:09,431 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.HIGH": 0,
+2026-12-22 14:00:09,431 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.LOW": 0,
+2026-12-22 14:00:09,431 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.MEDIUM": 0,
+2026-12-22 14:00:09,431 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.UNDEFINED": 0,
+2026-12-22 14:00:09,431 - hexstrike_server - INFO - 📤 STDOUT: "loc": 274,
+2026-12-22 14:00:09,431 - hexstrike_server - INFO - 📤 STDOUT: "nosec": 0,
+2026-12-22 14:00:09,431 - hexstrike_server - INFO - 📤 STDOUT: "skipped_tests": 0
+2026-12-22 14:00:09,431 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,431 - hexstrike_server - INFO - 📤 STDOUT: "yao/__init__.py": {
+2026-12-22 14:00:09,431 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.HIGH": 0,
+2026-12-22 14:00:09,432 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.LOW": 0,
+2026-12-22 14:00:09,432 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.MEDIUM": 0,
+2026-12-22 14:00:09,432 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.UNDEFINED": 0,
+2026-12-22 14:00:09,432 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.HIGH": 0,
+2026-12-22 14:00:09,432 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.LOW": 0,
+2026-12-22 14:00:09,432 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.MEDIUM": 0,
+2026-12-22 14:00:09,432 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.UNDEFINED": 0,
+2026-12-22 14:00:09,432 - hexstrike_server - INFO - 📤 STDOUT: "loc": 2,
+2026-12-22 14:00:09,432 - hexstrike_server - INFO - 📤 STDOUT: "nosec": 0,
+2026-12-22 14:00:09,432 - hexstrike_server - INFO - 📤 STDOUT: "skipped_tests": 0
+2026-12-22 14:00:09,432 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,432 - hexstrike_server - INFO - 📤 STDOUT: "yao/archive.py": {
+2026-12-22 14:00:09,433 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.HIGH": 0,
+2026-12-22 14:00:09,433 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.LOW": 0,
+2026-12-22 14:00:09,433 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.MEDIUM": 0,
+2026-12-22 14:00:09,433 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.UNDEFINED": 0,
+2026-12-22 14:00:09,433 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.HIGH": 0,
+2026-12-22 14:00:09,433 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.LOW": 0,
+2026-12-22 14:00:09,433 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.MEDIUM": 0,
+2026-12-22 14:00:09,433 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.UNDEFINED": 0,
+2026-12-22 14:00:09,433 - hexstrike_server - INFO - 📤 STDOUT: "loc": 313,
+2026-12-22 14:00:09,433 - hexstrike_server - INFO - 📤 STDOUT: "nosec": 0,
+2026-12-22 14:00:09,433 - hexstrike_server - INFO - 📤 STDOUT: "skipped_tests": 0
+2026-12-22 14:00:09,433 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,433 - hexstrike_server - INFO - 📤 STDOUT: "yao/crypto.py": {
+2026-12-22 14:00:09,434 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.HIGH": 0,
+2026-12-22 14:00:09,434 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.LOW": 0,
+2026-12-22 14:00:09,434 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.MEDIUM": 0,
+2026-12-22 14:00:09,434 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.UNDEFINED": 0,
+2026-12-22 14:00:09,434 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.HIGH": 0,
+2026-12-22 14:00:09,434 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.LOW": 0,
+2026-12-22 14:00:09,434 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.MEDIUM": 0,
+2026-12-22 14:00:09,434 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.UNDEFINED": 0,
+2026-12-22 14:00:09,434 - hexstrike_server - INFO - 📤 STDOUT: "loc": 72,
+2026-12-22 14:00:09,434 - hexstrike_server - INFO - 📤 STDOUT: "nosec": 0,
+2026-12-22 14:00:09,434 - hexstrike_server - INFO - 📤 STDOUT: "skipped_tests": 0
+2026-12-22 14:00:09,434 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,434 - hexstrike_server - INFO - 📤 STDOUT: "yao/errors.py": {
+2026-12-22 14:00:09,434 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.HIGH": 0,
+2026-12-22 14:00:09,435 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.LOW": 0,
+2026-12-22 14:00:09,435 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.MEDIUM": 0,
+2026-12-22 14:00:09,435 - hexstrike_server - INFO - 📤 STDOUT: "CONFIDENCE.UNDEFINED": 0,
+2026-12-22 14:00:09,435 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.HIGH": 0,
+2026-12-22 14:00:09,435 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.LOW": 0,
+2026-12-22 14:00:09,435 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.MEDIUM": 0,
+2026-12-22 14:00:09,435 - hexstrike_server - INFO - 📤 STDOUT: "SEVERITY.UNDEFINED": 0,
+2026-12-22 14:00:09,435 - hexstrike_server - INFO - 📤 STDOUT: "loc": 10,
+2026-12-22 14:00:09,435 - hexstrike_server - INFO - 📤 STDOUT: "nosec": 0,
+2026-12-22 14:00:09,435 - hexstrike_server - INFO - 📤 STDOUT: "skipped_tests": 0
+2026-12-22 14:00:09,436 - hexstrike_server - INFO - 📤 STDOUT: }
+2026-12-22 14:00:09,436 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,436 - hexstrike_server - INFO - 📤 STDOUT: "results": []
+2026-12-22 14:00:09,454 - hexstrike_server - INFO - 📤 STDOUT: }
+2026-12-22 14:00:09,487 - hexstrike_server - INFO - 🧹 CLEANUP: Process 7845 removed from registry
+2026-12-22 14:00:09,487 - hexstrike_server - INFO - ✅ SUCCESS: Command completed | Exit Code: 0 | Duration: 0.27s
+2026-12-22 14:00:09,487 - hexstrike_server - INFO - [38;5;46m[1m╭─────────────────────────────────────────────────────────────────────────────╮[0m
+2026-12-22 14:00:09,487 - hexstrike_server - INFO - [1m│[0m [38;5;46m📊 FINAL RESULTS ✅[0m
+2026-12-22 14:00:09,487 - hexstrike_server - INFO - [1m├─────────────────────────────────────────────────────────────────────────────┤[0m
+2026-12-22 14:00:09,487 - hexstrike_server - INFO - [1m│[0m [38;5;51m🚀 Command:[0m /home/cyberbount/PY_APP/tools/hexstrike-ai/.venv/bin/py...
+2026-12-22 14:00:09,487 - hexstrike_server - INFO - [1m│[0m [38;5;208m⏱️  Duration:[0m 0.27s
+2026-12-22 14:00:09,487 - hexstrike_server - INFO - [1m│[0m [38;5;208m📊 Output Size:[0m 3208 bytes
+2026-12-22 14:00:09,487 - hexstrike_server - INFO - [1m│[0m [38;5;129m🔢 Exit Code:[0m 0
+2026-12-22 14:00:09,488 - hexstrike_server - INFO - [1m│[0m [38;5;46m📈 Status:[0m SUCCESS | Cached: Yes
+2026-12-22 14:00:09,488 - hexstrike_server - INFO - [38;5;46m[1m╰─────────────────────────────────────────────────────────────────────────────╯[0m
+2026-12-22 14:00:09,489 - hexstrike_server - INFO - 🚀 EXECUTING: /home/cyberbount/PY_APP/tools/hexstrike-ai/.venv/bin/python -m ruff check yao ui app.py benchmark.py --output-format json
+2026-12-22 14:00:09,489 - hexstrike_server - INFO - ⏱️  TIMEOUT: 300s | PID: Starting...
+2026-12-22 14:00:09,489 - hexstrike_server - INFO - 🆔 PROCESS: PID 7850 started
+2026-12-22 14:00:09,490 - hexstrike_server - INFO - 🆔 REGISTERED: Process 7850 - /home/cyberbount/PY_APP/tools/hexstrike-ai/.venv/b...
+2026-12-22 14:00:09,490 - hexstrike_server - INFO - ⚡ PROGRESS ⠋: [[38;5;196m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m] [38;5;160m0.0%[0m Speed: 0 B/s | 0.0s | PID: 7850
+2026-12-22 14:00:09,519 - hexstrike_server - INFO - 📤 STDOUT: [
+2026-12-22 14:00:09,519 - hexstrike_server - INFO - 📤 STDOUT: {
+2026-12-22 14:00:09,519 - hexstrike_server - INFO - 📤 STDOUT: "cell": null,
+2026-12-22 14:00:09,519 - hexstrike_server - INFO - 📤 STDOUT: "code": "I001",
+2026-12-22 14:00:09,519 - hexstrike_server - INFO - 📤 STDOUT: "end_location": {
+2026-12-22 14:00:09,519 - hexstrike_server - INFO - 📤 STDOUT: "column": 31,
+2026-12-22 14:00:09,519 - hexstrike_server - INFO - 📤 STDOUT: "row": 3
+2026-12-22 14:00:09,519 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,519 - hexstrike_server - INFO - 📤 STDOUT: "filename": "/home/cyberbount/PY_APP/app.py",
+2026-12-22 14:00:09,520 - hexstrike_server - INFO - 📤 STDOUT: "fix": {
+2026-12-22 14:00:09,520 - hexstrike_server - INFO - 📤 STDOUT: "applicability": "safe",
+2026-12-22 14:00:09,520 - hexstrike_server - INFO - 📤 STDOUT: "edits": [
+2026-12-22 14:00:09,520 - hexstrike_server - INFO - 📤 STDOUT: {
+2026-12-22 14:00:09,520 - hexstrike_server - INFO - 📤 STDOUT: "content": "from ui.main_window import run\n\n",
+2026-12-22 14:00:09,520 - hexstrike_server - INFO - 📤 STDOUT: "end_location": {
+2026-12-22 14:00:09,520 - hexstrike_server - INFO - 📤 STDOUT: "column": 1,
+2026-12-22 14:00:09,520 - hexstrike_server - INFO - 📤 STDOUT: "row": 6
+2026-12-22 14:00:09,520 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,520 - hexstrike_server - INFO - 📤 STDOUT: "location": {
+2026-12-22 14:00:09,521 - hexstrike_server - INFO - 📤 STDOUT: "column": 1,
+2026-12-22 14:00:09,521 - hexstrike_server - INFO - 📤 STDOUT: "row": 3
+2026-12-22 14:00:09,521 - hexstrike_server - INFO - 📤 STDOUT: }
+2026-12-22 14:00:09,521 - hexstrike_server - INFO - 📤 STDOUT: }
+2026-12-22 14:00:09,521 - hexstrike_server - INFO - 📤 STDOUT: ],
+2026-12-22 14:00:09,521 - hexstrike_server - INFO - 📤 STDOUT: "message": "Organize imports"
+2026-12-22 14:00:09,521 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,521 - hexstrike_server - INFO - 📤 STDOUT: "location": {
+2026-12-22 14:00:09,521 - hexstrike_server - INFO - 📤 STDOUT: "column": 1,
+2026-12-22 14:00:09,521 - hexstrike_server - INFO - 📤 STDOUT: "row": 3
+2026-12-22 14:00:09,521 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,521 - hexstrike_server - INFO - 📤 STDOUT: "message": "Import block is un-sorted or un-formatted",
+2026-12-22 14:00:09,521 - hexstrike_server - INFO - 📤 STDOUT: "name": "unsorted-imports",
+2026-12-22 14:00:09,521 - hexstrike_server - INFO - 📤 STDOUT: "noqa_row": 3,
+2026-12-22 14:00:09,521 - hexstrike_server - INFO - 📤 STDOUT: "severity": "error",
+2026-12-22 14:00:09,522 - hexstrike_server - INFO - 📤 STDOUT: "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+2026-12-22 14:00:09,522 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,522 - hexstrike_server - INFO - 📤 STDOUT: {
+2026-12-22 14:00:09,522 - hexstrike_server - INFO - 📤 STDOUT: "cell": null,
+2026-12-22 14:00:09,522 - hexstrike_server - INFO - 📤 STDOUT: "code": "UP034",
+2026-12-22 14:00:09,522 - hexstrike_server - INFO - 📤 STDOUT: "end_location": {
+2026-12-22 14:00:09,522 - hexstrike_server - INFO - 📤 STDOUT: "column": 64,
+2026-12-22 14:00:09,522 - hexstrike_server - INFO - 📤 STDOUT: "row": 23
+2026-12-22 14:00:09,522 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,522 - hexstrike_server - INFO - 📤 STDOUT: "filename": "/home/cyberbount/PY_APP/benchmark.py",
+2026-12-22 14:00:09,522 - hexstrike_server - INFO - 📤 STDOUT: "fix": {
+2026-12-22 14:00:09,522 - hexstrike_server - INFO - 📤 STDOUT: "applicability": "safe",
+2026-12-22 14:00:09,523 - hexstrike_server - INFO - 📤 STDOUT: "edits": [
+2026-12-22 14:00:09,523 - hexstrike_server - INFO - 📤 STDOUT: {
+2026-12-22 14:00:09,523 - hexstrike_server - INFO - 📤 STDOUT: "content": "index % 251 for index in range(1024 * 1024)",
+2026-12-22 14:00:09,523 - hexstrike_server - INFO - 📤 STDOUT: "end_location": {
+2026-12-22 14:00:09,523 - hexstrike_server - INFO - 📤 STDOUT: "column": 64,
+2026-12-22 14:00:09,523 - hexstrike_server - INFO - 📤 STDOUT: "row": 23
+2026-12-22 14:00:09,523 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,523 - hexstrike_server - INFO - 📤 STDOUT: "location": {
+2026-12-22 14:00:09,523 - hexstrike_server - INFO - 📤 STDOUT: "column": 19,
+2026-12-22 14:00:09,523 - hexstrike_server - INFO - 📤 STDOUT: "row": 23
+2026-12-22 14:00:09,523 - hexstrike_server - INFO - 📤 STDOUT: }
+2026-12-22 14:00:09,523 - hexstrike_server - INFO - 📤 STDOUT: }
+2026-12-22 14:00:09,523 - hexstrike_server - INFO - 📤 STDOUT: ],
+2026-12-22 14:00:09,523 - hexstrike_server - INFO - 📤 STDOUT: "message": "Remove extraneous parentheses"
+2026-12-22 14:00:09,523 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,523 - hexstrike_server - INFO - 📤 STDOUT: "location": {
+2026-12-22 14:00:09,524 - hexstrike_server - INFO - 📤 STDOUT: "column": 19,
+2026-12-22 14:00:09,524 - hexstrike_server - INFO - 📤 STDOUT: "row": 23
+2026-12-22 14:00:09,524 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,524 - hexstrike_server - INFO - 📤 STDOUT: "message": "Avoid extraneous parentheses",
+2026-12-22 14:00:09,524 - hexstrike_server - INFO - 📤 STDOUT: "name": "extraneous-parentheses",
+2026-12-22 14:00:09,524 - hexstrike_server - INFO - 📤 STDOUT: "noqa_row": 23,
+2026-12-22 14:00:09,524 - hexstrike_server - INFO - 📤 STDOUT: "severity": "error",
+2026-12-22 14:00:09,524 - hexstrike_server - INFO - 📤 STDOUT: "url": "https://docs.astral.sh/ruff/rules/extraneous-parentheses"
+2026-12-22 14:00:09,524 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,524 - hexstrike_server - INFO - 📤 STDOUT: {
+2026-12-22 14:00:09,524 - hexstrike_server - INFO - 📤 STDOUT: "cell": null,
+2026-12-22 14:00:09,524 - hexstrike_server - INFO - 📤 STDOUT: "code": "I001",
+2026-12-22 14:00:09,524 - hexstrike_server - INFO - 📤 STDOUT: "end_location": {
+2026-12-22 14:00:09,525 - hexstrike_server - INFO - 📤 STDOUT: "column": 54,
+2026-12-22 14:00:09,525 - hexstrike_server - INFO - 📤 STDOUT: "row": 30
+2026-12-22 14:00:09,525 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,525 - hexstrike_server - INFO - 📤 STDOUT: "filename": "/home/cyberbount/PY_APP/ui/main_window.py",
+2026-12-22 14:00:09,525 - hexstrike_server - INFO - 📤 STDOUT: "fix": {
+2026-12-22 14:00:09,525 - hexstrike_server - INFO - 📤 STDOUT: "applicability": "safe",
+2026-12-22 14:00:09,525 - hexstrike_server - INFO - 📤 STDOUT: "edits": [
+2026-12-22 14:00:09,525 - hexstrike_server - INFO - 📤 STDOUT: {
+2026-12-22 14:00:09,525 - hexstrike_server - INFO - 📤 STDOUT: "content": "from __future__ import annotations\n\nimport sys\nfrom pathlib import Path\n\nfrom PySide6.QtCore import QObject, QThread, Signal, Slot\nfrom PySide6.QtGui import QFont\nfrom PySide6.QtWidgets import (\n    QApplication,\n    QFileDialog,\n    QFrame,\n    QHBoxLayout,\n    QLabel,\n    QLineEdit,\n    QMainWindow,\n    QMessageBox,\n    QProgressBar,\n    QPushButton,\n    QScrollArea,\n    QVBoxLayout,\n    QWidget,\n)\n\nfrom yao.archive import create_backup, restore_backup\n\n",
+2026-12-22 14:00:09,525 - hexstrike_server - INFO - 📤 STDOUT: "end_location": {
+2026-12-22 14:00:09,525 - hexstrike_server - INFO - 📤 STDOUT: "column": 1,
+2026-12-22 14:00:09,525 - hexstrike_server - INFO - 📤 STDOUT: "row": 33
+2026-12-22 14:00:09,525 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,525 - hexstrike_server - INFO - 📤 STDOUT: "location": {
+2026-12-22 14:00:09,526 - hexstrike_server - INFO - 📤 STDOUT: "column": 1,
+2026-12-22 14:00:09,526 - hexstrike_server - INFO - 📤 STDOUT: "row": 7
+2026-12-22 14:00:09,526 - hexstrike_server - INFO - 📤 STDOUT: }
+2026-12-22 14:00:09,526 - hexstrike_server - INFO - 📤 STDOUT: }
+2026-12-22 14:00:09,526 - hexstrike_server - INFO - 📤 STDOUT: ],
+2026-12-22 14:00:09,526 - hexstrike_server - INFO - 📤 STDOUT: "message": "Organize imports"
+2026-12-22 14:00:09,526 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,526 - hexstrike_server - INFO - 📤 STDOUT: "location": {
+2026-12-22 14:00:09,526 - hexstrike_server - INFO - 📤 STDOUT: "column": 1,
+2026-12-22 14:00:09,526 - hexstrike_server - INFO - 📤 STDOUT: "row": 7
+2026-12-22 14:00:09,526 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,526 - hexstrike_server - INFO - 📤 STDOUT: "message": "Import block is un-sorted or un-formatted",
+2026-12-22 14:00:09,526 - hexstrike_server - INFO - 📤 STDOUT: "name": "unsorted-imports",
+2026-12-22 14:00:09,526 - hexstrike_server - INFO - 📤 STDOUT: "noqa_row": 7,
+2026-12-22 14:00:09,526 - hexstrike_server - INFO - 📤 STDOUT: "severity": "error",
+2026-12-22 14:00:09,526 - hexstrike_server - INFO - 📤 STDOUT: "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+2026-12-22 14:00:09,526 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,527 - hexstrike_server - INFO - 📤 STDOUT: {
+2026-12-22 14:00:09,527 - hexstrike_server - INFO - 📤 STDOUT: "cell": null,
+2026-12-22 14:00:09,527 - hexstrike_server - INFO - 📤 STDOUT: "code": "F401",
+2026-12-22 14:00:09,527 - hexstrike_server - INFO - 📤 STDOUT: "end_location": {
+2026-12-22 14:00:09,527 - hexstrike_server - INFO - 📤 STDOUT: "column": 25,
+2026-12-22 14:00:09,527 - hexstrike_server - INFO - 📤 STDOUT: "row": 10
+2026-12-22 14:00:09,527 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,527 - hexstrike_server - INFO - 📤 STDOUT: "filename": "/home/cyberbount/PY_APP/ui/main_window.py",
+2026-12-22 14:00:09,527 - hexstrike_server - INFO - 📤 STDOUT: "fix": {
+2026-12-22 14:00:09,527 - hexstrike_server - INFO - 📤 STDOUT: "applicability": "safe",
+2026-12-22 14:00:09,527 - hexstrike_server - INFO - 📤 STDOUT: "edits": [
+2026-12-22 14:00:09,527 - hexstrike_server - INFO - 📤 STDOUT: {
+2026-12-22 14:00:09,527 - hexstrike_server - INFO - 📤 STDOUT: "content": "",
+2026-12-22 14:00:09,527 - hexstrike_server - INFO - 📤 STDOUT: "end_location": {
+2026-12-22 14:00:09,527 - hexstrike_server - INFO - 📤 STDOUT: "column": 1,
+2026-12-22 14:00:09,527 - hexstrike_server - INFO - 📤 STDOUT: "row": 11
+2026-12-22 14:00:09,527 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,527 - hexstrike_server - INFO - 📤 STDOUT: "location": {
+2026-12-22 14:00:09,528 - hexstrike_server - INFO - 📤 STDOUT: "column": 1,
+2026-12-22 14:00:09,528 - hexstrike_server - INFO - 📤 STDOUT: "row": 10
+2026-12-22 14:00:09,528 - hexstrike_server - INFO - 📤 STDOUT: }
+2026-12-22 14:00:09,528 - hexstrike_server - INFO - 📤 STDOUT: }
+2026-12-22 14:00:09,528 - hexstrike_server - INFO - 📤 STDOUT: ],
+2026-12-22 14:00:09,528 - hexstrike_server - INFO - 📤 STDOUT: "message": "Remove unused import: `pathlib.Path`"
+2026-12-22 14:00:09,528 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,528 - hexstrike_server - INFO - 📤 STDOUT: "location": {
+2026-12-22 14:00:09,528 - hexstrike_server - INFO - 📤 STDOUT: "column": 21,
+2026-12-22 14:00:09,528 - hexstrike_server - INFO - 📤 STDOUT: "row": 10
+2026-12-22 14:00:09,528 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,528 - hexstrike_server - INFO - 📤 STDOUT: "message": "`pathlib.Path` imported but unused",
+2026-12-22 14:00:09,528 - hexstrike_server - INFO - 📤 STDOUT: "name": "unused-import",
+2026-12-22 14:00:09,528 - hexstrike_server - INFO - 📤 STDOUT: "noqa_row": 10,
+2026-12-22 14:00:09,528 - hexstrike_server - INFO - 📤 STDOUT: "severity": "error",
+2026-12-22 14:00:09,528 - hexstrike_server - INFO - 📤 STDOUT: "url": "https://docs.astral.sh/ruff/rules/unused-import"
+2026-12-22 14:00:09,528 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,528 - hexstrike_server - INFO - 📤 STDOUT: {
+2026-12-22 14:00:09,529 - hexstrike_server - INFO - 📤 STDOUT: "cell": null,
+2026-12-22 14:00:09,529 - hexstrike_server - INFO - 📤 STDOUT: "code": "BLE001",
+2026-12-22 14:00:09,529 - hexstrike_server - INFO - 📤 STDOUT: "end_location": {
+2026-12-22 14:00:09,529 - hexstrike_server - INFO - 📤 STDOUT: "column": 25,
+2026-12-22 14:00:09,529 - hexstrike_server - INFO - 📤 STDOUT: "row": 88
+2026-12-22 14:00:09,529 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,529 - hexstrike_server - INFO - 📤 STDOUT: "filename": "/home/cyberbount/PY_APP/ui/main_window.py",
+2026-12-22 14:00:09,529 - hexstrike_server - INFO - 📤 STDOUT: "fix": null,
+2026-12-22 14:00:09,529 - hexstrike_server - INFO - 📤 STDOUT: "location": {
+2026-12-22 14:00:09,529 - hexstrike_server - INFO - 📤 STDOUT: "column": 16,
+2026-12-22 14:00:09,529 - hexstrike_server - INFO - 📤 STDOUT: "row": 88
+2026-12-22 14:00:09,529 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,529 - hexstrike_server - INFO - 📤 STDOUT: "message": "Do not catch blind exception: `Exception`",
+2026-12-22 14:00:09,529 - hexstrike_server - INFO - 📤 STDOUT: "name": "catch-exception-or-base-exception",
+2026-12-22 14:00:09,529 - hexstrike_server - INFO - 📤 STDOUT: "noqa_row": 88,
+2026-12-22 14:00:09,529 - hexstrike_server - INFO - 📤 STDOUT: "severity": "error",
+2026-12-22 14:00:09,529 - hexstrike_server - INFO - 📤 STDOUT: "url": "https://docs.astral.sh/ruff/rules/catch-exception-or-base-exception"
+2026-12-22 14:00:09,529 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,530 - hexstrike_server - INFO - 📤 STDOUT: {
+2026-12-22 14:00:09,530 - hexstrike_server - INFO - 📤 STDOUT: "cell": null,
+2026-12-22 14:00:09,530 - hexstrike_server - INFO - 📤 STDOUT: "code": "I001",
+2026-12-22 14:00:09,530 - hexstrike_server - INFO - 📤 STDOUT: "end_location": {
+2026-12-22 14:00:09,530 - hexstrike_server - INFO - 📤 STDOUT: "column": 78,
+2026-12-22 14:00:09,530 - hexstrike_server - INFO - 📤 STDOUT: "row": 28
+2026-12-22 14:00:09,530 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,530 - hexstrike_server - INFO - 📤 STDOUT: "filename": "/home/cyberbount/PY_APP/yao/archive.py",
+2026-12-22 14:00:09,530 - hexstrike_server - INFO - 📤 STDOUT: "fix": {
+2026-12-22 14:00:09,530 - hexstrike_server - INFO - 📤 STDOUT: "applicability": "safe",
+2026-12-22 14:00:09,530 - hexstrike_server - INFO - 📤 STDOUT: "edits": [
+2026-12-22 14:00:09,530 - hexstrike_server - INFO - 📤 STDOUT: {
+2026-12-22 14:00:09,530 - hexstrike_server - INFO - 📤 STDOUT: "content": "from __future__ import annotations\n\nimport binascii\nimport json\nimport os\nimport shutil\nimport struct\nimport tempfile\nimport uuid\nfrom dataclasses import dataclass\nfrom datetime import datetime, timezone\nfrom pathlib import Path, PurePosixPath\nfrom typing import Callable, Iterator\n\nfrom cryptography.exceptions import InvalidTag\n\nfrom .crypto import (\n    KdfParams,\n    b64decode,\n    b64encode,\n    decrypt_chunk,\n    derive_key,\n    encrypt_chunk,\n    new_salt,\n)\nfrom .errors import AuthenticationError, InvalidArchiveError, UnsafePathError\n\n",
+2026-12-22 14:00:09,530 - hexstrike_server - INFO - 📤 STDOUT: "end_location": {
+2026-12-22 14:00:09,530 - hexstrike_server - INFO - 📤 STDOUT: "column": 1,
+2026-12-22 14:00:09,531 - hexstrike_server - INFO - 📤 STDOUT: "row": 31
+2026-12-22 14:00:09,531 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,531 - hexstrike_server - INFO - 📤 STDOUT: "location": {
+2026-12-22 14:00:09,531 - hexstrike_server - INFO - 📤 STDOUT: "column": 1,
+2026-12-22 14:00:09,531 - hexstrike_server - INFO - 📤 STDOUT: "row": 3
+2026-12-22 14:00:09,531 - hexstrike_server - INFO - 📤 STDOUT: }
+2026-12-22 14:00:09,531 - hexstrike_server - INFO - 📤 STDOUT: }
+2026-12-22 14:00:09,531 - hexstrike_server - INFO - 📤 STDOUT: ],
+2026-12-22 14:00:09,531 - hexstrike_server - INFO - 📤 STDOUT: "message": "Organize imports"
+2026-12-22 14:00:09,531 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,531 - hexstrike_server - INFO - 📤 STDOUT: "location": {
+2026-12-22 14:00:09,531 - hexstrike_server - INFO - 📤 STDOUT: "column": 1,
+2026-12-22 14:00:09,531 - hexstrike_server - INFO - 📤 STDOUT: "row": 3
+2026-12-22 14:00:09,531 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,531 - hexstrike_server - INFO - 📤 STDOUT: "message": "Import block is un-sorted or un-formatted",
+2026-12-22 14:00:09,531 - hexstrike_server - INFO - 📤 STDOUT: "name": "unsorted-imports",
+2026-12-22 14:00:09,531 - hexstrike_server - INFO - 📤 STDOUT: "noqa_row": 3,
+2026-12-22 14:00:09,531 - hexstrike_server - INFO - 📤 STDOUT: "severity": "error",
+2026-12-22 14:00:09,532 - hexstrike_server - INFO - 📤 STDOUT: "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+2026-12-22 14:00:09,532 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,532 - hexstrike_server - INFO - 📤 STDOUT: {
+2026-12-22 14:00:09,532 - hexstrike_server - INFO - 📤 STDOUT: "cell": null,
+2026-12-22 14:00:09,532 - hexstrike_server - INFO - 📤 STDOUT: "code": "UP035",
+2026-12-22 14:00:09,532 - hexstrike_server - INFO - 📤 STDOUT: "end_location": {
+2026-12-22 14:00:09,532 - hexstrike_server - INFO - 📤 STDOUT: "column": 38,
+2026-12-22 14:00:09,532 - hexstrike_server - INFO - 📤 STDOUT: "row": 15
+2026-12-22 14:00:09,532 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,532 - hexstrike_server - INFO - 📤 STDOUT: "filename": "/home/cyberbount/PY_APP/yao/archive.py",
+2026-12-22 14:00:09,532 - hexstrike_server - INFO - 📤 STDOUT: "fix": {
+2026-12-22 14:00:09,532 - hexstrike_server - INFO - 📤 STDOUT: "applicability": "safe",
+2026-12-22 14:00:09,532 - hexstrike_server - INFO - 📤 STDOUT: "edits": [
+2026-12-22 14:00:09,532 - hexstrike_server - INFO - 📤 STDOUT: {
+2026-12-22 14:00:09,532 - hexstrike_server - INFO - 📤 STDOUT: "content": "from collections.abc import Callable, Iterator",
+2026-12-22 14:00:09,533 - hexstrike_server - INFO - 📤 STDOUT: "end_location": {
+2026-12-22 14:00:09,533 - hexstrike_server - INFO - 📤 STDOUT: "column": 38,
+2026-12-22 14:00:09,533 - hexstrike_server - INFO - 📤 STDOUT: "row": 15
+2026-12-22 14:00:09,533 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,533 - hexstrike_server - INFO - 📤 STDOUT: "location": {
+2026-12-22 14:00:09,533 - hexstrike_server - INFO - 📤 STDOUT: "column": 1,
+2026-12-22 14:00:09,533 - hexstrike_server - INFO - 📤 STDOUT: "row": 15
+2026-12-22 14:00:09,533 - hexstrike_server - INFO - 📤 STDOUT: }
+2026-12-22 14:00:09,533 - hexstrike_server - INFO - 📤 STDOUT: }
+2026-12-22 14:00:09,533 - hexstrike_server - INFO - 📤 STDOUT: ],
+2026-12-22 14:00:09,533 - hexstrike_server - INFO - 📤 STDOUT: "message": "Import from `collections.abc`"
+2026-12-22 14:00:09,533 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,533 - hexstrike_server - INFO - 📤 STDOUT: "location": {
+2026-12-22 14:00:09,533 - hexstrike_server - INFO - 📤 STDOUT: "column": 1,
+2026-12-22 14:00:09,533 - hexstrike_server - INFO - 📤 STDOUT: "row": 15
+2026-12-22 14:00:09,533 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,533 - hexstrike_server - INFO - 📤 STDOUT: "message": "Import from `collections.abc` instead: `Callable`, `Iterator`",
+2026-12-22 14:00:09,533 - hexstrike_server - INFO - 📤 STDOUT: "name": "deprecated-import",
+2026-12-22 14:00:09,533 - hexstrike_server - INFO - 📤 STDOUT: "noqa_row": 15,
+2026-12-22 14:00:09,533 - hexstrike_server - INFO - 📤 STDOUT: "severity": "error",
+2026-12-22 14:00:09,534 - hexstrike_server - INFO - 📤 STDOUT: "url": "https://docs.astral.sh/ruff/rules/deprecated-import"
+2026-12-22 14:00:09,534 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,534 - hexstrike_server - INFO - 📤 STDOUT: {
+2026-12-22 14:00:09,534 - hexstrike_server - INFO - 📤 STDOUT: "cell": null,
+2026-12-22 14:00:09,534 - hexstrike_server - INFO - 📤 STDOUT: "code": "UP017",
+2026-12-22 14:00:09,534 - hexstrike_server - INFO - 📤 STDOUT: "end_location": {
+2026-12-22 14:00:09,534 - hexstrike_server - INFO - 📤 STDOUT: "column": 37,
+2026-12-22 14:00:09,534 - hexstrike_server - INFO - 📤 STDOUT: "row": 60
+2026-12-22 14:00:09,534 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,534 - hexstrike_server - INFO - 📤 STDOUT: "filename": "/home/cyberbount/PY_APP/yao/archive.py",
+2026-12-22 14:00:09,534 - hexstrike_server - INFO - 📤 STDOUT: "fix": {
+2026-12-22 14:00:09,534 - hexstrike_server - INFO - 📤 STDOUT: "applicability": "safe",
+2026-12-22 14:00:09,534 - hexstrike_server - INFO - 📤 STDOUT: "edits": [
+2026-12-22 14:00:09,534 - hexstrike_server - INFO - 📤 STDOUT: {
+2026-12-22 14:00:09,534 - hexstrike_server - INFO - 📤 STDOUT: "content": "from datetime import datetime, timezone, UTC",
+2026-12-22 14:00:09,534 - hexstrike_server - INFO - 📤 STDOUT: "end_location": {
+2026-12-22 14:00:09,534 - hexstrike_server - INFO - 📤 STDOUT: "column": 40,
+2026-12-22 14:00:09,535 - hexstrike_server - INFO - 📤 STDOUT: "row": 13
+2026-12-22 14:00:09,535 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,535 - hexstrike_server - INFO - 📤 STDOUT: "location": {
+2026-12-22 14:00:09,535 - hexstrike_server - INFO - 📤 STDOUT: "column": 1,
+2026-12-22 14:00:09,535 - hexstrike_server - INFO - 📤 STDOUT: "row": 13
+2026-12-22 14:00:09,535 - hexstrike_server - INFO - 📤 STDOUT: }
+2026-12-22 14:00:09,535 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,535 - hexstrike_server - INFO - 📤 STDOUT: {
+2026-12-22 14:00:09,535 - hexstrike_server - INFO - 📤 STDOUT: "content": "UTC",
+2026-12-22 14:00:09,535 - hexstrike_server - INFO - 📤 STDOUT: "end_location": {
+2026-12-22 14:00:09,535 - hexstrike_server - INFO - 📤 STDOUT: "column": 37,
+2026-12-22 14:00:09,535 - hexstrike_server - INFO - 📤 STDOUT: "row": 60
+2026-12-22 14:00:09,535 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,535 - hexstrike_server - INFO - 📤 STDOUT: "location": {
+2026-12-22 14:00:09,535 - hexstrike_server - INFO - 📤 STDOUT: "column": 25,
+2026-12-22 14:00:09,535 - hexstrike_server - INFO - 📤 STDOUT: "row": 60
+2026-12-22 14:00:09,535 - hexstrike_server - INFO - 📤 STDOUT: }
+2026-12-22 14:00:09,535 - hexstrike_server - INFO - 📤 STDOUT: }
+2026-12-22 14:00:09,535 - hexstrike_server - INFO - 📤 STDOUT: ],
+2026-12-22 14:00:09,535 - hexstrike_server - INFO - 📤 STDOUT: "message": "Convert to `datetime.UTC` alias"
+2026-12-22 14:00:09,535 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,535 - hexstrike_server - INFO - 📤 STDOUT: "location": {
+2026-12-22 14:00:09,535 - hexstrike_server - INFO - 📤 STDOUT: "column": 25,
+2026-12-22 14:00:09,535 - hexstrike_server - INFO - 📤 STDOUT: "row": 60
+2026-12-22 14:00:09,536 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,536 - hexstrike_server - INFO - 📤 STDOUT: "message": "Use `datetime.UTC` alias",
+2026-12-22 14:00:09,536 - hexstrike_server - INFO - 📤 STDOUT: "name": "datetime-timezone-utc",
+2026-12-22 14:00:09,536 - hexstrike_server - INFO - 📤 STDOUT: "noqa_row": 60,
+2026-12-22 14:00:09,536 - hexstrike_server - INFO - 📤 STDOUT: "severity": "error",
+2026-12-22 14:00:09,536 - hexstrike_server - INFO - 📤 STDOUT: "url": "https://docs.astral.sh/ruff/rules/datetime-timezone-utc"
+2026-12-22 14:00:09,536 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,536 - hexstrike_server - INFO - 📤 STDOUT: {
+2026-12-22 14:00:09,536 - hexstrike_server - INFO - 📤 STDOUT: "cell": null,
+2026-12-22 14:00:09,536 - hexstrike_server - INFO - 📤 STDOUT: "code": "UP037",
+2026-12-22 14:00:09,536 - hexstrike_server - INFO - 📤 STDOUT: "end_location": {
+2026-12-22 14:00:09,536 - hexstrike_server - INFO - 📤 STDOUT: "column": 50,
+2026-12-22 14:00:09,536 - hexstrike_server - INFO - 📤 STDOUT: "row": 32
+2026-12-22 14:00:09,536 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,536 - hexstrike_server - INFO - 📤 STDOUT: "filename": "/home/cyberbount/PY_APP/yao/crypto.py",
+2026-12-22 14:00:09,536 - hexstrike_server - INFO - 📤 STDOUT: "fix": {
+2026-12-22 14:00:09,536 - hexstrike_server - INFO - 📤 STDOUT: "applicability": "safe",
+2026-12-22 14:00:09,537 - hexstrike_server - INFO - 📤 STDOUT: "edits": [
+2026-12-22 14:00:09,537 - hexstrike_server - INFO - 📤 STDOUT: {
+2026-12-22 14:00:09,537 - hexstrike_server - INFO - 📤 STDOUT: "content": "KdfParams",
+2026-12-22 14:00:09,537 - hexstrike_server - INFO - 📤 STDOUT: "end_location": {
+2026-12-22 14:00:09,537 - hexstrike_server - INFO - 📤 STDOUT: "column": 50,
+2026-12-22 14:00:09,537 - hexstrike_server - INFO - 📤 STDOUT: "row": 32
+2026-12-22 14:00:09,537 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,537 - hexstrike_server - INFO - 📤 STDOUT: "location": {
+2026-12-22 14:00:09,537 - hexstrike_server - INFO - 📤 STDOUT: "column": 39,
+2026-12-22 14:00:09,537 - hexstrike_server - INFO - 📤 STDOUT: "row": 32
+2026-12-22 14:00:09,537 - hexstrike_server - INFO - 📤 STDOUT: }
+2026-12-22 14:00:09,537 - hexstrike_server - INFO - 📤 STDOUT: }
+2026-12-22 14:00:09,537 - hexstrike_server - INFO - 📤 STDOUT: ],
+2026-12-22 14:00:09,537 - hexstrike_server - INFO - 📤 STDOUT: "message": "Remove quotes"
+2026-12-22 14:00:09,537 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,537 - hexstrike_server - INFO - 📤 STDOUT: "location": {
+2026-12-22 14:00:09,537 - hexstrike_server - INFO - 📤 STDOUT: "column": 39,
+2026-12-22 14:00:09,537 - hexstrike_server - INFO - 📤 STDOUT: "row": 32
+2026-12-22 14:00:09,537 - hexstrike_server - INFO - 📤 STDOUT: },
+2026-12-22 14:00:09,538 - hexstrike_server - INFO - 📤 STDOUT: "message": "Remove quotes from type annotation",
+2026-12-22 14:00:09,538 - hexstrike_server - INFO - 📤 STDOUT: "name": "quoted-annotation",
+2026-12-22 14:00:09,538 - hexstrike_server - INFO - 📤 STDOUT: "noqa_row": 32,
+2026-12-22 14:00:09,538 - hexstrike_server - INFO - 📤 STDOUT: "severity": "error",
+2026-12-22 14:00:09,538 - hexstrike_server - INFO - 📤 STDOUT: "url": "https://docs.astral.sh/ruff/rules/quoted-annotation"
+2026-12-22 14:00:09,538 - hexstrike_server - INFO - 📤 STDOUT: }
+2026-12-22 14:00:09,538 - hexstrike_server - INFO - 📤 STDOUT: ]
+2026-12-22 14:00:09,538 - hexstrike_server - INFO - 🧹 CLEANUP: Process 7850 removed from registry
+2026-12-22 14:00:09,538 - hexstrike_server - WARNING - ⚠️  WARNING: Command completed with errors | Exit Code: 1 | Duration: 0.03s
+2026-12-22 14:00:09,538 - hexstrike_server - INFO - [38;5;46m[1m╭─────────────────────────────────────────────────────────────────────────────╮[0m
+2026-12-22 14:00:09,538 - hexstrike_server - INFO - [1m│[0m [38;5;196m📊 FINAL RESULTS ❌[0m
+2026-12-22 14:00:09,538 - hexstrike_server - INFO - [1m├─────────────────────────────────────────────────────────────────────────────┤[0m
+2026-12-22 14:00:09,539 - hexstrike_server - INFO - [1m│[0m [38;5;51m🚀 Command:[0m /home/cyberbount/PY_APP/tools/hexstrike-ai/.venv/bin/py...
+2026-12-22 14:00:09,539 - hexstrike_server - INFO - [1m│[0m [38;5;208m⏱️  Duration:[0m 0.03s
+2026-12-22 14:00:09,539 - hexstrike_server - INFO - [1m│[0m [38;5;208m📊 Output Size:[0m 8079 bytes
+2026-12-22 14:00:09,539 - hexstrike_server - INFO - [1m│[0m [38;5;129m🔢 Exit Code:[0m 1
+2026-12-22 14:00:09,539 - hexstrike_server - INFO - [1m│[0m [38;5;196m📈 Status:[0m FAILED | Cached: Yes
+2026-12-22 14:00:09,539 - hexstrike_server - INFO - [38;5;46m[1m╰─────────────────────────────────────────────────────────────────────────────╯[0m
+2026-12-22 14:00:09,540 - hexstrike_server - INFO - 🚀 EXECUTING: /home/cyberbount/PY_APP/.venv/bin/python -m pip check
+2026-12-22 14:00:09,540 - hexstrike_server - INFO - ⏱️  TIMEOUT: 300s | PID: Starting...
+2026-12-22 14:00:09,541 - hexstrike_server - INFO - 🆔 PROCESS: PID 7879 started
+2026-12-22 14:00:09,541 - hexstrike_server - INFO - 🆔 REGISTERED: Process 7879 - /home/cyberbount/PY_APP/.venv/bin/python -m pip ch...
+2026-12-22 14:00:09,541 - hexstrike_server - INFO - ⚡ PROGRESS ⠋: [[38;5;196m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m] [38;5;160m0.0%[0m Speed: 0 B/s | 0.0s | PID: 7879
+2026-12-22 14:00:09,938 - hexstrike_server - INFO - 📤 STDOUT: No broken requirements found.
+2026-12-22 14:00:10,006 - hexstrike_server - INFO - 🧹 CLEANUP: Process 7879 removed from registry
+2026-12-22 14:00:10,006 - hexstrike_server - INFO - ✅ SUCCESS: Command completed | Exit Code: 0 | Duration: 0.47s
+2026-12-22 14:00:10,006 - hexstrike_server - INFO - [38;5;46m[1m╭─────────────────────────────────────────────────────────────────────────────╮[0m
+2026-12-22 14:00:10,006 - hexstrike_server - INFO - [1m│[0m [38;5;46m📊 FINAL RESULTS ✅[0m
+2026-12-22 14:00:10,006 - hexstrike_server - INFO - [1m├─────────────────────────────────────────────────────────────────────────────┤[0m
+2026-12-22 14:00:10,006 - hexstrike_server - INFO - [1m│[0m [38;5;51m🚀 Command:[0m /home/cyberbount/PY_APP/.venv/bin/python -m pip check
+2026-12-22 14:00:10,007 - hexstrike_server - INFO - [1m│[0m [38;5;208m⏱️  Duration:[0m 0.47s
+2026-12-22 14:00:10,007 - hexstrike_server - INFO - [1m│[0m [38;5;208m📊 Output Size:[0m 30 bytes
+2026-12-22 14:00:10,007 - hexstrike_server - INFO - [1m│[0m [38;5;129m🔢 Exit Code:[0m 0
+2026-12-22 14:00:10,007 - hexstrike_server - INFO - [1m│[0m [38;5;46m📈 Status:[0m SUCCESS | Cached: Yes
+2026-12-22 14:00:10,007 - hexstrike_server - INFO - [38;5;46m[1m╰─────────────────────────────────────────────────────────────────────────────╯[0m
+2026-12-22 14:00:10,009 - hexstrike_server - INFO - 🚀 EXECUTING: /home/cyberbount/PY_APP/.venv/bin/python benchmark.py --root /tmp/yao-validation-benchmark-v0h5r6er/datasets --archive /tmp/yao-validation-benchmark-v0h5r6er/backup.yao
+2026-12-22 14:00:10,009 - hexstrike_server - INFO - ⏱️  TIMEOUT: 300s | PID: Starting...
+2026-12-22 14:00:10,010 - hexstrike_server - INFO - 🆔 PROCESS: PID 7884 started
+2026-12-22 14:00:10,010 - hexstrike_server - INFO - 🆔 REGISTERED: Process 7884 - /home/cyberbount/PY_APP/.venv/bin/python benchmark...
+2026-12-22 14:00:10,011 - hexstrike_server - INFO - ⚡ PROGRESS ⠋: [[38;5;196m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m] [38;5;160m0.0%[0m Speed: 0 B/s | 0.0s | PID: 7884
+2026-12-22 14:00:10,812 - hexstrike_server - INFO - ⚡ PROGRESS ⠙: [[38;5;196m[38;5;240m░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░[0m] [38;5;160m0.3%[0m Speed: 0 B/s | 0.8s | PID: 7884
+2026-12-22 14:00:11,233 - hexstrike_server - INFO - 📤 STDOUT: size_mb,backup_seconds,restore_seconds
+2026-12-22 14:00:11,233 - hexstrike_server - INFO - 📤 STDOUT: 1,0.0992,0.1099
+2026-12-22 14:00:11,233 - hexstrike_server - INFO - 📤 STDOUT: 10,0.1008,0.0962
+2026-12-22 14:00:11,233 - hexstrike_server - INFO - 📤 STDOUT: 100,0.2317,0.3085
+2026-12-22 14:00:11,279 - hexstrike_server - INFO - 🧹 CLEANUP: Process 7884 removed from registry
+2026-12-22 14:00:11,280 - hexstrike_server - INFO - ✅ SUCCESS: Command completed | Exit Code: 0 | Duration: 1.27s
+2026-12-22 14:00:11,280 - hexstrike_server - INFO - [38;5;46m[1m╭─────────────────────────────────────────────────────────────────────────────╮[0m
+2026-12-22 14:00:11,280 - hexstrike_server - INFO - [1m│[0m [38;5;46m📊 FINAL RESULTS ✅[0m
+2026-12-22 14:00:11,280 - hexstrike_server - INFO - [1m├─────────────────────────────────────────────────────────────────────────────┤[0m
+2026-12-22 14:00:11,280 - hexstrike_server - INFO - [1m│[0m [38;5;51m🚀 Command:[0m /home/cyberbount/PY_APP/.venv/bin/python benchmark.py -...
+2026-12-22 14:00:11,280 - hexstrike_server - INFO - [1m│[0m [38;5;208m⏱️  Duration:[0m 1.27s
+2026-12-22 14:00:11,280 - hexstrike_server - INFO - [1m│[0m [38;5;208m📊 Output Size:[0m 90 bytes
+2026-12-22 14:00:11,280 - hexstrike_server - INFO - [1m│[0m [38;5;129m🔢 Exit Code:[0m 0
+2026-12-22 14:00:11,280 - hexstrike_server - INFO - [1m│[0m [38;5;46m📈 Status:[0m SUCCESS | Cached: Yes
+2026-12-22 14:00:11,280 - hexstrike_server - INFO - [38;5;46m[1m╰─────────────────────────────────────────────────────────────────────────────╯[0m

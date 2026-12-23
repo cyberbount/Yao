@@ -1,0 +1,40 @@
+{
+  "timestamp_utc": "20261222T070004Z",
+  "hexstrike_commit": "d689933ff579d839c676c82b231f8e98326c5f04",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "tools": {
+    "flask": "3.0.3",
+    "bandit": "1.9.4",
+    "ruff": "0.17.8"
+  },
+  "scope": "Local application functionality and selected non-cryptographic static checks; no EXE packaging",
+  "transport": "HexStrike Flask test_client /api/command, no listening port, no cache",
+  "checks": [
+    {
+      "name": "tests",
+      "http_status": 200,
+      "success": false
+    },
+    {
+      "name": "bandit",
+      "http_status": 200,
+      "success": true
+    },
+    {
+      "name": "ruff",
+      "http_status": 200,
+      "success": false
+    },
+    {
+      "name": "dependencies",
+      "http_status": 200,
+      "success": true
+    },
+    {
+      "name": "benchmark",
+      "http_status": 200,
+      "success": true
+    }
+  ]
+}
