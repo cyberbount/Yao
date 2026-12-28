@@ -1,0 +1,13 @@
+{
+  "app_version": "0.2.0",
+  "format_name": "Yao Archive Format",
+  "format_short": "YAF",
+  "default_extension": ".yaf",
+  "archive_format_version": 2,
+  "magic": "YAO2",
+  "supported_read_formats": [
+    "YAF (.yaf, .yao, magic YAO2)",
+    "YAO1 (legacy, magic YAO1)",
+    "Yao backup folder (data.enc + metadata.json)"
+  ]
+}

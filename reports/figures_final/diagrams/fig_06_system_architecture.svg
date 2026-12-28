@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="1230" viewBox="0 0 1040 1230">
+  <rect x="0" y="0" width="1040" height="1230" fill="#FFFFFF"/>
+  <rect x="20" y="16" width="492" height="46" rx="10" ry="10" fill="#FAF8F5" stroke="#3C424B" stroke-width="2.1"/>
+  <text x="266.0" y="41.9" text-anchor="middle" font-family="DejaVu Sans" font-size="18.8" font-weight="bold" fill="#3C424B">──▶ Phụ thuộc mã / gọi API trực tiếp</text>
+  <rect x="524" y="16" width="496" height="46" rx="10" ry="10" fill="#FAF8F5" stroke="#672B3D" stroke-width="2.1" stroke-dasharray="7,5"/>
+  <text x="772.0" y="41.9" text-anchor="middle" font-family="DejaVu Sans" font-size="18.8" font-weight="bold" fill="#672B3D">- - ▶ Đọc / ghi tệp hoặc kiểm chéo</text>
+  <rect x="20" y="78" width="720" height="218" rx="12" ry="12" fill="#FAF8F5" stroke="#3C424B" stroke-width="2.3"/>
+  <text x="38" y="112" font-family="DejaVu Sans" font-size="22.0" font-weight="bold" fill="#3C424B">Tầng 1 — Giao diện &amp; Điểm vào (Entry Points)</text>
+  <line x1="34" y1="125" x2="726" y2="125" stroke="#3C424B" stroke-width="1.2" stroke-opacity="0.35"/>
+  <rect x="38" y="136" width="408" height="142" rx="10" ry="10" fill="#FFFFFF" stroke="#3C424B" stroke-width="2.2"/>
+  <path d="M 48,136 H 436 A 10,10 0 0 1 446,146 V 180 H 38 V 146 A 10,10 0 0 1 48,136 Z" fill="#EEF1F4" stroke="#3C424B" stroke-width="1.6"/>
+  <text x="52" y="165.6" font-family="DejaVu Sans" font-size="21.0" font-weight="bold" fill="#3C424B">Desktop GUI (PySide6)</text>
+  <text x="52" y="208.0" font-family="JetBrains Mono" font-size="18.0" fill="#3C424B">app.py · ui/main_window.py</text>
+  <text x="52" y="234.0" font-family="JetBrains Mono" font-size="18.0" fill="#3C424B">pages.py · dialogs.py · picker.py</text>
+  <text x="52" y="260.0" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">Điều phối qua QThread TaskWorker</text>
+  <rect x="462" y="136" width="260" height="142" rx="10" ry="10" fill="#FFFFFF" stroke="#3C424B" stroke-width="2.2"/>
+  <path d="M 472,136 H 712 A 10,10 0 0 1 722,146 V 180 H 462 V 146 A 10,10 0 0 1 472,136 Z" fill="#EEF1F4" stroke="#3C424B" stroke-width="1.6"/>
+  <text x="476" y="165.6" font-family="DejaVu Sans" font-size="21.0" font-weight="bold" fill="#3C424B">Headless CLI</text>
+  <text x="476" y="208.0" font-family="JetBrains Mono" font-size="18.0" fill="#3C424B">yao/cli.py</text>
+  <text x="476" y="234.0" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">0 phụ thuộc PySide6</text>
+  <text x="476" y="260.0" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">backup/verify/restore</text>
+  <rect x="20" y="336" width="720" height="542" rx="12" ry="12" fill="#FAF4F6" stroke="#672B3D" stroke-width="2.3"/>
+  <text x="38" y="370" font-family="DejaVu Sans" font-size="22.0" font-weight="bold" fill="#672B3D">Tầng 2 — Lõi Yao Core (yao/ · Độc lập PySide6)</text>
+  <line x1="34" y1="383" x2="726" y2="383" stroke="#672B3D" stroke-width="1.2" stroke-opacity="0.35"/>
+  <rect x="38" y="396" width="334" height="150" rx="10" ry="10" fill="#FFFFFF" stroke="#672B3D" stroke-width="2.2"/>
+  <path d="M 48,396 H 362 A 10,10 0 0 1 372,406 V 440 H 38 V 406 A 10,10 0 0 1 48,396 Z" fill="#F5EDE4" stroke="#672B3D" stroke-width="1.6"/>
+  <text x="52" y="425.6" font-family="DejaVu Sans" font-size="21.0" font-weight="bold" fill="#672B3D">Nghiệp vụ Archive</text>
+  <text x="52" y="468.0" font-family="JetBrains Mono" font-size="18.0" fill="#3C424B">yao/archive.py (YAF/YAO1)</text>
+  <text x="52" y="494.0" font-family="JetBrains Mono" font-size="18.0" fill="#3C424B">yao/folder_backup.py (B2)</text>
+  <text x="52" y="520.0" font-family="JetBrains Mono" font-size="18.0" fill="#3C424B">yao/sources.py</text>
+  <rect x="388" y="396" width="334" height="150" rx="10" ry="10" fill="#FFFFFF" stroke="#672B3D" stroke-width="2.2"/>
+  <path d="M 398,396 H 712 A 10,10 0 0 1 722,406 V 440 H 388 V 406 A 10,10 0 0 1 398,396 Z" fill="#F5EDE4" stroke="#672B3D" stroke-width="1.6"/>
+  <text x="402" y="425.6" font-family="DejaVu Sans" font-size="21.0" font-weight="bold" fill="#672B3D">Đường dẫn &amp; Giao dịch</text>
+  <text x="402" y="468.0" font-family="JetBrains Mono" font-size="18.0" fill="#3C424B">yao/path_safety.py</text>
+  <text x="402" y="494.0" font-family="JetBrains Mono" font-size="18.0" fill="#3C424B">yao/staging.py</text>
+  <text x="402" y="520.0" font-family="JetBrains Mono" font-size="18.0" fill="#3C424B">yao/errors.py</text>
+  <rect x="38" y="572" width="334" height="150" rx="10" ry="10" fill="#FFFFFF" stroke="#672B3D" stroke-width="2.2"/>
+  <rect x="42" y="576" width="326" height="142" rx="7" ry="7" fill="none" stroke="#672B3D" stroke-width="1.1"/>
+  <path d="M 48,572 H 362 A 10,10 0 0 1 372,582 V 616 H 38 V 582 A 10,10 0 0 1 48,572 Z" fill="#F5EDE4" stroke="#672B3D" stroke-width="1.6"/>
+  <text x="52" y="601.6" font-family="DejaVu Sans" font-size="21.0" font-weight="bold" fill="#672B3D">Lõi Mật mã Chuẩn hóa</text>
+  <text x="52" y="644.0" font-family="JetBrains Mono" font-size="18.0" fill="#3C424B">yao/crypto.py</text>
+  <text x="52" y="670.0" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">• argon2-cffi (Argon2id)</text>
+  <text x="52" y="696.0" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">• cryptography (HKDF/GCM)</text>
+  <rect x="388" y="572" width="334" height="150" rx="10" ry="10" fill="#FFFFFF" stroke="#3C424B" stroke-width="2.2"/>
+  <path d="M 398,572 H 712 A 10,10 0 0 1 722,582 V 616 H 388 V 582 A 10,10 0 0 1 398,572 Z" fill="#EEF1F4" stroke="#3C424B" stroke-width="1.6"/>
+  <text x="402" y="601.4" font-family="DejaVu Sans" font-size="20.5" font-weight="bold" fill="#3C424B">Phiên, Thiết bị &amp; Đo đạc</text>
+  <text x="402" y="644.0" font-family="JetBrains Mono" font-size="18.0" fill="#3C424B">yao/state.py · benchmark.py</text>
+  <text x="402" y="670.0" font-family="JetBrains Mono" font-size="18.0" fill="#3C424B">yao/auth.py · auth_html.py</text>
+  <text x="402" y="696.0" font-family="JetBrains Mono" font-size="18.0" fill="#3C424B">permissions.py · devices.py</text>
+  <rect x="38" y="744" width="684" height="114" rx="10" ry="10" fill="#FFFFFF" stroke="#672B3D" stroke-width="2.1"/>
+  <text x="52.0" y="778.0" font-family="DejaVu Sans" font-size="19.0" font-weight="bold" fill="#672B3D">Bất biến kiến trúc (AGENTS.md):</text>
+  <text x="52.0" y="804.0" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">• Gói yao/ tuyệt đối KHÔNG import PySide6 hay bất kỳ mô-đun ui/.</text>
+  <text x="52.0" y="830.0" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">• GUI và CLI dùng chung một nguồn mật mã &amp; kiểm đường dẫn.</text>
+  <rect x="758" y="78" width="262" height="760" rx="12" ry="12" fill="#FDF8F2" stroke="#7C4D1E" stroke-width="2.3" stroke-dasharray="9,6"/>
+  <text x="776" y="112" font-family="DejaVu Sans" font-size="21.0" font-weight="bold" fill="#7C4D1E">Đối chứng độc lập</text>
+  <line x1="772" y1="125" x2="1006" y2="125" stroke="#7C4D1E" stroke-width="1.2" stroke-opacity="0.35"/>
+  <rect x="774" y="136" width="230" height="198" rx="10" ry="10" fill="#FFFFFF" stroke="#7C4D1E" stroke-width="2.2"/>
+  <path d="M 784,136 H 994 A 10,10 0 0 1 1004,146 V 180 H 774 V 146 A 10,10 0 0 1 784,136 Z" fill="#F6E9D7" stroke="#7C4D1E" stroke-width="1.6"/>
+  <text x="788" y="165.4" font-family="DejaVu Sans" font-size="20.5" font-weight="bold" fill="#7C4D1E">Đặc tả YAF v2</text>
+  <text x="788" y="208.0" font-family="JetBrains Mono" font-size="18.0" fill="#3C424B">docs/YAF_FORMAT</text>
+  <text x="788" y="233.0" font-family="JetBrains Mono" font-size="18.0" fill="#3C424B">_SPEC.md</text>
+  <text x="788" y="258.0" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">Công bố cấu trúc</text>
+  <text x="788" y="283.0" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">nhị phân, KDF,</text>
+  <text x="788" y="308.0" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">nonce, Trailer</text>
+  <rect x="774" y="374" width="230" height="444" rx="10" ry="10" fill="#FFFFFF" stroke="#7C4D1E" stroke-width="2.2"/>
+  <rect x="778" y="378" width="222" height="436" rx="7" ry="7" fill="none" stroke="#7C4D1E" stroke-width="1.1"/>
+  <path d="M 784,374 H 994 A 10,10 0 0 1 1004,384 V 418 H 774 V 384 A 10,10 0 0 1 784,374 Z" fill="#F6E9D7" stroke="#7C4D1E" stroke-width="1.6"/>
+  <text x="788" y="403.4" font-family="DejaVu Sans" font-size="20.5" font-weight="bold" fill="#7C4D1E">Ref. Reader</text>
+  <text x="788" y="446.0" font-family="JetBrains Mono" font-size="17.6" fill="#3C424B">docs/reference_</text>
+  <text x="788" y="474.0" font-family="JetBrains Mono" font-size="17.6" fill="#3C424B">yaf_reader.py</text>
+  <text x="788" y="502.0" font-family="DejaVu Sans" font-size="18.6" font-weight="bold" fill="#3C424B">0 import yao/</text>
+  <text x="788" y="530.0" font-family="DejaVu Sans" font-size="18.6" font-weight="bold" fill="#3C424B">0 import ui/</text>
+  <text x="788" y="558.0" font-family="DejaVu Sans" font-size="18.6" fill="#3C424B">Tự cài đặt giải mã</text>
+  <text x="788" y="586.0" font-family="DejaVu Sans" font-size="18.6" fill="#3C424B">Argon2id + HKDF</text>
+  <text x="788" y="614.0" font-family="DejaVu Sans" font-size="18.6" fill="#3C424B">+ AES-GCM + &#x27;T&#x27;</text>
+  <text x="788" y="642.0" font-family="DejaVu Sans" font-size="18.6" fill="#3C424B">và kiểm tổ tiên</text>
+  <text x="788" y="670.0" font-family="DejaVu Sans" font-size="18.6" fill="#525866">Ngăn lỗi đồng quy</text>
+  <text x="788" y="698.0" font-family="DejaVu Sans" font-size="18.6" fill="#525866">giữa writer/reader</text>
+  <polyline points="889.0,334.0 889.0,364.0" fill="none" stroke="#7C4D1E" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8,5"/>
+  <polygon points="889.0,374.0 882.5,361.0 895.5,361.0" fill="#7C4D1E"/>
+  <rect x="20" y="934" width="1000" height="278" rx="12" ry="12" fill="#F3F8F5" stroke="#23533A" stroke-width="2.3"/>
+  <text x="38" y="968" font-family="DejaVu Sans" font-size="22.0" font-weight="bold" fill="#23533A">Tầng 3 — Hệ thống tệp (ext4 / NTFS) &amp; Cơ sở dữ liệu trạng thái</text>
+  <line x1="34" y1="981" x2="1006" y2="981" stroke="#23533A" stroke-width="1.2" stroke-opacity="0.35"/>
+  <rect x="38" y="992" width="560" height="202" rx="10" ry="10" fill="#FFFFFF" stroke="#23533A" stroke-width="2.2"/>
+  <path d="M 48,992 H 588 A 10,10 0 0 1 598,1002 V 1036 H 38 V 1002 A 10,10 0 0 1 48,992 Z" fill="#E3EFE8" stroke="#23533A" stroke-width="1.6"/>
+  <text x="52" y="1021.2" font-family="DejaVu Sans" font-size="20.0" font-weight="bold" fill="#23533A">Tệp YAF v2 (.yaf, b&#x27;YAO2&#x27;) &amp; Di sản (YAO1, B2)</text>
+  <text x="52" y="1064.0" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">• Tệp đơn .yaf tự chứa đủ Header + &#x27;R&#x27; + Trailer &#x27;T&#x27;</text>
+  <text x="52" y="1091.5" font-family="DejaVu Sans" font-size="19.0" font-weight="bold" fill="#3C424B">• KHÔNG cần SQLite để xác minh hay khôi phục</text>
+  <text x="52" y="1119.0" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">• Đọc ngược không phá hủy YAO1 &amp; thư mục B2</text>
+  <text x="52" y="1146.5" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">• Vùng tạm: .yao-restore-* &amp; .yao-rollback-*</text>
+  <rect x="616" y="992" width="386" height="202" rx="10" ry="10" fill="#FFFFFF" stroke="#3C424B" stroke-width="2.2"/>
+  <path d="M 626,992 H 992 A 10,10 0 0 1 1002,1002 V 1036 H 616 V 1002 A 10,10 0 0 1 626,992 Z" fill="#EEF1F4" stroke="#3C424B" stroke-width="1.6"/>
+  <text x="630" y="1021.2" font-family="DejaVu Sans" font-size="20.0" font-weight="bold" fill="#3C424B">SQLite Cục bộ (state.sqlite3)</text>
+  <text x="630" y="1064.0" font-family="DejaVu Sans" font-size="18.5" fill="#3C424B">• 5 bảng: users, history, settings,</text>
+  <text x="630" y="1091.5" font-family="DejaVu Sans" font-size="18.5" fill="#3C424B">  device_permissions, login_attempts</text>
+  <text x="630" y="1119.0" font-family="DejaVu Sans" font-size="18.5" fill="#3C424B">• Chỉ phục vụ GUI &amp; lịch sử cục bộ</text>
+  <text x="630" y="1146.5" font-family="DejaVu Sans" font-size="18.5" fill="#3C424B">• KHÔNG lưu mật khẩu/khóa .yaf</text>
+  <polyline points="242.0,278.0 242.0,326.0" fill="none" stroke="#3C424B" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="242.0,336.0 235.5,323.0 248.5,323.0" fill="#3C424B"/>
+  <rect x="54.9" y="295.0" width="178.2" height="25.0" rx="4" ry="4" fill="#FFFFFF" fill-opacity="0.95"/>
+  <text x="144.0" y="314.0" text-anchor="middle" font-family="DejaVu Sans" font-size="18.0" font-weight="bold" fill="#3C424B">QThread gọi API</text>
+  <polyline points="592.0,278.0 592.0,326.0" fill="none" stroke="#672B3D" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="592.0,336.0 585.5,323.0 598.5,323.0" fill="#672B3D"/>
+  <rect x="444.0" y="295.0" width="135.9" height="25.0" rx="4" ry="4" fill="#FFFFFF" fill-opacity="0.95"/>
+  <text x="512.0" y="314.0" text-anchor="middle" font-family="DejaVu Sans" font-size="18.0" font-weight="bold" fill="#672B3D">CLI gọi Core</text>
+  <polyline points="372.0,470.0 378.0,470.0" fill="none" stroke="#672B3D" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="388.0,470.0 375.0,476.5 375.0,463.5" fill="#672B3D"/>
+  <polyline points="205.0,546.0 205.0,562.0" fill="none" stroke="#672B3D" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="205.0,572.0 198.5,559.0 211.5,559.0" fill="#672B3D"/>
+  <polyline points="160.0,878.0 160.0,924.0" fill="none" stroke="#23533A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8,5"/>
+  <polygon points="160.0,934.0 153.5,921.0 166.5,921.0" fill="#23533A"/>
+  <rect x="163.8" y="893.0" width="256.3" height="25.0" rx="4" ry="4" fill="#FFFFFF" fill-opacity="0.95"/>
+  <text x="292.0" y="912.0" text-anchor="middle" font-family="DejaVu Sans" font-size="18.0" font-weight="bold" fill="#23533A">Đọc / Ghi .yaf &amp; Staging</text>
+  <polyline points="889.0,818.0 889.0,892.0 510.0,892.0 510.0,924.0" fill="none" stroke="#7C4D1E" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8,5"/>
+  <polygon points="510.0,934.0 503.5,921.0 516.5,921.0" fill="#7C4D1E"/>
+  <rect x="524.7" y="865.0" width="206.5" height="25.0" rx="4" ry="4" fill="#FFFFFF" fill-opacity="0.95"/>
+  <text x="628.0" y="884.0" text-anchor="middle" font-family="DejaVu Sans" font-size="18.0" font-weight="bold" fill="#7C4D1E">Xác minh chéo .yaf</text>
+  <polyline points="708.0,878.0 708.0,924.0" fill="none" stroke="#3C424B" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="708.0,934.0 701.5,921.0 714.5,921.0" fill="#3C424B"/>
+  <rect x="727.8" y="899.0" width="108.4" height="25.0" rx="4" ry="4" fill="#FFFFFF" fill-opacity="0.95"/>
+  <text x="782.0" y="918.0" text-anchor="middle" font-family="DejaVu Sans" font-size="18.0" font-weight="bold" fill="#3C424B">SQLite &#x27;?&#x27;</text>
+</svg>

@@ -15,10 +15,19 @@ from .errors import TaskCancelledError
 _WIN_DRIVE_RE = re.compile(r"^([A-Za-z]):(?:[\\/](.*))?$")
 
 
-def _is_wsl() -> bool:
+def is_wsl() -> bool:
+    """Return True when executing inside Windows Subsystem for Linux (WSL/WSL2)."""
     if os.name != "posix":
         return False
-    return Path("/mnt/wsl").exists() or "microsoft" in platform.release().lower()
+    if Path("/mnt/wsl").exists() or "microsoft" in platform.release().lower():
+        return True
+    try:
+        return "microsoft" in Path("/proc/version").read_text(encoding="utf-8", errors="ignore").lower()
+    except OSError:
+        return False
+
+
+_is_wsl = is_wsl
 
 
 def normalize_user_path(value: str | Path) -> str:
@@ -28,7 +37,7 @@ def normalize_user_path(value: str | Path) -> str:
     text = value.strip()
     if not text:
         return ""
-    if _is_wsl():
+    if is_wsl():
         match = _WIN_DRIVE_RE.match(text)
         if match:
             drive_root = Path("/mnt") / match.group(1).lower()
@@ -50,7 +59,7 @@ def normalize_sources(source: str | Path | Sequence[str | Path]) -> list[Path]:
     result = []
     for value in values:
         path = Path(normalize_user_path(value)).expanduser().absolute()
-        if path.is_symlink():
+        if _is_skipped_reparse_or_link(path):
             raise ValueError(f"Hãy chọn nguồn thật thay cho liên kết: {path}")
         if not path.exists():
             raise FileNotFoundError(f"Nguồn không tồn tại: {path}")
@@ -69,6 +78,20 @@ def normalize_sources(source: str | Path | Sequence[str | Path]) -> list[Path]:
         ]
         result.append(path)
     return result
+
+
+def _is_skipped_reparse_or_link(path: Path) -> bool:
+    """Detect POSIX symlinks as well as Windows NTFS junctions / reparse points."""
+    if path.is_symlink():
+        return True
+    if hasattr(path, "is_junction") and path.is_junction():
+        return True
+    try:
+        st = os.lstat(path)
+    except OSError:
+        return False
+    reparse_attr = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x0400)
+    return bool(getattr(st, "st_reparse_tag", 0) or (getattr(st, "st_file_attributes", 0) & reparse_attr))
 
 
 def iter_source(
@@ -94,7 +117,7 @@ def iter_source(
         check_cancel(cancelled)
         current_path = Path(current)
         for name in list(dirnames):
-            if (current_path / name).is_symlink():
+            if _is_skipped_reparse_or_link(current_path / name):
                 dirnames.remove(name)
                 if skipped:
                     skipped(str(current_path / name))
@@ -106,7 +129,10 @@ def iter_source(
             check_cancel(cancelled)
             path = current_path / filename
             try:
-                is_reg = not path.is_symlink() and stat.S_ISREG(path.stat().st_mode)
+                is_reg = (
+                    not _is_skipped_reparse_or_link(path)
+                    and stat.S_ISREG(path.stat().st_mode)
+                )
             except PermissionError:
                 is_reg = False
             if not is_reg:

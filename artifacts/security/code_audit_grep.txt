@@ -1,0 +1,17 @@
+=== CODE SECURITY SINK & SECRET SCAN ===
+ui/main_window.py:589:                if picker.exec() == QDialog.DialogCode.Accepted:
+ui/main_window.py:603:            if dialog.exec() == QFileDialog.DialogCode.Accepted:
+ui/main_window.py:626:                if picker.exec() == QDialog.DialogCode.Accepted and picker.selected_paths:
+ui/main_window.py:640:            if dialog.exec() == QDialog.DialogCode.Accepted:
+ui/main_window.py:658:                if picker.exec() == QDialog.DialogCode.Accepted and picker.selected_paths:
+ui/main_window.py:671:            if dialog.exec() == QFileDialog.DialogCode.Accepted:
+ui/main_window.py:691:                if picker.exec() == QDialog.DialogCode.Accepted and picker.selected_paths:
+ui/main_window.py:706:            if dialog.exec() == QFileDialog.DialogCode.Accepted:
+ui/main_window.py:881:                    if dialog.exec() != QDialog.DialogCode.Accepted:
+ui/main_window.py:1352:            dialog.exec()
+ui/main_window.py:1385:            dialog.exec()
+ui/main_window.py:1721:            if dialog.exec() == QDialog.DialogCode.Accepted and dialog.authenticated_user:
+ui/main_window.py:1746:            dialog.exec()
+ui/main_window.py:1775:    return app.exec()
+ui/splash.py:147:        splash.exec()
+ui/picker.py:73:            dialog.exec()

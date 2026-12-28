@@ -1,0 +1,38 @@
+digraph YaoSecurityLayers {
+    rankdir=TB;
+    fontname="DejaVu Sans";
+    nodesep=0.35;
+    ranksep=0.42;
+    node [shape=record, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, penwidth=1.6];
+    edge [fontname="DejaVu Sans", fontsize=10, color="#3C424B", penwidth=1.5];
+
+    subgraph cluster_session {
+        label="Vùng A — Kiểm soát phiên & Thiết bị Desktop (Tách biệt mật khẩu archive; CLI không phụ thuộc)";
+        style="rounded,dashed";
+        color="#3C424B";
+        bgcolor="#FAF8F5";
+
+        L1_local [label="{Lớp 1A: Xác thực tài khoản cục bộ (yao/auth.py)|Argon2id + salt riêng | Khóa 5 lần sai / 300s ('local') | Mở khóa GUI}", fillcolor="#FFFFFF", color="#3C424B"];
+        L1_oidc  [label="{Lớp 1B (Tùy chọn): Google OAuth 2.0 / OIDC PKCE|PKCE S256 + state 1 lần | JWKS RS256/ES256 | Chỉ bật khi cấu hình Client ID}", style="rounded,filled,dashed", fillcolor="#FFFFFF", color="#6B7280"];
+        L2_perm  [label="{Lớp 2: Nhận diện thiết bị & Phân quyền cục bộ (yao/permissions.py)|device_id = SHA-256(fingerprint)[:12] (tham chiếu cục bộ) | Quyền read/write theo thư mục}", fillcolor="#FFFFFF", color="#3C424B"];
+
+        L1_local -> L2_perm [label="Phiên Desktop hợp lệ"];
+        L1_oidc  -> L2_perm [style=dashed, label="Tùy chọn"];
+    }
+
+    subgraph cluster_core {
+        label="Vùng B — Bốn lớp mật mã & an toàn dữ liệu cốt lõi Đề tài 2 (Dùng chung Desktop GUI & yao-cli)";
+        style="rounded";
+        color="#672B3D";
+        bgcolor="#FAF5F6";
+
+        L3_bounds [label="{Lớp 3: Tiền kiểm biên đầu vào & An toàn đường dẫn (path_safety.py, crypto.py)|Chống DoS: header <= 128 KiB, JSON strict, KDF <= 1 GiB-pass, ct_len | Chặn ../, symlink/junction đích & tổ tiên, Win32/ADS, casefold}", fillcolor="#FFFFFF", color="#672B3D"];
+        L4_kdf    [label="{Lớp 4: Quản lý, Dẫn xuất & Phân tách khóa (yao/crypto.py)|Mật khẩu archive >= 12 ký tự + salt 16B CSPRNG -> Argon2id (t=3, m=64 MiB, p=2) -> HKDF-SHA256(header_hash) -> enc_key, manifest_key}", fillcolor="#FFFFFF", color="#672B3D"];
+        L5_aead   [label="{Lớp 5: Mã hóa xác thực luồng & Toàn vẹn toàn gói YAF v2 (yao/archive.py)|AES-256-GCM (1 MiB/chunk, Nonce Y2RC/Y2TR, AAD 45B) mã hóa dữ liệu + metadata nhạy cảm | stream_sha256 + Trailer 'T' + 0B dư}", fillcolor="#F5EDE4", color="#672B3D", penwidth=2.2];
+        L6_stage  [label="{Lớp 6: Khôi phục qua Staging, Rollback & Lưu trữ cục bộ (staging.py, state.py)|Verify-before-commit trên .yao-restore-* (0o700 POSIX) | Best-effort rollback (.yao-rollback-*) | SQLite '?' (0o600) & CSV an toàn}", fillcolor="#F6FAF7", color="#23533A"];
+
+        L3_bounds -> L4_kdf -> L5_aead -> L6_stage;
+    }
+
+    L2_perm -> L3_bounds [style=dotted, label="Gọi API lõi (mật khẩu archive độc lập)"];
+}

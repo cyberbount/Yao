@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="1295" viewBox="0 0 1040 1295">
+  <rect x="0" y="0" width="1040" height="1295" fill="#FFFFFF"/>
+  <rect x="20" y="18" width="1000" height="358" rx="12" ry="12" fill="#FAF8F5" stroke="#3C424B" stroke-width="2.3" stroke-dasharray="9,6"/>
+  <text x="38" y="52" font-family="DejaVu Sans" font-size="22.0" font-weight="bold" fill="#3C424B">Vùng A — Kiểm soát phiên &amp; Thiết bị Desktop (Độc lập mật khẩu .yaf)</text>
+  <line x1="34" y1="65" x2="1006" y2="65" stroke="#3C424B" stroke-width="1.2" stroke-opacity="0.35"/>
+  <rect x="42" y="78" width="548" height="130" rx="10" ry="10" fill="#FFFFFF" stroke="#3C424B" stroke-width="2.2"/>
+  <path d="M 52,78 H 580 A 10,10 0 0 1 590,88 V 122 H 42 V 88 A 10,10 0 0 1 52,78 Z" fill="#EEF1F4" stroke="#3C424B" stroke-width="1.6"/>
+  <rect x="456.5" y="86.0" width="121.5" height="28" rx="6" ry="6" fill="#3C424B"/>
+  <text x="517.2" y="106.0" text-anchor="middle" font-family="DejaVu Sans" font-size="18.5" font-weight="bold" fill="#FFFFFF">Phiên GUI</text>
+  <text x="56" y="107.9" font-family="DejaVu Sans" font-size="22.0" font-weight="bold" fill="#3C424B">Lớp 1: Xác thực cục bộ</text>
+  <text x="56" y="150.0" font-family="DejaVu Sans" font-size="20.0" fill="#3C424B">• yao/auth.py: Argon2id + salt 16B (&gt;= 8 ký tự)</text>
+  <text x="56" y="179.0" font-family="DejaVu Sans" font-size="20.0" fill="#3C424B">• Hợp nhất khóa 5 lần sai / 300s (&#x27;local&#x27;)</text>
+  <rect x="614" y="78" width="384" height="130" rx="10" ry="10" fill="#FFFFFF" stroke="#525866" stroke-width="2.2" stroke-dasharray="8,5"/>
+  <path d="M 624,78 H 988 A 10,10 0 0 1 998,88 V 122 H 614 V 88 A 10,10 0 0 1 624,78 Z" fill="#FFFFFF" stroke="#525866" stroke-width="1.6" stroke-dasharray="8,5"/>
+  <rect x="874.0" y="86.0" width="112.0" height="28" rx="6" ry="6" fill="#525866"/>
+  <text x="930.0" y="106.0" text-anchor="middle" font-family="DejaVu Sans" font-size="18.5" font-weight="bold" fill="#FFFFFF">Tùy chọn</text>
+  <text x="628" y="107.9" font-family="DejaVu Sans" font-size="22.0" font-weight="bold" fill="#525866">Google OIDC</text>
+  <text x="628" y="150.0" font-family="DejaVu Sans" font-size="20.0" fill="#3C424B">• OAuth 2.0 + PKCE S256</text>
+  <text x="628" y="179.0" font-family="DejaVu Sans" font-size="20.0" fill="#3C424B">• JWKS RS256/ES256 · (iss, sub)</text>
+  <polyline points="614.0,143.0 590.0,143.0" fill="none" stroke="#525866" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8,5"/>
+  <polyline points="603.0,136.5 590.0,143.0 603.0,149.5" fill="none" stroke="#525866" stroke-width="2.3" stroke-linecap="round"/>
+  <rect x="42" y="234" width="956" height="122" rx="10" ry="10" fill="#FFFFFF" stroke="#3C424B" stroke-width="2.2"/>
+  <path d="M 52,234 H 988 A 10,10 0 0 1 998,244 V 278 H 42 V 244 A 10,10 0 0 1 52,234 Z" fill="#EEF1F4" stroke="#3C424B" stroke-width="1.6"/>
+  <rect x="844.4" y="242.0" width="141.6" height="28" rx="6" ry="6" fill="#3C424B"/>
+  <text x="915.2" y="262.0" text-anchor="middle" font-family="DejaVu Sans" font-size="18.5" font-weight="bold" fill="#FFFFFF">Phân quyền</text>
+  <text x="56" y="263.9" font-family="DejaVu Sans" font-size="22.0" font-weight="bold" fill="#3C424B">Lớp 2: Nhận diện thiết bị &amp; Phân quyền (yao/permissions.py)</text>
+  <text x="56" y="306.0" font-family="DejaVu Sans" font-size="20.2" fill="#3C424B">• device_id = SHA-256(vân tay máy)[:12] (tham chiếu cục bộ, không phải khóa)</text>
+  <text x="56" y="335.0" font-family="DejaVu Sans" font-size="20.2" fill="#3C424B">• Cấp và thu hồi quyền Đọc / Ghi (read / write) theo thiết bị trên máy trạm</text>
+  <polyline points="316.0,208.0 316.0,224.0" fill="none" stroke="#3C424B" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="316.0,234.0 309.5,221.0 322.5,221.0" fill="#3C424B"/>
+  <rect x="28" y="394" width="984" height="54" rx="10" ry="10" fill="#FDF8F2" stroke="#7C4D1E" stroke-width="2.1" stroke-dasharray="7,5"/>
+  <text x="520.0" y="424.5" text-anchor="middle" font-family="DejaVu Sans" font-size="20.5" font-weight="bold" fill="#7C4D1E">RANH GIỚI KHÓA: Tài khoản ứng dụng KHÔNG thay thế mật khẩu bảo vệ tệp .yaf</text>
+  <polyline points="520.0,376.0 520.0,394.0" fill="none" stroke="#7C4D1E" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8,5"/>
+  <polyline points="520.0,448.0 520.0,460.0" fill="none" stroke="#672B3D" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="520.0,470.0 513.5,457.0 526.5,457.0" fill="#672B3D"/>
+  <rect x="20" y="470" width="1000" height="806" rx="12" ry="12" fill="#FAF4F6" stroke="#672B3D" stroke-width="2.3"/>
+  <text x="38" y="504" font-family="DejaVu Sans" font-size="22.0" font-weight="bold" fill="#672B3D">Vùng B — Bốn lớp mật mã &amp; an toàn dữ liệu cốt lõi (GUI &amp; yao-cli)</text>
+  <line x1="34" y1="517" x2="1006" y2="517" stroke="#672B3D" stroke-width="1.2" stroke-opacity="0.35"/>
+  <rect x="42" y="532" width="956" height="158" rx="10" ry="10" fill="#FFFFFF" stroke="#672B3D" stroke-width="2.2"/>
+  <path d="M 52,532 H 988 A 10,10 0 0 1 998,542 V 576 H 42 V 542 A 10,10 0 0 1 52,532 Z" fill="#F5EDE4" stroke="#672B3D" stroke-width="1.6"/>
+  <rect x="849.3" y="540.0" width="136.7" height="28" rx="6" ry="6" fill="#672B3D"/>
+  <text x="917.6" y="560.0" text-anchor="middle" font-family="DejaVu Sans" font-size="18.5" font-weight="bold" fill="#FFFFFF">DoS &amp; Path</text>
+  <text x="56" y="561.9" font-family="DejaVu Sans" font-size="22.0" font-weight="bold" fill="#672B3D">Lớp 3: Tiền kiểm đầu vào &amp; Đường dẫn (path_safety.py)</text>
+  <text x="56" y="604.0" font-family="DejaVu Sans" font-size="20.2" fill="#3C424B">• Chống DoS trước cấp phát RAM: header &lt;= 128 KiB, JSON strict, KDF &lt;= 1 GiB-pass</text>
+  <text x="56" y="633.0" font-family="DejaVu Sans" font-size="20.2" fill="#3C424B">• Kiểm biên ct_len khung &#x27;R&#x27;/&#x27;T&#x27;; chặn ../, NUL, Win32/ADS &amp; va chạm hoa thường</text>
+  <text x="56" y="662.0" font-family="DejaVu Sans" font-size="20.2" fill="#3C424B">• Chặn symlink/junction tại đích &amp; mọi thư mục tổ tiên trước Staging và merge</text>
+  <rect x="42" y="716" width="956" height="158" rx="10" ry="10" fill="#FFFFFF" stroke="#672B3D" stroke-width="2.2"/>
+  <path d="M 52,716 H 988 A 10,10 0 0 1 998,726 V 760 H 42 V 726 A 10,10 0 0 1 52,716 Z" fill="#F5EDE4" stroke="#672B3D" stroke-width="1.6"/>
+  <rect x="831.2" y="724.0" width="154.8" height="28" rx="6" ry="6" fill="#672B3D"/>
+  <text x="908.6" y="744.0" text-anchor="middle" font-family="DejaVu Sans" font-size="18.5" font-weight="bold" fill="#FFFFFF">Quản lý khóa</text>
+  <text x="56" y="745.9" font-family="DejaVu Sans" font-size="22.0" font-weight="bold" fill="#672B3D">Lớp 4: Quản lý, Dẫn xuất &amp; Phân tách khóa (yao/crypto.py)</text>
+  <text x="56" y="788.0" font-family="DejaVu Sans" font-size="20.2" fill="#3C424B">• Mật khẩu bản sao mới &gt;= 12 ký tự (không áp hồi tố); salt &amp; archive_id 16B</text>
+  <text x="56" y="817.0" font-family="DejaVu Sans" font-size="20.2" fill="#3C424B">• Argon2id (t=3, m=64 MiB, p=2) -&gt; master_key -&gt; HKDF-SHA256(header_hash)</text>
+  <text x="56" y="846.0" font-family="DejaVu Sans" font-size="20.2" fill="#3C424B">• Tách riêng enc_key (khung &#x27;R&#x27;) và manifest_key (Trailer &#x27;T&#x27;); del master_key</text>
+  <polyline points="520.0,690.0 520.0,706.0" fill="none" stroke="#672B3D" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="520.0,716.0 513.5,703.0 526.5,703.0" fill="#672B3D"/>
+  <rect x="42" y="900" width="956" height="160" rx="10" ry="10" fill="#FFFFFF" stroke="#672B3D" stroke-width="2.2"/>
+  <rect x="46" y="904" width="948" height="152" rx="7" ry="7" fill="none" stroke="#672B3D" stroke-width="1.1"/>
+  <path d="M 52,900 H 988 A 10,10 0 0 1 998,910 V 944 H 42 V 910 A 10,10 0 0 1 52,900 Z" fill="#F5EDE4" stroke="#672B3D" stroke-width="1.6"/>
+  <rect x="780.0" y="908.0" width="206.0" height="28" rx="6" ry="6" fill="#672B3D"/>
+  <text x="883.0" y="928.0" text-anchor="middle" font-family="DejaVu Sans" font-size="18.5" font-weight="bold" fill="#FFFFFF">Bí mật &amp; Toàn vẹn</text>
+  <text x="56" y="929.9" font-family="DejaVu Sans" font-size="22.0" font-weight="bold" fill="#672B3D">Lớp 5: Mã hóa AEAD &amp; Toàn vẹn YAF v2 (archive.py)</text>
+  <text x="56" y="972.0" font-family="DejaVu Sans" font-size="20.2" fill="#3C424B">• AES-256-GCM 1 MiB/chunk, Nonce tất định (Y2RC/Y2TR || U64(seq)), AAD 45B</text>
+  <text x="56" y="1001.0" font-family="DejaVu Sans" font-size="20.2" fill="#3C424B">• Mã hóa &amp; xác thực nội dung tệp cùng siêu dữ liệu nhạy cảm (đường dẫn, cỡ)</text>
+  <text x="56" y="1030.0" font-family="DejaVu Sans" font-size="20.2" fill="#3C424B">• Tích lũy stream_sha256 niêm phong trong Trailer &#x27;T&#x27; (manifest_key) + 0B dư</text>
+  <polyline points="520.0,874.0 520.0,890.0" fill="none" stroke="#672B3D" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="520.0,900.0 513.5,887.0 526.5,887.0" fill="#672B3D"/>
+  <rect x="42" y="1086" width="956" height="170" rx="10" ry="10" fill="#FFFFFF" stroke="#23533A" stroke-width="2.2"/>
+  <path d="M 52,1086 H 988 A 10,10 0 0 1 998,1096 V 1130 H 42 V 1096 A 10,10 0 0 1 52,1086 Z" fill="#E3EFE8" stroke="#23533A" stroke-width="1.6"/>
+  <rect x="806.4" y="1094.0" width="179.6" height="28" rx="6" ry="6" fill="#23533A"/>
+  <text x="896.2" y="1114.0" text-anchor="middle" font-family="DejaVu Sans" font-size="18.5" font-weight="bold" fill="#FFFFFF">Khôi phục &amp; DB</text>
+  <text x="56" y="1115.9" font-family="DejaVu Sans" font-size="22.0" font-weight="bold" fill="#23533A">Lớp 6: Staging, Rollback &amp; Lưu trữ (staging.py · state.py)</text>
+  <text x="56" y="1158.0" font-family="DejaVu Sans" font-size="20.2" fill="#3C424B">• Verify-before-Commit: xác minh toàn gói trên .yao-restore-* (0o700 POSIX)</text>
+  <text x="56" y="1187.0" font-family="DejaVu Sans" font-size="20.2" fill="#3C424B">• Best-effort rollback qua .yao-rollback-* (giữ nguyên bản sao nếu hoàn tác lỗi)</text>
+  <text x="56" y="1216.0" font-family="DejaVu Sans" font-size="20.2" fill="#3C424B">• SQLite tham số hóa &#x27;?&#x27; (chmod 0o600 POSIX) &amp; xuất CSV lọc công thức độc hại</text>
+  <polyline points="520.0,1060.0 520.0,1076.0" fill="none" stroke="#23533A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="520.0,1086.0 513.5,1073.0 526.5,1073.0" fill="#23533A"/>
+</svg>

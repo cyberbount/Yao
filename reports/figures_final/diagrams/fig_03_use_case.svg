@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="980" viewBox="0 0 1080 980">
+  <rect x="0" y="0" width="1080" height="980" fill="#FFFFFF"/>
+  <rect x="246" y="22" width="588" height="934" fill="#FAF8F5" stroke="#3C424B" stroke-width="2.4"/>
+  <text x="540.0" y="58.0" text-anchor="middle" font-family="DejaVu Sans" font-size="23.5" font-weight="bold" fill="#672B3D">Hệ thống Yao v0.2.0 (Desktop GUI &amp; CLI)</text>
+  <line x1="262" y1="72" x2="818" y2="72" stroke="#3C424B" stroke-width="1.2" stroke-opacity="0.35"/>
+  <circle cx="104" cy="212" r="16" fill="#FAF8F5" stroke="#672B3D" stroke-width="2.5"/>
+  <line x1="104" y1="228" x2="104" y2="268" stroke="#672B3D" stroke-width="2.5"/>
+  <line x1="79" y1="243" x2="129" y2="243" stroke="#672B3D" stroke-width="2.5"/>
+  <line x1="104" y1="268" x2="84" y2="298" stroke="#672B3D" stroke-width="2.5"/>
+  <line x1="104" y1="268" x2="124" y2="298" stroke="#672B3D" stroke-width="2.5"/>
+  <text x="104" y="324" text-anchor="middle" font-family="DejaVu Sans" font-size="21.5" font-weight="bold" fill="#3C424B">Người dùng</text>
+  <text x="104" y="350" text-anchor="middle" font-family="DejaVu Sans" font-size="21.5" font-weight="bold" fill="#3C424B">Desktop (GUI)</text>
+  <circle cx="104" cy="640" r="16" fill="#FAF8F5" stroke="#3C424B" stroke-width="2.5"/>
+  <line x1="104" y1="656" x2="104" y2="696" stroke="#3C424B" stroke-width="2.5"/>
+  <line x1="79" y1="671" x2="129" y2="671" stroke="#3C424B" stroke-width="2.5"/>
+  <line x1="104" y1="696" x2="84" y2="726" stroke="#3C424B" stroke-width="2.5"/>
+  <line x1="104" y1="696" x2="124" y2="726" stroke="#3C424B" stroke-width="2.5"/>
+  <text x="104" y="752" text-anchor="middle" font-family="DejaVu Sans" font-size="21.5" font-weight="bold" fill="#3C424B">Người dùng</text>
+  <text x="104" y="778" text-anchor="middle" font-family="DejaVu Sans" font-size="21.5" font-weight="bold" fill="#3C424B">CLI (yao-cli)</text>
+  <circle cx="976" cy="124" r="16" fill="#FAF8F5" stroke="#525866" stroke-width="2.5"/>
+  <line x1="976" y1="140" x2="976" y2="180" stroke="#525866" stroke-width="2.5"/>
+  <line x1="951" y1="155" x2="1001" y2="155" stroke="#525866" stroke-width="2.5"/>
+  <line x1="976" y1="180" x2="956" y2="210" stroke="#525866" stroke-width="2.5"/>
+  <line x1="976" y1="180" x2="996" y2="210" stroke="#525866" stroke-width="2.5"/>
+  <text x="976" y="236" text-anchor="middle" font-family="DejaVu Sans" font-size="21.5" font-weight="bold" fill="#3C424B">Google OIDC</text>
+  <text x="976" y="262" text-anchor="middle" font-family="DejaVu Sans" font-size="21.5" font-weight="bold" fill="#3C424B">(Tùy chọn)</text>
+  <circle cx="976" cy="564" r="16" fill="#FAF8F5" stroke="#23533A" stroke-width="2.5"/>
+  <line x1="976" y1="580" x2="976" y2="620" stroke="#23533A" stroke-width="2.5"/>
+  <line x1="951" y1="595" x2="1001" y2="595" stroke="#23533A" stroke-width="2.5"/>
+  <line x1="976" y1="620" x2="956" y2="650" stroke="#23533A" stroke-width="2.5"/>
+  <line x1="976" y1="620" x2="996" y2="650" stroke="#23533A" stroke-width="2.5"/>
+  <text x="976" y="676" text-anchor="middle" font-family="DejaVu Sans" font-size="21.5" font-weight="bold" fill="#3C424B">Hệ thống tệp</text>
+  <text x="976" y="702" text-anchor="middle" font-family="DejaVu Sans" font-size="21.5" font-weight="bold" fill="#3C424B">(ext4 / NTFS)</text>
+  <ellipse cx="404" cy="128" rx="138" ry="48" fill="#FFFFFF" stroke="#3C424B" stroke-width="2.3"/>
+  <text x="404" y="122.1" text-anchor="middle" font-family="DejaVu Sans" font-size="19.5" font-weight="bold" fill="#3C424B">UC01: Đăng nhập</text>
+  <text x="404" y="147.6" text-anchor="middle" font-family="DejaVu Sans" font-size="19.5" fill="#3C424B">tài khoản cục bộ</text>
+  <ellipse cx="716" cy="128" rx="102" ry="46" fill="#FFFFFF" stroke="#525866" stroke-width="2.3" stroke-dasharray="7,5"/>
+  <text x="716" y="122.2" text-anchor="middle" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">Đăng nhập</text>
+  <text x="716" y="147.2" text-anchor="middle" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">Google OIDC</text>
+  <ellipse cx="540" cy="250" rx="224" ry="48" fill="#FFFFFF" stroke="#3C424B" stroke-width="2.3"/>
+  <text x="540" y="243.9" text-anchor="middle" font-family="DejaVu Sans" font-size="20.5" font-weight="bold" fill="#3C424B">UC02: Quản lý thiết bị &amp;</text>
+  <text x="540" y="270.4" text-anchor="middle" font-family="DejaVu Sans" font-size="20.5" fill="#3C424B">Phân quyền thư mục</text>
+  <ellipse cx="540" cy="374" rx="228" ry="50" fill="#FAF4F6" stroke="#672B3D" stroke-width="2.3"/>
+  <text x="540" y="367.9" text-anchor="middle" font-family="DejaVu Sans" font-size="20.5" font-weight="bold" fill="#3C424B">UC03: Tạo bản sao lưu</text>
+  <text x="540" y="394.4" text-anchor="middle" font-family="DejaVu Sans" font-size="20.5" fill="#3C424B">có mã hóa (.yaf)</text>
+  <ellipse cx="540" cy="502" rx="232" ry="50" fill="#FAF4F6" stroke="#672B3D" stroke-width="2.3"/>
+  <text x="540" y="495.9" text-anchor="middle" font-family="DejaVu Sans" font-size="20.5" font-weight="bold" fill="#3C424B">UC04: Xem thông tin sơ bộ</text>
+  <text x="540" y="522.4" text-anchor="middle" font-family="DejaVu Sans" font-size="20.5" fill="#3C424B">&amp; Kiểm tra toàn vẹn</text>
+  <ellipse cx="540" cy="646" rx="232" ry="50" fill="#FAF4F6" stroke="#672B3D" stroke-width="2.3"/>
+  <text x="540" y="639.9" text-anchor="middle" font-family="DejaVu Sans" font-size="20.5" font-weight="bold" fill="#3C424B">UC05: Khôi phục dữ liệu</text>
+  <text x="540" y="666.4" text-anchor="middle" font-family="DejaVu Sans" font-size="20.5" fill="#3C424B">và cấu trúc thư mục</text>
+  <ellipse cx="540" cy="772" rx="220" ry="48" fill="#F3F8F5" stroke="#23533A" stroke-width="2.3"/>
+  <text x="540" y="765.9" text-anchor="middle" font-family="DejaVu Sans" font-size="20.5" font-weight="bold" fill="#3C424B">UC06: Xem lịch sử &amp;</text>
+  <text x="540" y="792.4" text-anchor="middle" font-family="DejaVu Sans" font-size="20.5" fill="#3C424B">Xuất báo cáo CSV</text>
+  <ellipse cx="540" cy="888" rx="230" ry="48" fill="#F3F8F5" stroke="#23533A" stroke-width="2.3"/>
+  <text x="540" y="881.9" text-anchor="middle" font-family="DejaVu Sans" font-size="20.5" font-weight="bold" fill="#3C424B">UC07: Cấu hình &amp; Thống kê</text>
+  <text x="540" y="908.4" text-anchor="middle" font-family="DejaVu Sans" font-size="20.5" fill="#3C424B">thời gian (Benchmark)</text>
+  <polyline points="136.0,244.0 196.0,244.0" fill="none" stroke="#672B3D" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="196.0,244.0 266.0,128.0" fill="none" stroke="#672B3D" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="196.0,244.0 316.0,250.0" fill="none" stroke="#672B3D" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="196.0,244.0 312.0,374.0" fill="none" stroke="#672B3D" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="196.0,244.0 308.0,502.0" fill="none" stroke="#672B3D" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="196.0,244.0 308.0,646.0" fill="none" stroke="#672B3D" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="196.0,244.0 320.0,772.0" fill="none" stroke="#672B3D" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="196.0,244.0 310.0,882.0" fill="none" stroke="#672B3D" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="136.0,672.0 196.0,672.0" fill="none" stroke="#3C424B" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="196.0,672.0 312.0,388.0" fill="none" stroke="#3C424B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="196.0,672.0 308.0,514.0" fill="none" stroke="#3C424B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="196.0,672.0 308.0,654.0" fill="none" stroke="#3C424B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="196.0,672.0 310.0,894.0" fill="none" stroke="#3C424B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="818.0,128.0 884.0,152.0 944.0,152.0" fill="none" stroke="#525866" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="884.0,594.0 944.0,594.0" fill="none" stroke="#23533A" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="764.0,250.0 884.0,594.0" fill="none" stroke="#23533A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="768.0,374.0 884.0,594.0" fill="none" stroke="#23533A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="772.0,502.0 884.0,594.0" fill="none" stroke="#23533A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="772.0,646.0 884.0,594.0" fill="none" stroke="#23533A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="770.0,888.0 884.0,594.0" fill="none" stroke="#23533A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="614.0,128.0 542.0,128.0" fill="none" stroke="#525866" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8,5"/>
+  <polyline points="555.0,121.5 542.0,128.0 555.0,134.5" fill="none" stroke="#525866" stroke-width="2.3" stroke-linecap="round"/>
+  <rect x="524.2" y="88.8" width="107.5" height="25.2" rx="4" ry="4" fill="#FFFFFF" fill-opacity="0.95"/>
+  <text x="578.0" y="108.0" text-anchor="middle" font-family="DejaVu Sans" font-size="18.2" font-weight="bold" fill="#525866">«extend»</text>
+  <polyline points="540.0,596.0 540.0,552.0" fill="none" stroke="#672B3D" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8,5"/>
+  <polyline points="546.5,565.0 540.0,552.0 533.5,565.0" fill="none" stroke="#672B3D" stroke-width="2.3" stroke-linecap="round"/>
+  <rect x="549.9" y="560.2" width="116.3" height="25.8" rx="4" ry="4" fill="#FFFFFF" fill-opacity="0.95"/>
+  <text x="608.0" y="580.0" text-anchor="middle" font-family="DejaVu Sans" font-size="18.8" font-weight="bold" fill="#672B3D">«include»</text>
+</svg>

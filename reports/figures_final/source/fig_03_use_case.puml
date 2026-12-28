@@ -1,0 +1,52 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam ArrowColor #3C424B
+skinparam ActorBorderColor #672B3D
+skinparam ActorBackgroundColor #FAF8F5
+skinparam RectangleBorderColor #3C424B
+skinparam UsecaseBorderColor #672B3D
+skinparam UsecaseBackgroundColor #FAF5F6
+
+actor "Người dùng\nDesktop (GUI)" as GUIUser
+actor "Người dùng\nCLI (yao-cli)" as CLIUser
+actor "Google OIDC\n(Tùy chọn)" as GoogleOIDC
+actor "Hệ thống tệp\n(OS: ext4 / NTFS)" as OSFS
+
+rectangle "Hệ thống Yao v0.2.0 (Desktop PySide6 & CLI yao-cli)" {
+  usecase "UC01: Đăng ký / Đăng nhập\ntài khoản cục bộ" as UC01
+  usecase "Đăng nhập qua\nGoogle OIDC" as UC01_Ext
+  usecase "UC02: Quản lý thiết bị &\nPhân quyền thư mục" as UC02
+  usecase "UC03: Tạo bản sao lưu\ncó mã hóa (.yaf)" as UC03
+  usecase "UC04: Xem thông tin sơ bộ\n& Kiểm tra toàn vẹn" as UC04
+  usecase "UC05: Khôi phục dữ liệu\nvà cấu trúc thư mục" as UC05
+  usecase "UC06: Xem lịch sử &\nXuất báo cáo CSV" as UC06
+  usecase "UC07: Cấu hình & Thống kê\nthời gian (Benchmark)" as UC07
+}
+
+GUIUser --> UC01
+GUIUser --> UC02
+GUIUser --> UC03
+GUIUser --> UC04
+GUIUser --> UC05
+GUIUser --> UC06
+GUIUser --> UC07
+
+CLIUser --> UC03
+CLIUser --> UC04
+CLIUser --> UC05
+CLIUser --> UC07
+
+UC01_Ext .> UC01 : <<extend>>
+UC05 ..> UC04 : <<include>>
+
+UC01_Ext -- GoogleOIDC
+UC02 -- OSFS
+UC03 -- OSFS
+UC04 -- OSFS
+UC05 -- OSFS
+UC07 -- OSFS
+@enduml

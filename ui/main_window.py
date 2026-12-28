@@ -9,6 +9,7 @@ import sqlite3
 import sys
 import threading
 import time
+import uuid
 from datetime import datetime
 from pathlib import Path
 
@@ -38,22 +39,54 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from yao.errors import TaskCancelledError, YaoError
-from yao.folder_backup import create_folder_backup as create_backup
-from yao.folder_backup import read_folder_metadata
-from yao.folder_backup import restore_folder_backup as restore_backup
+from yao import __version__ as YAO_VERSION
+from yao.archive import (
+    ARCHIVE_EXTENSION,
+    TASK_CANCELLED,
+    TASK_FAILED,
+    TASK_PARTIAL_SUCCESS,
+    TASK_SUCCESS,
+    VERIFY_FAILED,
+    VERIFY_LEGACY_UNVERIFIED,
+    VERIFY_NOT_VERIFIED,
+    VERIFY_VERIFIED,
+    create_backup,
+    detect_backup_kind,
+    read_archive_info,
+    restore_backup,
+    verify_archive,
+)
+from yao.crypto import (
+    evaluate_password_strength,
+    validate_new_backup_password,
+)
+from yao.errors import (
+    AuthenticationError,
+    InvalidArchiveError,
+    LegacyKdfLimitError,
+    MetadataMismatchError,
+    RestoreCommitError,
+    TaskCancelledError,
+    YaoError,
+)
+from yao.folder_backup import (
+    read_folder_metadata,
+    restore_folder_backup,
+    verify_folder_backup,
+)
 from yao.permissions import (
     current_device_id,
     device_profile,
     missing_device_grants,
     preflight_permissions,
 )
-from yao.sources import _is_wsl, normalize_user_path, scan_sources
+from yao.sources import is_wsl, normalize_user_path, scan_sources
 from yao.state import StateStore
 
 from .branding import APP_NAME, YaoLogoWidget, brand_icon
 from .dialogs import (
     AuthDialog,
+    BenchmarkDialog,
     ChangePasswordDialog,
     DeviceInspectorDialog,
     PermissionDialog,
@@ -63,7 +96,8 @@ from .dialogs import (
 from .pages import build_pages
 from .picker import PathPickerDialog
 from .splash import show_startup_splash
-from .widgets import attach_password_toggle, format_bytes, volumes
+from .theme import STYLESHEET, build_stylesheet
+from .widgets import attach_password_toggle, clear_layout, format_bytes, volumes
 
 _WEEKDAYS_VI = (
     "Thứ Hai",
@@ -74,250 +108,46 @@ _WEEKDAYS_VI = (
     "Thứ Bảy",
     "Chủ Nhật",
 )
-
-
-def build_stylesheet(dark: bool = False) -> str:
-    """Build Light (Day) or Dark (Night) rounded stylesheet using JetBrains Mono."""
-    if dark:
-        bg = "#131318"
-        surface = "#1D1D25"
-        soft = "#262630"
-        input_bg = "#17171E"
-        border = "#33323F"
-        ink = "#F4EFF2"
-        muted = "#A49EA9"
-        side_bg = "#1A1A22"
-        side_card = "#252530"
-        side_border = "#3A3947"
-        sec_bg = "#33232B"
-        sec_hover = "#452D38"
-        sec_ink = "#F2CEDB"
-        metric_ink = "#E48AA7"
-        disabled_bg = "#25242C"
-        disabled_ink = "#6C6772"
-        header_bg = "#24242E"
-        grid_line = "#2E2D38"
-        scroll_handle = "#474554"
-    else:
-        bg = "#F4F0EA"
-        surface = "#FFFCF8"
-        soft = "#FAF6F1"
-        input_bg = "#FFFFFF"
-        border = "#E2DBD6"
-        ink = "#29282B"
-        muted = "#777174"
-        side_bg = "#242429"
-        side_card = "#323039"
-        side_border = "#4B4754"
-        sec_bg = "#EADDE1"
-        sec_hover = "#DFC8D0"
-        sec_ink = "#70263D"
-        metric_ink = "#70263D"
-        disabled_bg = "#E9E3E1"
-        disabled_ink = "#A59BA0"
-        header_bg = "#F4F0EA"
-        grid_line = "#EEE7E4"
-        scroll_handle = "#D5CCC7"
-
-    return f"""
-QWidget {{
-    color: {ink};
-    font-size: 12px;
-    font-family: "JetBrains Mono", monospace;
-}}
-QMainWindow, QDialog, QMessageBox, QWidget#root, QWidget#page, QScrollArea, QStackedWidget {{
-    background: {bg};
-}}
-QFrame#card QStackedWidget,
-QFrame#card QWidget#transparent-pane,
-QDialog QStackedWidget#transparent-stack,
-QDialog QWidget#transparent-pane,
-QDialog QScrollArea#transparent-scroll,
-QDialog QScrollArea#transparent-scroll > QWidget > QWidget {{
-    background: transparent;
-}}
-QFrame#sidebar {{
-    background: {side_bg};
-    border: 1px solid {side_border};
-    border-radius: 22px;
-}}
-QLabel#brand {{ color: #FFFCF8; font-size: 26px; font-weight: 700; }}
-QLabel#side-caption {{ color: #B6AFB3; font-size: 10px; }}
-QFrame#side-clock {{
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #352731, stop:1 {side_card});
-    border: 1px solid #593949;
-    border-radius: 16px;
-}}
-QLabel#clock-time {{ color: #FFFCF8; font-size: 18px; font-weight: 700; }}
-QLabel#clock-date {{ color: #E2C6D0; font-size: 11px; }}
-QLabel#clock-engine {{ color: #C5A8B3; font-size: 10px; font-weight: 600; }}
-QFrame#side-account {{
-    background: {side_card};
-    border: 1px solid {side_border};
-    border-radius: 16px;
-}}
-QLabel#side-user {{ color: #FFFCF8; font-size: 12px; font-weight: 600; }}
-QPushButton#side-btn {{
-    color: #FFFCF8;
-    background: #4C4650;
-    border: none;
-    border-radius: 11px;
-    padding: 8px 12px;
-    font-size: 11px;
-}}
-QPushButton#side-btn:hover {{ background: #70263D; }}
-QPushButton#nav {{
-    text-align: left;
-    color: #C9C1C2;
-    background: transparent;
-    border: none;
-    padding: 12px 14px;
-    border-radius: 13px;
-    font-weight: 500;
-}}
-QPushButton#nav:checked {{ color: #FFFCF8; background: #70263D; font-weight: 700; }}
-QPushButton#nav:hover {{ background: #454047; color: #FFFCF8; }}
-QLabel#page-title {{ font-size: 23px; font-weight: 700; }}
-QLabel#section-title {{ font-size: 14px; font-weight: 700; }}
-QLabel#muted {{ color: {muted}; }}
-QLabel#metric {{ font-size: 22px; font-weight: 700; color: {metric_ink}; }}
-QLabel#pill {{
-    background: {sec_bg};
-    color: {sec_ink};
-    border-radius: 10px;
-    padding: 4px 10px;
-    font-size: 11px;
-    font-weight: 700;
-}}
-QLabel#hero-pill {{
-    background: rgba(255, 252, 248, 0.16);
-    color: #FFFCF8;
-    border-radius: 10px;
-    padding: 4px 10px;
-    font-size: 11px;
-    font-weight: 700;
-}}
-QFrame#card, QFrame#taskbar {{
-    background: {surface};
-    border: 1px solid {border};
-    border-radius: 18px;
-}}
-QFrame#soft-box {{
-    background: {soft};
-    border: 1px solid {border};
-    border-radius: 14px;
-}}
-QFrame#hero {{
-    background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #70263D, stop:1 #8D3550);
-    border-radius: 20px;
-}}
-QFrame#hero QLabel {{ color: #FFFCF8; background: transparent; }}
-QLabel#hero-title {{ font-size: 20px; font-weight: 700; }}
-QLineEdit, QComboBox, QListWidget, QTableWidget {{
-    background: {input_bg};
-    color: {ink};
-    border: 1px solid {border};
-    border-radius: 12px;
-    padding: 9px 12px;
-}}
-QLineEdit:focus, QComboBox:focus, QListWidget:focus {{
-    border: 1.5px solid #70263D;
-}}
-QComboBox::drop-down {{
-    border: none;
-    width: 28px;
-}}
-QPushButton {{
-    color: {sec_ink};
-    background: {sec_bg};
-    border: none;
-    border-radius: 12px;
-    padding: 10px 15px;
-    font-weight: 600;
-}}
-QPushButton:hover {{ background: {sec_hover}; }}
-QPushButton#primary {{ color: #FFFCF8; background: #70263D; font-weight: 700; }}
-QPushButton#primary:hover {{ background: #842E4A; }}
-QPushButton:disabled {{ color: {disabled_ink}; background: {disabled_bg}; }}
-QProgressBar {{
-    border: none;
-    background: {sec_bg};
-    border-radius: 6px;
-    min-height: 10px;
-    max-height: 10px;
-}}
-QProgressBar::chunk {{ background: #70263D; border-radius: 6px; }}
-QHeaderView::section {{
-    background: {header_bg};
-    color: {muted};
-    border: none;
-    padding: 9px;
-    border-radius: 6px;
-}}
-QTableWidget {{
-    gridline-color: {grid_line};
-    selection-background-color: {sec_bg};
-    selection-color: {ink};
-}}
-QCheckBox {{ spacing: 10px; padding: 3px 2px; }}
-QCheckBox::indicator {{
-    width: 18px;
-    height: 18px;
-    border-radius: 6px;
-    border: 1.5px solid #9D949B;
-    background: {input_bg};
-}}
-QCheckBox::indicator:hover {{ border-color: #70263D; }}
-QCheckBox::indicator:checked {{
-    background: #70263D;
-    border-color: #70263D;
-}}
-QTabWidget::pane {{
-    border: 1px solid {border};
-    border-radius: 14px;
-    background: {surface};
-}}
-QTabBar::tab {{
-    background: {sec_bg};
-    color: {sec_ink};
-    border-radius: 10px;
-    padding: 8px 16px;
-    margin-right: 6px;
-    font-weight: 600;
-}}
-QTabBar::tab:selected {{
-    background: #70263D;
-    color: #FFFCF8;
-}}
-QScrollBar:vertical {{
-    background: transparent;
-    width: 10px;
-    margin: 4px;
-}}
-QScrollBar::handle:vertical {{
-    background: {scroll_handle};
-    border-radius: 5px;
-    min-height: 28px;
-}}
-QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0px; }}
-"""
-
-
-STYLESHEET = build_stylesheet(False)
+_TASK_STATUS_LABELS = {
+    TASK_SUCCESS: "Hoàn tất",
+    TASK_PARTIAL_SUCCESS: "Hoàn tất một phần",
+    TASK_FAILED: "Thất bại",
+    TASK_CANCELLED: "Đã hủy",
+}
+_VERIFY_STATUS_LABELS = {
+    VERIFY_VERIFIED: "Đã xác thực YAF",
+    VERIFY_LEGACY_UNVERIFIED: "YAO1 cũ (chỉ từng chunk)",
+    VERIFY_FAILED: "Xác thực thất bại",
+    VERIFY_NOT_VERIFIED: "Chưa xác thực",
+}
+_KIND_LABELS = {
+    "backup": "Sao lưu",
+    "restore": "Khôi phục",
+    "verify": "Kiểm tra toàn vẹn",
+}
 
 
 class TaskWorker(QThread):
     progress = Signal(object, str)
     result = Signal(object)
-    failed = Signal(str)
+    failed = Signal(str, str)
     stopped = Signal()
 
     def __init__(
-        self, mode, source, destination, password, event, overwrite=False, parent=None
+        self,
+        mode,
+        source,
+        destination,
+        password,
+        event,
+        overwrite=False,
+        allow_legacy_high_kdf=False,
+        parent=None,
     ):
         super().__init__(parent)
         self.mode, self.source, self.destination = mode, source, destination
         self.password, self.cancel_event, self.overwrite = password, event, overwrite
+        self.allow_legacy_high_kdf = allow_legacy_high_kdf
 
     def run(self):
         last_emit = 0.0
@@ -337,19 +167,66 @@ class TaskWorker(QThread):
                 result = create_backup(
                     self.source, self.destination, self.password, **kwargs
                 )
+            elif self.mode == "verify":
+                kind = detect_backup_kind(self.source)
+                if kind == "FOLDER":
+                    result = verify_folder_backup(
+                        self.source,
+                        self.password,
+                        allow_legacy_high_kdf=self.allow_legacy_high_kdf,
+                        **kwargs,
+                    )
+                else:
+                    result = verify_archive(
+                        self.source,
+                        self.password,
+                        allow_legacy_high_kdf=self.allow_legacy_high_kdf,
+                        **kwargs,
+                    )
             else:
-                result = restore_backup(
-                    self.source,
-                    self.destination,
-                    self.password,
-                    overwrite=self.overwrite,
-                    **kwargs,
-                )
+                kind = detect_backup_kind(self.source)
+                if kind == "FOLDER":
+                    result = restore_folder_backup(
+                        self.source,
+                        self.destination,
+                        self.password,
+                        overwrite=self.overwrite,
+                        allow_legacy_high_kdf=self.allow_legacy_high_kdf,
+                        **kwargs,
+                    )
+                else:
+                    result = restore_backup(
+                        self.source,
+                        self.destination,
+                        self.password,
+                        overwrite=self.overwrite,
+                        allow_legacy_high_kdf=self.allow_legacy_high_kdf,
+                        **kwargs,
+                    )
             self.result.emit(result)
         except TaskCancelledError:
             self.stopped.emit()
+        except LegacyKdfLimitError as exc:
+            self.failed.emit(
+                f"{exc} Hãy bật tùy chọn 'Cho phép tham số Argon2id di sản' nếu đây là tệp YAO1 tin cậy cũ.",
+                VERIFY_FAILED,
+            )
+        except (AuthenticationError, MetadataMismatchError, InvalidArchiveError) as exc:
+            self.failed.emit(str(exc), VERIFY_FAILED)
+        except RestoreCommitError as exc:
+            detail = str(exc)
+            if not exc.rollback_succeeded and exc.rollback_dir is not None:
+                detail = (
+                    f"{detail}\n\nThư mục dữ liệu gốc được bảo toàn tại: {exc.rollback_dir}"
+                )
+            verify_tag = (
+                VERIFY_NOT_VERIFIED
+                if self.mode == "restore"
+                else VERIFY_FAILED
+            )
+            self.failed.emit(detail, verify_tag)
         except Exception as exc:  # noqa: BLE001 -- UI boundary reports unexpected worker errors and releases the thread.
-            self.failed.emit(str(exc))
+            self.failed.emit(str(exc), VERIFY_NOT_VERIFIED)
         finally:
             self.password = ""
 
@@ -378,6 +255,9 @@ class MainWindow(QMainWindow):
         self._thread = self._worker = None
         self._event = threading.Event()
         self._close_when_idle = False
+        self._session_name = (
+            f"Phien-{datetime.now().strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:6].upper()}"
+        )
         self._active = {}
         self._history = []
         self._busy_controls = []
@@ -598,11 +478,7 @@ class MainWindow(QMainWindow):
     def _refresh_drives(self):
         self.drive_combo.clear()
         self._drive_checkboxes.clear()
-        while self.drive_checks_layout.count():
-            item = self.drive_checks_layout.takeAt(0)
-            if item.widget():
-                item.widget().hide()
-                item.widget().deleteLater()
+        clear_layout(self.drive_checks_layout)
         host_by_path = {d["path"]: d for d in self._host_devices}
         for volume in volumes():
             path = volume["path"]
@@ -682,7 +558,7 @@ class MainWindow(QMainWindow):
         platform_name = app.platformName() if app else ""
         if platform_name == "wayland":
             return True
-        return _is_wsl() and platform_name not in {"offscreen", "minimal"}
+        return is_wsl() and platform_name not in {"offscreen", "minimal"}
 
     def _build_file_dialog(self, title, directory, *, file_mode, accept_mode):
         dialog = QFileDialog(self, title, self._resolve_start_dir(directory))
@@ -730,6 +606,43 @@ class MainWindow(QMainWindow):
                     self._last_browse_dir = str(Path(paths[0]).parent)
                 return paths
             return []
+        finally:
+            dialog.deleteLater()
+
+    def _dialog_open_file(
+        self,
+        title,
+        directory="",
+        name_filter="Yao Archive (*.yaf *.yao *.enc);;Tất cả tệp (*)",
+    ):
+        if self._use_lightweight_picker():
+            picker = PathPickerDialog(
+                title=title,
+                start_dir=self._resolve_start_dir(directory),
+                mode="file",
+                parent=self,
+            )
+            try:
+                if picker.exec() == QDialog.DialogCode.Accepted and picker.selected_paths:
+                    self._last_browse_dir = str(Path(picker.selected_paths[0]).parent)
+                    return picker.selected_paths[0]
+                return ""
+            finally:
+                picker.deleteLater()
+        dialog = self._build_file_dialog(
+            title,
+            directory,
+            file_mode=QFileDialog.FileMode.ExistingFile,
+            accept_mode=QFileDialog.AcceptMode.AcceptOpen,
+        )
+        dialog.setNameFilter(name_filter)
+        try:
+            if dialog.exec() == QDialog.DialogCode.Accepted:
+                paths = dialog.selectedFiles()
+                if paths:
+                    self._last_browse_dir = str(Path(paths[0]).parent)
+                    return paths[0]
+            return ""
         finally:
             dialog.deleteLater()
 
@@ -852,19 +765,44 @@ class MainWindow(QMainWindow):
             values.append(typed)
         return values
 
+    @staticmethod
+    def _normalize_yaf_destination(raw_path: str) -> str:
+        text = normalize_user_path(raw_path)
+        if not text:
+            return ""
+        target = Path(text).expanduser()
+        if target.exists() and target.is_dir():
+            return text
+        if not target.suffix:
+            return str(target.with_name(f"{target.name}{ARCHIVE_EXTENSION}"))
+        return text
+
     def _choose_archive(self):
-        base = self._dialog_existing_dir(
-            "Chọn nơi chứa thư mục bản sao mới",
-            self.archive_edit.text().strip() or self.store.setting("backup_dir"),
+        current = normalize_user_path(self.archive_edit.text()) or self.store.setting(
+            "backup_dir"
         )
-        if base:
-            self.archive_edit.setText(
-                str(Path(base) / datetime.now().strftime("Ban-sao-%Y%m%d-%H%M%S"))
-            )
+        start_dir = self._resolve_start_dir(current)
+        default_name = datetime.now().strftime(f"Ban-sao-%Y%m%d-%H%M%S{ARCHIVE_EXTENSION}")
+        picked = self._dialog_save_file(
+            "Chọn nơi lưu tệp bản sao Yao Archive Format (.yaf)",
+            str(Path(start_dir) / default_name),
+            f"Yao Archive (*{ARCHIVE_EXTENSION});;Tất cả tệp (*)",
+        )
+        if picked:
+            self.archive_edit.setText(self._normalize_yaf_destination(picked))
 
     def _choose_restore_archive(self):
+        path = self._dialog_open_file(
+            "Chọn tệp bản sao (.yaf, .yao)",
+            self.restore_archive_edit.text().strip() or self.store.setting("backup_dir"),
+        )
+        if path:
+            self.restore_archive_edit.setText(path)
+            self._show_metadata()
+
+    def _choose_restore_folder(self):
         path = self._dialog_existing_dir(
-            "Chọn thư mục bản sao",
+            "Chọn thư mục bản sao cũ (data.enc + metadata.json)",
             self.restore_archive_edit.text().strip() or self.store.setting("backup_dir"),
         )
         if path:
@@ -872,13 +810,35 @@ class MainWindow(QMainWindow):
             self._show_metadata()
 
     def _show_metadata(self):
+        raw_path = normalize_user_path(self.restore_archive_edit.text())
+        if not raw_path:
+            self.metadata_label.setText("Chưa chọn bản sao.")
+            return
         try:
-            data = read_folder_metadata(self.restore_archive_edit.text())
-            self.metadata_label.setText(
-                f"Tạo lúc {data.get('created_at', '—')} · {data.get('files', '—')} tệp · {format_bytes(data.get('bytes_original', 0))}"
-            )
+            kind = detect_backup_kind(raw_path)
+            if kind == "FOLDER":
+                data = read_folder_metadata(raw_path)
+                fmt = data.get("archive_format_detected", "Thư mục cũ")
+                self.metadata_label.setText(
+                    f"[CHƯA XÁC THỰC MẬT MÃ · B2] Thư mục cũ ({fmt}) · Tạo lúc {data.get('created_at', '—')} · "
+                    f"{data.get('files', '—')} tệp · {format_bytes(data.get('bytes_original', 0))}"
+                )
+            else:
+                info = read_archive_info(raw_path)
+                kdf_p = info["kdf"]["params"]
+                legacy_note = (
+                    " (Cảnh báo YAO1 cũ: không có Trailer 'T' toàn gói)"
+                    if info["version"] == 1
+                    else " (Nhập mật khẩu để xác thực đầy đủ qua Trailer 'T')"
+                )
+                self.metadata_label.setText(
+                    f"[CHƯA XÁC THỰC MẬT MÃ] {info['format_name']} · "
+                    f"Chunk {format_bytes(info['chunk_size'])} · "
+                    f"Argon2id (t={kdf_p['time_cost']}, m={kdf_p['memory_cost_kib'] // 1024} MiB, p={kdf_p['parallelism']})"
+                    f"{legacy_note}"
+                )
         except (OSError, ValueError, TypeError, YaoError) as exc:
-            self.metadata_label.setText(str(exc))
+            self.metadata_label.setText(f"Không đọc được thông tin sơ bộ: {exc}")
 
     def _choose_restore_destination(self):
         path = self._dialog_existing_dir(
@@ -946,16 +906,31 @@ class MainWindow(QMainWindow):
         self._run_task("scan", sources, "", "")
 
     def _start_backup(self):
-        sources, destination, password = (
-            self._sources(),
-            normalize_user_path(self.archive_edit.text()),
-            self.password_edit.text(),
-        )
+        sources = self._sources()
+        destination = self._normalize_yaf_destination(self.archive_edit.text())
+        password = self.password_edit.text()
         if not sources or not destination or not password:
             QMessageBox.warning(
                 self,
                 "Thiếu thông tin",
-                "Chọn nguồn, thư mục bản sao mới và nhập mật khẩu.",
+                "Chọn nguồn, đường dẫn tệp .yaf và nhập mật khẩu.",
+            )
+            return
+        if destination != normalize_user_path(self.archive_edit.text()):
+            self.archive_edit.setText(destination)
+        dest_path = Path(destination).expanduser()
+        if dest_path.is_dir():
+            QMessageBox.warning(
+                self,
+                "Đường dẫn đích là thư mục",
+                "Bản sao mới sử dụng tệp .yaf độc lập. Hãy chọn hoặc nhập tên tệp kết thúc bằng .yaf.",
+            )
+            return
+        if dest_path.exists():
+            QMessageBox.warning(
+                self,
+                "Tệp bản sao đã tồn tại",
+                "Tệp .yaf đích đã tồn tại. Vui lòng chọn tên tệp khác.",
             )
             return
         if password != self.confirm_password.text():
@@ -963,9 +938,45 @@ class MainWindow(QMainWindow):
                 self, "Mật khẩu chưa khớp", "Nhập lại đúng mật khẩu bảo vệ bản sao."
             )
             return
+        try:
+            validate_new_backup_password(password)
+        except ValueError as exc:
+            QMessageBox.warning(self, "Mật khẩu chưa đạt yêu cầu", str(exc))
+            return
+        score, label = evaluate_password_strength(password)
+        if score < 40:
+            answer = QMessageBox.question(
+                self,
+                "Cảnh báo mật khẩu yếu",
+                f"Mật khẩu đạt {score}/100 ({label}). Dữ liệu mã hóa chỉ an toàn khi mật khẩu khó đoán. Bạn vẫn muốn tiếp tục?",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+            if answer != QMessageBox.StandardButton.Yes:
+                return
         if not self._verify_device_permissions("backup", sources, destination):
             return
         self._run_task("backup", sources, destination, password)
+
+    def _start_verify(self):
+        source = normalize_user_path(self.restore_archive_edit.text())
+        password = self.restore_password_edit.text()
+        if not source or not password:
+            QMessageBox.warning(
+                self,
+                "Thiếu thông tin",
+                "Chọn tệp .yaf / .yao (hoặc thư mục bản sao cũ) và nhập mật khẩu.",
+            )
+            return
+        if not self._verify_device_permissions("scan", [source]):
+            return
+        self._run_task(
+            "verify",
+            source,
+            source,
+            password,
+            allow_legacy_high_kdf=self.allow_legacy_high_kdf_check.isChecked(),
+        )
 
     def _start_restore(self):
         source, destination, password = (
@@ -977,7 +988,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(
                 self,
                 "Thiếu thông tin",
-                "Chọn thư mục bản sao, thư mục đích và nhập mật khẩu.",
+                "Chọn bản sao, thư mục đích và nhập mật khẩu.",
             )
             return
         if not self._verify_device_permissions("restore", [source], destination):
@@ -988,22 +999,44 @@ class MainWindow(QMainWindow):
             and QMessageBox.question(
                 self,
                 "Xác nhận ghi đè",
-                "Tệp trùng tên trong thư mục đích sẽ được thay thế. Tiếp tục?",
+                "Tệp trùng tên trong thư mục đích sẽ được thay thế (có rollback best-effort nếu lỗi I/O). Tiếp tục?",
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                 QMessageBox.StandardButton.No,
             )
             != QMessageBox.StandardButton.Yes
         ):
             return
-        self._run_task("restore", source, destination, password, overwrite=overwrite)
+        self._run_task(
+            "restore",
+            source,
+            destination,
+            password,
+            overwrite=overwrite,
+            allow_legacy_high_kdf=self.allow_legacy_high_kdf_check.isChecked(),
+        )
 
-    def _run_task(self, mode, source, destination, password, overwrite=False):
+    def _run_task(
+        self,
+        mode,
+        source,
+        destination,
+        password,
+        overwrite=False,
+        allow_legacy_high_kdf=False,
+    ):
         if self._thread is not None:
             return
+        source_summary = (
+            "; ".join(str(item) for item in source)
+            if isinstance(source, (list, tuple))
+            else str(source)
+        )
         self._active = {
             "mode": mode,
+            "source": source_summary,
             "destination": destination,
             "start": time.monotonic(),
+            "succeeded": False,
         }
         self._event = threading.Event()
         for control in self._busy_controls:
@@ -1016,12 +1049,20 @@ class MainWindow(QMainWindow):
         self.status.setText(
             {
                 "scan": "Đang quét nguồn…",
-                "backup": "Đang tạo bản sao…",
-                "restore": "Đang khôi phục…",
+                "backup": "Đang đóng gói & mã hóa tệp .yaf…",
+                "verify": "Đang kiểm tra toàn vẹn mật mã…",
+                "restore": "Đang xác thực & khôi phục qua staging…",
             }[mode]
         )
         worker = TaskWorker(
-            mode, source, destination, password, self._event, overwrite, parent=self
+            mode,
+            source,
+            destination,
+            password,
+            self._event,
+            overwrite,
+            allow_legacy_high_kdf=allow_legacy_high_kdf,
+            parent=self,
         )
         self._thread = worker
         self._worker = worker
@@ -1049,21 +1090,78 @@ class MainWindow(QMainWindow):
             self.scan_table.show()
             self.status.setText("Quét hoàn tất. Kiểm tra phạm vi trước khi sao lưu.")
             return
-        count = (
-            result.bytes_read
-            if self._active["mode"] == "backup"
-            else result.bytes_written
-        )
-        message = f"Hoàn tất {result.files:,} tệp · {format_bytes(count)} · {result.elapsed_seconds:.2f} giây"
-        self._record("success", message, result.files, count)
-        self.status.setText(message)
-        if not self._close_when_idle:
-            QMessageBox.information(self, "Hoàn tất", message)
+        mode = self._active["mode"]
+        self._active["succeeded"] = True
+        count = result.bytes_read if mode == "backup" else result.bytes_written
+        task_status = getattr(result, "task_status", TASK_SUCCESS)
+        verify_status = getattr(result, "verification_status", VERIFY_NOT_VERIFIED)
+        skipped = int(getattr(result, "skipped", 0) or 0)
+        failed_count = int(getattr(result, "failed", 0) or 0)
+        warnings = list(getattr(result, "warnings", []) or [])
 
-    @Slot(str)
-    def _task_failed(self, message):
-        self._record("failed", message)
-        self.status.setText(f"Không thể hoàn tất: {message}")
+        if mode == "verify":
+            prefix = "Xác thực toàn gói YAF đạt" if verify_status == VERIFY_VERIFIED else "Kiểm tra YAO1 cũ hoàn tất"
+            message = f"{prefix}: {result.files:,} tệp · {format_bytes(count)} · {result.elapsed_seconds:.2f} giây"
+            if warnings:
+                message = f"{message}\n" + "\n".join(warnings)
+            self._record(
+                task_status,
+                message,
+                result.files,
+                count,
+                verification_status=verify_status,
+                skipped=skipped,
+                failed=failed_count,
+                warnings=warnings,
+            )
+            self.metadata_label.setText(
+                f"[{_VERIFY_STATUS_LABELS.get(verify_status, verify_status)}] {result.files:,} tệp · {format_bytes(count)}"
+            )
+            self.status.setText(message.splitlines()[0])
+            if not self._close_when_idle:
+                if verify_status == VERIFY_LEGACY_UNVERIFIED:
+                    QMessageBox.warning(self, "Xác thực ở mức legacy", message)
+                else:
+                    QMessageBox.information(self, "Toàn vẹn hợp lệ", message)
+            return
+
+        if task_status == TASK_PARTIAL_SUCCESS:
+            message = (
+                f"Hoàn tất một phần: {result.files:,} tệp · {format_bytes(count)} · "
+                f"bỏ qua {skipped} mục · {result.elapsed_seconds:.2f} giây"
+            )
+        else:
+            message = f"Hoàn tất {result.files:,} tệp · {format_bytes(count)} · {result.elapsed_seconds:.2f} giây"
+        if warnings:
+            message = f"{message}\n" + "\n".join(warnings[:5])
+
+        self._record(
+            task_status,
+            message,
+            result.files,
+            count,
+            verification_status=verify_status,
+            skipped=skipped,
+            failed=failed_count,
+            warnings=warnings,
+        )
+        self.status.setText(message.splitlines()[0])
+        if not self._close_when_idle:
+            if task_status == TASK_PARTIAL_SUCCESS or verify_status == VERIFY_LEGACY_UNVERIFIED:
+                QMessageBox.warning(self, "Hoàn tất kèm cảnh báo", message)
+            else:
+                QMessageBox.information(self, "Hoàn tất", message)
+
+    @Slot(str, str)
+    def _task_failed(self, message, verification_status=VERIFY_NOT_VERIFIED):
+        self._record(
+            TASK_FAILED,
+            message,
+            verification_status=verification_status,
+            failed=1,
+            warnings=[message],
+        )
+        self.status.setText(f"Không thể hoàn tất: {message.splitlines()[0]}")
         if self._active["mode"] == "scan":
             self.scan_summary.setText(f"Quét chưa hoàn tất: {message}")
         if not self._close_when_idle:
@@ -1071,10 +1169,21 @@ class MainWindow(QMainWindow):
 
     @Slot()
     def _task_cancelled(self):
-        self._record("cancelled", "Người dùng hủy tác vụ")
+        self._record(TASK_CANCELLED, "Người dùng hủy tác vụ", verification_status=VERIFY_NOT_VERIFIED)
         self.status.setText("Đã hủy tác vụ.")
 
-    def _record(self, status, message, files=0, byte_count=0):
+    def _record(
+        self,
+        status,
+        message,
+        files=0,
+        byte_count=0,
+        *,
+        verification_status=VERIFY_NOT_VERIFIED,
+        skipped=0,
+        failed=0,
+        warnings=None,
+    ):
         if self._active["mode"] != "scan":
             try:
                 self.store.record(
@@ -1085,6 +1194,16 @@ class MainWindow(QMainWindow):
                     byte_count=byte_count,
                     seconds=time.monotonic() - self._active["start"],
                     message=message,
+                    session_name=self._session_name,
+                    app_version=f"{APP_NAME} {YAO_VERSION}",
+                    device_id=current_device_id(),
+                    username=self.current_user or "cục bộ",
+                    source=self._active.get("source", ""),
+                    task_status=status,
+                    verification_status=verification_status,
+                    skipped=skipped,
+                    failed=failed,
+                    warnings=warnings or [],
                 )
             except (OSError, sqlite3.Error) as exc:
                 self.status.setText(f"Không lưu được lịch sử: {exc}")
@@ -1105,7 +1224,12 @@ class MainWindow(QMainWindow):
         if self.clear_passwords.isChecked():
             self.password_edit.clear()
             self.confirm_password.clear()
-            self.restore_password_edit.clear()
+            if not (
+                self._active.get("mode") == "verify"
+                and self._active.get("succeeded")
+            ):
+                self.restore_password_edit.clear()
+            self._update_password_strength("")
         self.refresh_dashboard()
         self.refresh_history()
         if self._close_when_idle:
@@ -1226,21 +1350,81 @@ class MainWindow(QMainWindow):
         )
         try:
             dialog.exec()
-            if dialog._devices:
-                self._host_devices = list(dialog._devices)
+            devices = dialog.devices
+            if devices:
+                self._host_devices = devices
         finally:
             dialog.deleteLater()
             if hasattr(self, "drive_combo"):
                 self._refresh_drives()
             self.refresh_dashboard()
 
+    def _update_password_strength(self, password: str) -> None:
+        if not hasattr(self, "password_strength_bar"):
+            return
+        score, label = evaluate_password_strength(password)
+        self.password_strength_bar.setValue(score)
+        self.password_strength_label.setText(f"Độ mạnh: {label} ({score}/100)")
+        if score == 0:
+            chunk_color = "#9D949B"
+        elif score < 40:
+            chunk_color = "#B4233C"
+        elif score < 70:
+            chunk_color = "#C27803"
+        elif score < 85:
+            chunk_color = "#2E7D32"
+        else:
+            chunk_color = "#70263D"
+        self.password_strength_bar.setStyleSheet(
+            f"QProgressBar::chunk {{ background: {chunk_color}; border-radius: 3px; }}"
+        )
+
+    def _open_benchmark_dialog(self) -> None:
+        dialog = BenchmarkDialog(parent=self)
+        try:
+            dialog.exec()
+        finally:
+            dialog.deleteLater()
+
+    @staticmethod
+    def _summarize_verification_metric(rows: list[dict]) -> str:
+        verified_ok = sum(
+            1 for r in rows if r.get("verification_status") == VERIFY_VERIFIED
+        )
+        verify_fail = sum(
+            1 for r in rows if r.get("verification_status") == VERIFY_FAILED
+        )
+        legacy_ok = sum(
+            1
+            for r in rows
+            if r.get("verification_status") == VERIFY_LEGACY_UNVERIFIED
+        )
+        if verify_fail > 0:
+            return f"{verified_ok} đạt · {verify_fail} lỗi"
+        if verified_ok > 0 and legacy_ok > 0:
+            return f"{verified_ok} YAF · {legacy_ok} cũ"
+        if verified_ok > 0:
+            return f"{verified_ok} lượt đạt"
+        if legacy_ok > 0:
+            return f"{legacy_ok} bản cũ"
+        return "Chưa có dữ liệu"
+
     def refresh_dashboard(self):
         if not hasattr(self, "metrics"):
             return
         rows = self.store.history()
-        backup = [r for r in rows if r["kind"] == "backup" and r["status"] == "success"]
+        completed_statuses = {TASK_SUCCESS, TASK_PARTIAL_SUCCESS}
+        backup = [
+            r
+            for r in rows
+            if r["kind"] == "backup"
+            and (r.get("task_status") or r.get("status")) in completed_statuses
+        ]
         restore = [
-            r for r in rows if r["kind"] == "restore" and r["status"] == "success"
+            r
+            for r in rows
+            if r["kind"] == "restore"
+            and (r.get("task_status") or r.get("status")) in completed_statuses
         ]
         profile = device_profile()
         device_id = current_device_id()
@@ -1252,7 +1436,7 @@ class MainWindow(QMainWindow):
                 str(len(backup)),
                 format_bytes(sum(r["bytes"] for r in backup)),
                 str(len(restore)),
-                "100%" if (backup or restore) else "Sẵn sàng",
+                self._summarize_verification_metric(rows),
             ],
         ):
             widget.setText(value)
@@ -1262,11 +1446,7 @@ class MainWindow(QMainWindow):
             f"Tài khoản: {user_text} · Đã cấp quyền {len(grants)} vùng lưu trữ"
         )
         self.chart.set_history(rows)
-        while self.disk_layout.count():
-            item = self.disk_layout.takeAt(0)
-            if item.widget():
-                item.widget().hide()
-                item.widget().deleteLater()
+        clear_layout(self.disk_layout)
         granted_paths = {row["path"] for row in grants}
         host_by_path = {d["path"]: d for d in self._host_devices}
         display_vols = list(volumes())
@@ -1297,27 +1477,22 @@ class MainWindow(QMainWindow):
             bar.setRange(0, 100)
             bar.setValue(round(100 * (1 - volume["free"] / volume["total"])))
             self.disk_layout.addWidget(bar)
-        while self.recent_audit_layout.count():
-            item = self.recent_audit_layout.takeAt(0)
-            if item.widget():
-                item.widget().hide()
-                item.widget().deleteLater()
+        clear_layout(self.recent_audit_layout)
         for entry in rows[:3]:
-            kind_label = "Sao lưu" if entry["kind"] == "backup" else "Khôi phục"
-            status_label = {
-                "success": "Hoàn tất",
-                "failed": "Thất bại",
-                "cancelled": "Đã hủy",
-            }[entry["status"]]
+            kind_label = _KIND_LABELS.get(entry["kind"], entry["kind"])
+            task_key = entry.get("task_status") or entry.get("status", "")
+            status_label = _TASK_STATUS_LABELS.get(task_key, task_key)
+            verify_key = entry.get("verification_status") or VERIFY_NOT_VERIFIED
+            verify_label = _VERIFY_STATUS_LABELS.get(verify_key, verify_key)
             item_label = QLabel(
-                f"• [{entry['created'][:19].replace('T', ' ')}] {kind_label} ({status_label}): {entry['message']}",
+                f"• [{entry['created'][:19].replace('T', ' ')}] {kind_label} ({status_label} · {verify_label}): {entry['message'].splitlines()[0]}",
                 objectName="muted",
             )
             item_label.setWordWrap(True)
             self.recent_audit_layout.addWidget(item_label)
         if rows:
             self.recent_label.setText(
-                f"Gần nhất: {rows[0]['created']} · {rows[0]['message']}"
+                f"Gần nhất: {rows[0]['created']} · {rows[0]['message'].splitlines()[0]}"
             )
             self.recent_label.show()
         else:
@@ -1328,12 +1503,13 @@ class MainWindow(QMainWindow):
         self._history = self.store.history()
         self.history_table.setRowCount(len(self._history))
         for row, entry in enumerate(self._history):
+            task_key = entry.get("task_status") or entry.get("status", "")
+            verify_key = entry.get("verification_status") or VERIFY_NOT_VERIFIED
             values = [
                 entry["created"][:19].replace("T", " "),
-                "Sao lưu" if entry["kind"] == "backup" else "Khôi phục",
-                {"success": "Hoàn tất", "failed": "Thất bại", "cancelled": "Đã hủy"}[
-                    entry["status"]
-                ],
+                _KIND_LABELS.get(entry["kind"], entry["kind"]),
+                _TASK_STATUS_LABELS.get(task_key, task_key),
+                _VERIFY_STATUS_LABELS.get(verify_key, verify_key),
                 entry["files"],
                 format_bytes(entry["bytes"]),
                 f"{entry['seconds']:.2f}",
@@ -1348,15 +1524,23 @@ class MainWindow(QMainWindow):
 
     def _history_selection(self):
         entry = self._selected_history()
+        task_key = (entry.get("task_status") or entry.get("status", "")) if entry else ""
         self.history_open.setEnabled(bool(entry))
         self.history_restore.setEnabled(
-            bool(entry and entry["kind"] == "backup" and entry["status"] == "success")
+            bool(
+                entry
+                and entry["kind"] == "backup"
+                and task_key in {TASK_SUCCESS, TASK_PARTIAL_SUCCESS}
+            )
         )
-        self.history_detail.setText(
-            f"{entry['destination']}\n{entry['message']}"
-            if entry
-            else "Chọn một dòng để xem chi tiết."
-        )
+        if entry:
+            verify_key = entry.get("verification_status") or VERIFY_NOT_VERIFIED
+            skipped = int(entry.get("skipped") or 0)
+            self.history_detail.setText(
+                f"{entry['destination']} · Xác thực: {_VERIFY_STATUS_LABELS.get(verify_key, verify_key)} · Bỏ qua: {skipped}\n{entry['message']}"
+            )
+        else:
+            self.history_detail.setText("Chọn một dòng để xem chi tiết.")
 
     def _open_history(self):
         entry = self._selected_history()
@@ -1373,31 +1557,124 @@ class MainWindow(QMainWindow):
             self._show_metadata()
             self.navigate(2)
 
+    @staticmethod
+    def _format_log_timestamp(raw: str) -> str:
+        text = str(raw or "").strip()
+        if not text:
+            return ""
+        try:
+            dt = datetime.fromisoformat(text)
+            if dt.tzinfo is not None:
+                offset = dt.strftime("%z")
+                tz_label = f"UTC{offset[:3]}:{offset[3:]}" if len(offset) == 5 else "UTC"
+                return f"{dt.strftime('%Y-%m-%d %H:%M:%S')} ({tz_label})"
+            return dt.strftime("%Y-%m-%d %H:%M:%S")
+        except ValueError:
+            return text
+
+    @staticmethod
+    def _sanitize_csv_cell(value):
+        if isinstance(value, (int, float)):
+            return value
+        text = str(value)
+        if not text:
+            return text
+        stripped = text.lstrip()
+        if text[0] in ("\t", "\r", "\n") or (
+            stripped and stripped[0] in ("=", "+", "-", "@")
+        ):
+            return f"'{text}"
+        return text
+
     def _export_history(self):
+        default_name = datetime.now().strftime("lich-su-yao-%Y%m%d-%H%M%S.csv")
         path = self._dialog_save_file(
-            "Xuất lịch sử", str(Path.home() / "lich-su-yao.csv"), "CSV (*.csv)"
+            "Xuất lịch sử", str(Path.home() / default_name), "CSV (*.csv)"
         )
         if not path:
             return
+        export_target = Path(path).expanduser()
         try:
-            with Path(path).open("w", encoding="utf-8-sig", newline="") as handle:
-                writer = csv.DictWriter(
-                    handle,
-                    fieldnames=[
-                        "id",
-                        "created",
-                        "kind",
-                        "destination",
-                        "status",
-                        "files",
-                        "bytes",
-                        "seconds",
-                        "message",
-                    ],
+            export_path = str(export_target.resolve())
+        except OSError:
+            export_path = str(export_target)
+        exported_dt = datetime.now().astimezone()
+        exported_at = self._format_log_timestamp(exported_dt.isoformat(timespec="seconds"))
+        app_version = f"{APP_NAME} {YAO_VERSION}"
+        export_device = current_device_id()
+        export_user = self.current_user or "cục bộ"
+        sanitize = self._sanitize_csv_cell
+        try:
+            with export_target.open("w", encoding="utf-8-sig", newline="") as handle:
+                writer = csv.writer(handle)
+                writer.writerow(["THÔNG TIN BÁO CÁO LỊCH SỬ YAO", ""])
+                writer.writerow(["Phiên bản ứng dụng", sanitize(app_version)])
+                writer.writerow(["Tên phiên xuất báo cáo", sanitize(self._session_name)])
+                writer.writerow(["Ngày giờ xuất cụ thể", sanitize(exported_at)])
+                writer.writerow(["Thiết bị xuất", sanitize(export_device)])
+                writer.writerow(["Tài khoản xuất", sanitize(export_user)])
+                writer.writerow(["Xuất vào tệp / đường dẫn", sanitize(export_path)])
+                writer.writerow(["Tổng số bản ghi lịch sử", len(self._history)])
+                writer.writerow([])
+                writer.writerow(
+                    [
+                        "STT",
+                        "Mã bản ghi",
+                        "Ngày giờ thực hiện",
+                        "Tên phiên",
+                        "Phiên bản ứng dụng",
+                        "Thiết bị thực hiện",
+                        "Tài khoản",
+                        "Loại tác vụ",
+                        "Trạng thái tác vụ",
+                        "Trạng thái xác thực",
+                        "Mục bị bỏ qua",
+                        "Mục lỗi",
+                        "Cảnh báo",
+                        "Nguồn dữ liệu",
+                        "Đích / Nơi lưu",
+                        "Số tệp",
+                        "Dung lượng (bytes)",
+                        "Dung lượng hiển thị",
+                        "Thời lượng (giây)",
+                        "Chi tiết kết quả",
+                        "Ngày giờ xuất báo cáo",
+                        "Thiết bị xuất",
+                        "Nơi xuất tệp CSV",
+                    ]
                 )
-                writer.writeheader()
-                writer.writerows(self._history)
-            self.status.setText(f"Đã xuất lịch sử: {path}")
+                for idx, entry in enumerate(self._history, start=1):
+                    byte_val = int(entry.get("bytes") or 0)
+                    task_key = entry.get("task_status") or entry.get("status", "")
+                    verify_key = entry.get("verification_status") or VERIFY_NOT_VERIFIED
+                    warnings_joined = " | ".join(entry.get("warnings") or [])
+                    row_cells = [
+                        idx,
+                        entry.get("id", ""),
+                        self._format_log_timestamp(entry.get("created", "")),
+                        entry.get("session_name") or self._session_name,
+                        entry.get("app_version") or app_version,
+                        entry.get("device_id") or export_device,
+                        entry.get("username") or export_user,
+                        _KIND_LABELS.get(entry.get("kind", ""), entry.get("kind", "")),
+                        _TASK_STATUS_LABELS.get(task_key, task_key),
+                        _VERIFY_STATUS_LABELS.get(verify_key, verify_key),
+                        int(entry.get("skipped") or 0),
+                        int(entry.get("failed") or 0),
+                        warnings_joined,
+                        entry.get("source") or "—",
+                        entry.get("destination", ""),
+                        entry.get("files", 0),
+                        byte_val,
+                        format_bytes(byte_val),
+                        f"{float(entry.get('seconds') or 0.0):.2f}",
+                        entry.get("message", ""),
+                        exported_at,
+                        export_device,
+                        export_path,
+                    ]
+                    writer.writerow([sanitize(cell) for cell in row_cells])
+            self.status.setText(f"Đã xuất lịch sử: {export_path}")
         except OSError as exc:
             QMessageBox.warning(self, "Không thể xuất", str(exc))
 

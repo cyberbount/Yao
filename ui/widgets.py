@@ -16,40 +16,27 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import QFrame, QLabel, QLineEdit, QVBoxLayout, QWidget
 
-from yao.devices import scan_storage_devices
-
-_VIRTUAL_FS = {
-    "tmpfs",
-    "devtmpfs",
-    "proc",
-    "sysfs",
-    "squashfs",
-    "cgroup",
-    "cgroup2",
-    "overlay",
-    "nsfs",
-    "tracefs",
-    "debugfs",
-    "securityfs",
-    "pstore",
-    "autofs",
-    "rpc_pipefs",
-    "mqueue",
-    "hugetlbfs",
-    "configfs",
-    "fusectl",
-    "binfmt_misc",
-    "devpts",
-    "efivarfs",
-}
+from yao.devices import VIRTUAL_FILESYSTEMS, scan_storage_devices
 
 
-def format_bytes(value):
+def format_bytes(value: float | int) -> str:
+    """Format byte size cleanly using binary IEC units."""
     number = float(value)
     for unit in ("B", "KiB", "MiB", "GiB", "TiB"):
         if number < 1024 or unit == "TiB":
             return f"{number:,.1f} {unit}" if unit != "B" else f"{int(number):,} B"
         number /= 1024
+    return f"{number:,.1f} TiB"
+
+
+def clear_layout(layout) -> None:
+    """Remove and schedule deletion for all child widgets inside a Qt layout."""
+    while layout.count():
+        item = layout.takeAt(0)
+        widget = item.widget()
+        if widget is not None:
+            widget.hide()
+            widget.deleteLater()
 
 
 def _posix_volumes():
@@ -66,7 +53,7 @@ def volumes():
         fs = bytes(volume.fileSystemType()).decode(errors="replace")
         if not volume.isValid() or not volume.isReady() or volume.bytesTotal() <= 0:
             continue
-        if fs in _VIRTUAL_FS:
+        if fs in VIRTUAL_FILESYSTEMS:
             continue
         result[path] = {
             "path": path,
@@ -114,7 +101,7 @@ class ActivityChart(QWidget):
         counts = [
             sum(
                 row["created"].startswith(day.isoformat())
-                and row["status"] == "success"
+                and row.get("task_status", row.get("status")) in ("success", "partial_success")
                 for row in self.rows
             )
             for day in days

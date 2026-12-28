@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="1455" viewBox="0 0 1040 1455">
+  <rect x="0" y="0" width="1040" height="1455" fill="#FFFFFF"/>
+  <rect x="20" y="16" width="198" height="48" rx="10" ry="10" fill="#FAF8F5" stroke="#3C424B" stroke-width="2.1" stroke-dasharray="7,5"/>
+  <text x="119.0" y="42.1" text-anchor="middle" font-family="DejaVu Sans" font-size="16.5" fill="#3C424B">[RÕ] Công khai</text>
+  <rect x="228" y="16" width="258" height="48" rx="10" ry="10" fill="#FAF4F6" stroke="#672B3D" stroke-width="2.1"/>
+  <text x="357.0" y="42.1" text-anchor="middle" font-family="DejaVu Sans" font-size="16.5" font-weight="bold" fill="#672B3D">[BÍ MẬT] Mật khẩu / Khóa</text>
+  <rect x="496" y="16" width="286" height="48" rx="10" ry="10" fill="#EDF2F7" stroke="#334E68" stroke-width="2.1"/>
+  <text x="639.0" y="42.1" text-anchor="middle" font-family="DejaVu Sans" font-size="16.5" font-weight="bold" fill="#334E68">[BĂM] SHA-256 (Không mã)</text>
+  <rect x="792" y="16" width="228" height="48" rx="10" ry="10" fill="#F5EDE4" stroke="#672B3D" stroke-width="2.1"/>
+  <text x="906.0" y="42.1" text-anchor="middle" font-family="DejaVu Sans" font-size="16.5" font-weight="bold" fill="#672B3D">[AEAD] Bản mã + Tag</text>
+  <rect x="20" y="80" width="1000" height="856" rx="12" ry="12" fill="#FFFFFF" stroke="#672B3D" stroke-width="2.3"/>
+  <text x="38" y="114" font-family="DejaVu Sans" font-size="22.5" font-weight="bold" fill="#672B3D">Vùng 1 — Luồng dẫn xuất khóa, mã hóa AEAD và băm luồng YAF v2</text>
+  <line x1="34" y1="127" x2="1006" y2="127" stroke="#672B3D" stroke-width="1.2" stroke-opacity="0.35"/>
+  <rect x="40" y="140" width="294" height="126" rx="10" ry="10" fill="#FFFFFF" stroke="#672B3D" stroke-width="2.2"/>
+  <path d="M 50,140 H 324 A 10,10 0 0 1 334,150 V 184 H 40 V 150 A 10,10 0 0 1 50,140 Z" fill="#FAF4F6" stroke="#672B3D" stroke-width="1.6"/>
+  <rect x="229.2" y="148.0" width="92.8" height="28" rx="6" ry="6" fill="#672B3D"/>
+  <text x="275.6" y="168.0" text-anchor="middle" font-family="DejaVu Sans" font-size="18.5" font-weight="bold" fill="#FFFFFF">BÍ MẬT</text>
+  <text x="54" y="169.7" font-family="DejaVu Sans" font-size="21.5" font-weight="bold" fill="#672B3D">Mật khẩu</text>
+  <text x="54" y="212.0" font-family="DejaVu Sans" font-size="20.0" fill="#3C424B">Tạo mới &gt;= 12 ký tự</text>
+  <text x="54" y="241.0" font-family="DejaVu Sans" font-size="20.0" fill="#3C424B">Không lưu đĩa / DB</text>
+  <rect x="352" y="140" width="302" height="126" rx="10" ry="10" fill="#FFFFFF" stroke="#3C424B" stroke-width="2.2" stroke-dasharray="8,5"/>
+  <path d="M 362,140 H 644 A 10,10 0 0 1 654,150 V 184 H 352 V 150 A 10,10 0 0 1 362,140 Z" fill="#FAF8F5" stroke="#3C424B" stroke-width="1.6" stroke-dasharray="8,5"/>
+  <rect x="590.8" y="148.0" width="51.2" height="28" rx="6" ry="6" fill="#3C424B"/>
+  <text x="616.4" y="168.0" text-anchor="middle" font-family="DejaVu Sans" font-size="18.5" font-weight="bold" fill="#FFFFFF">RÕ</text>
+  <text x="366" y="169.6" font-family="DejaVu Sans" font-size="21.0" font-weight="bold" fill="#3C424B">salt &amp; archive_id</text>
+  <text x="366" y="212.0" font-family="DejaVu Sans" font-size="20.0" fill="#3C424B">16B + 16B os.urandom()</text>
+  <text x="366" y="241.0" font-family="DejaVu Sans" font-size="20.0" fill="#3C424B">Sinh mới mỗi tệp .yaf</text>
+  <rect x="672" y="140" width="328" height="126" rx="10" ry="10" fill="#FFFFFF" stroke="#3C424B" stroke-width="2.2" stroke-dasharray="8,5"/>
+  <path d="M 682,140 H 990 A 10,10 0 0 1 1000,150 V 184 H 672 V 150 A 10,10 0 0 1 682,140 Z" fill="#FAF8F5" stroke="#3C424B" stroke-width="1.6" stroke-dasharray="8,5"/>
+  <rect x="936.8" y="148.0" width="51.2" height="28" rx="6" ry="6" fill="#3C424B"/>
+  <text x="962.4" y="168.0" text-anchor="middle" font-family="DejaVu Sans" font-size="18.5" font-weight="bold" fill="#FFFFFF">RÕ</text>
+  <text x="686" y="169.7" font-family="DejaVu Sans" font-size="21.5" font-weight="bold" fill="#3C424B">header_bytes</text>
+  <text x="686" y="212.0" font-family="DejaVu Sans" font-size="20.0" fill="#3C424B">6 trường JSON công khai:</text>
+  <text x="686" y="241.0" font-family="DejaVu Sans" font-size="20.0" fill="#3C424B">format, version=2, kdf...</text>
+  <rect x="40" y="302" width="614" height="130" rx="10" ry="10" fill="#FFFFFF" stroke="#672B3D" stroke-width="2.2"/>
+  <path d="M 50,302 H 644 A 10,10 0 0 1 654,312 V 346 H 40 V 312 A 10,10 0 0 1 50,302 Z" fill="#F5EDE4" stroke="#672B3D" stroke-width="1.6"/>
+  <rect x="578.8" y="310.0" width="63.2" height="28" rx="6" ry="6" fill="#672B3D"/>
+  <text x="610.4" y="330.0" text-anchor="middle" font-family="DejaVu Sans" font-size="18.5" font-weight="bold" fill="#FFFFFF">KDF</text>
+  <text x="54" y="331.7" font-family="DejaVu Sans" font-size="21.5" font-weight="bold" fill="#672B3D">Argon2id KDF (RFC 9106 · crypto.py)</text>
+  <text x="54" y="374.0" font-family="DejaVu Sans" font-size="20.2" fill="#3C424B">t = 3, m = 65.536 KiB (64 MiB), p = 2, L = 32B</text>
+  <text x="54" y="403.0" font-family="DejaVu Sans" font-size="20.2" fill="#3C424B">Sinh master_key (32B); del ngay sau bước HKDF</text>
+  <rect x="672" y="302" width="328" height="130" rx="10" ry="10" fill="#FFFFFF" stroke="#334E68" stroke-width="2.2"/>
+  <path d="M 682,302 H 990 A 10,10 0 0 1 1000,312 V 346 H 672 V 312 A 10,10 0 0 1 682,302 Z" fill="#EDF2F7" stroke="#334E68" stroke-width="1.6"/>
+  <rect x="920.5" y="310.0" width="67.5" height="28" rx="6" ry="6" fill="#334E68"/>
+  <text x="954.2" y="330.0" text-anchor="middle" font-family="DejaVu Sans" font-size="18.5" font-weight="bold" fill="#FFFFFF">BĂM</text>
+  <text x="686" y="331.6" font-family="DejaVu Sans" font-size="21.0" font-weight="bold" fill="#334E68">SHA-256 Header</text>
+  <text x="686" y="374.0" font-family="JetBrains Mono" font-size="19.0" fill="#3C424B">header_hash =</text>
+  <text x="686" y="403.0" font-family="JetBrains Mono" font-size="19.0" fill="#3C424B">SHA-256(header_bytes)</text>
+  <polyline points="187.0,266.0 187.0,292.0" fill="none" stroke="#672B3D" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="187.0,302.0 180.5,289.0 193.5,289.0" fill="#672B3D"/>
+  <polyline points="503.0,266.0 503.0,292.0" fill="none" stroke="#3C424B" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8,5"/>
+  <polygon points="503.0,302.0 496.5,289.0 509.5,289.0" fill="#3C424B"/>
+  <polyline points="836.0,266.0 836.0,292.0" fill="none" stroke="#334E68" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="836.0,302.0 829.5,289.0 842.5,289.0" fill="#334E68"/>
+  <rect x="40" y="468" width="614" height="126" rx="10" ry="10" fill="#FFFFFF" stroke="#672B3D" stroke-width="2.2"/>
+  <path d="M 50,468 H 644 A 10,10 0 0 1 654,478 V 512 H 40 V 478 A 10,10 0 0 1 50,468 Z" fill="#F5EDE4" stroke="#672B3D" stroke-width="1.6"/>
+  <rect x="502.9" y="476.0" width="139.1" height="28" rx="6" ry="6" fill="#672B3D"/>
+  <text x="572.5" y="496.0" text-anchor="middle" font-family="DejaVu Sans" font-size="18.5" font-weight="bold" fill="#FFFFFF">TÁCH KHÓA</text>
+  <text x="54" y="497.7" font-family="DejaVu Sans" font-size="21.5" font-weight="bold" fill="#672B3D">HKDF-SHA256 (RFC 5869)</text>
+  <text x="54" y="540.0" font-family="DejaVu Sans" font-size="20.2" fill="#3C424B">IKM = master_key (32B) | salt = header_hash (32B)</text>
+  <text x="54" y="569.0" font-family="DejaVu Sans" font-size="20.2" fill="#3C424B">Tách 2 khóa con 256-bit độc lập; del master_key</text>
+  <polyline points="347.0,432.0 347.0,458.0" fill="none" stroke="#672B3D" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="347.0,468.0 340.5,455.0 353.5,455.0" fill="#672B3D"/>
+  <rect x="190.7" y="435.5" width="142.5" height="26.5" rx="4" ry="4" fill="#FFFFFF" fill-opacity="0.95"/>
+  <text x="262.0" y="456.0" text-anchor="middle" font-family="DejaVu Sans" font-size="19.5" font-weight="bold" fill="#672B3D">master_key</text>
+  <polyline points="836.0,432.0 836.0,531.0 664.0,531.0" fill="none" stroke="#334E68" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="654.0,531.0 667.0,524.5 667.0,537.5" fill="#334E68"/>
+  <rect x="643.4" y="498.5" width="229.3" height="26.5" rx="4" ry="4" fill="#FFFFFF" fill-opacity="0.95"/>
+  <text x="758.0" y="519.0" text-anchor="middle" font-family="DejaVu Sans" font-size="19.5" font-weight="bold" fill="#334E68">salt = header_hash</text>
+  <rect x="40" y="628" width="464" height="72" rx="10" ry="10" fill="#FAF4F6" stroke="#672B3D" stroke-width="2.1"/>
+  <text x="272.0" y="653.7" text-anchor="middle" font-family="DejaVu Sans" font-size="20.5" font-weight="bold" fill="#672B3D">[KHÓA RAM] enc_key (32B)</text>
+  <text x="272.0" y="681.2" text-anchor="middle" font-family="JetBrains Mono" font-size="19.5" fill="#3C424B">info = b&quot;YAO2-RECORD-AEAD&quot;</text>
+  <rect x="536" y="628" width="464" height="72" rx="10" ry="10" fill="#FAF4F6" stroke="#672B3D" stroke-width="2.1"/>
+  <text x="768.0" y="653.7" text-anchor="middle" font-family="DejaVu Sans" font-size="20.5" font-weight="bold" fill="#672B3D">[KHÓA RAM] manifest_key (32B)</text>
+  <text x="768.0" y="681.2" text-anchor="middle" font-family="JetBrains Mono" font-size="19.5" fill="#3C424B">info = b&quot;YAO2-TRAILER-AEAD&quot;</text>
+  <polyline points="240.0,594.0 240.0,618.0" fill="none" stroke="#672B3D" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="240.0,628.0 233.5,615.0 246.5,615.0" fill="#672B3D"/>
+  <polyline points="560.0,594.0 560.0,610.0 768.0,610.0 768.0,618.0" fill="none" stroke="#672B3D" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="768.0,628.0 761.5,615.0 774.5,615.0" fill="#672B3D"/>
+  <rect x="40" y="734" width="330" height="184" rx="10" ry="10" fill="#FFFFFF" stroke="#672B3D" stroke-width="2.2"/>
+  <rect x="44" y="738" width="322" height="176" rx="7" ry="7" fill="none" stroke="#672B3D" stroke-width="1.1"/>
+  <path d="M 50,734 H 360 A 10,10 0 0 1 370,744 V 778 H 40 V 744 A 10,10 0 0 1 50,734 Z" fill="#F5EDE4" stroke="#672B3D" stroke-width="1.6"/>
+  <text x="54" y="763.6" font-family="DejaVu Sans" font-size="21.0" font-weight="bold" fill="#672B3D">AES-256-GCM Khung &#x27;R&#x27;</text>
+  <text x="54" y="806.0" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">Rõ: INNER(19B)||path||data</text>
+  <text x="54" y="832.5" font-family="JetBrains Mono" font-size="18.0" fill="#3C424B">Nonce: b&quot;Y2RC&quot;||U64(seq)</text>
+  <text x="54" y="859.0" font-family="JetBrains Mono" font-size="18.0" fill="#3C424B">AAD: header_hash||prefix_R</text>
+  <text x="54" y="885.5" font-family="DejaVu Sans" font-size="19.0" font-weight="bold" fill="#3C424B">-&gt; ct_and_tag_R (+16B Tag)</text>
+  <rect x="388" y="734" width="264" height="184" rx="10" ry="10" fill="#FFFFFF" stroke="#334E68" stroke-width="2.2"/>
+  <path d="M 398,734 H 642 A 10,10 0 0 1 652,744 V 778 H 388 V 744 A 10,10 0 0 1 398,734 Z" fill="#EDF2F7" stroke="#334E68" stroke-width="1.6"/>
+  <text x="402" y="763.6" font-family="DejaVu Sans" font-size="21.0" font-weight="bold" fill="#334E68">SHA-256 Luồng</text>
+  <text x="402" y="806.0" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">Hàm băm tích lũy:</text>
+  <text x="402" y="832.5" font-family="JetBrains Mono" font-size="18.0" fill="#3C424B">b&quot;YAO2&quot;||len||hdr</text>
+  <text x="402" y="859.0" font-family="JetBrains Mono" font-size="18.0" fill="#3C424B">+ (prefix_R||ct_R)</text>
+  <text x="402" y="885.5" font-family="DejaVu Sans" font-size="19.0" font-weight="bold" fill="#3C424B">-&gt; stream_sha256</text>
+  <rect x="670" y="734" width="330" height="184" rx="10" ry="10" fill="#FFFFFF" stroke="#672B3D" stroke-width="2.2"/>
+  <rect x="674" y="738" width="322" height="176" rx="7" ry="7" fill="none" stroke="#672B3D" stroke-width="1.1"/>
+  <path d="M 680,734 H 990 A 10,10 0 0 1 1000,744 V 778 H 670 V 744 A 10,10 0 0 1 680,734 Z" fill="#F5EDE4" stroke="#672B3D" stroke-width="1.6"/>
+  <text x="684" y="763.6" font-family="DejaVu Sans" font-size="21.0" font-weight="bold" fill="#672B3D">AES-256-GCM Trailer &#x27;T&#x27;</text>
+  <text x="684" y="806.0" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">Rõ: TrailerJSON + digest</text>
+  <text x="684" y="832.5" font-family="JetBrains Mono" font-size="18.0" fill="#3C424B">Nonce: b&quot;Y2TR&quot;||U64(N)</text>
+  <text x="684" y="859.0" font-family="JetBrains Mono" font-size="18.0" fill="#3C424B">AAD: header_hash||prefix_T</text>
+  <text x="684" y="885.5" font-family="DejaVu Sans" font-size="19.0" font-weight="bold" fill="#3C424B">-&gt; ct_and_tag_T (+16B Tag)</text>
+  <polyline points="205.0,700.0 205.0,724.0" fill="none" stroke="#672B3D" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="205.0,734.0 198.5,721.0 211.5,721.0" fill="#672B3D"/>
+  <polyline points="835.0,700.0 835.0,724.0" fill="none" stroke="#672B3D" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="835.0,734.0 828.5,721.0 841.5,721.0" fill="#672B3D"/>
+  <polyline points="370.0,826.0 378.0,826.0" fill="none" stroke="#334E68" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="388.0,826.0 375.0,832.5 375.0,819.5" fill="#334E68"/>
+  <polyline points="652.0,826.0 660.0,826.0" fill="none" stroke="#334E68" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="670.0,826.0 657.0,832.5 657.0,819.5" fill="#334E68"/>
+  <rect x="20" y="956" width="1000" height="478" rx="12" ry="12" fill="#FAF8F5" stroke="#3C424B" stroke-width="2.3"/>
+  <text x="38" y="990" font-family="DejaVu Sans" font-size="22.5" font-weight="bold" fill="#3C424B">Vùng 2 — Bố cục nhị phân .yaf (YAF v2, Magic b&quot;YAO2&quot;, Big-Endian)</text>
+  <line x1="34" y1="1003" x2="1006" y2="1003" stroke="#3C424B" stroke-width="1.2" stroke-opacity="0.35"/>
+  <text x="42.0" y="1030.0" text-anchor="start" font-family="DejaVu Sans" font-size="18.2" font-weight="bold" fill="#3C424B">A. Phần đầu dạng rõ [CÔNG KHAI — nhận diện &amp; dẫn xuất khóa, preview_verified=False]:</text>
+  <rect x="42" y="1046" width="186" height="148" rx="10" ry="10" fill="#FFFFFF" stroke="#3C424B" stroke-width="2.2" stroke-dasharray="8,5"/>
+  <path d="M 52,1046 H 218 A 10,10 0 0 1 228,1056 V 1090 H 42 V 1056 A 10,10 0 0 1 52,1046 Z" fill="#FFFFFF" stroke="#3C424B" stroke-width="1.6" stroke-dasharray="8,5"/>
+  <text x="56" y="1075.4" font-family="DejaVu Sans" font-size="20.5" font-weight="bold" fill="#3C424B">MAGIC (4B)</text>
+  <text x="56" y="1118.0" font-family="JetBrains Mono" font-size="18.0" fill="#3C424B">b&quot;YAO2&quot;</text>
+  <text x="56" y="1144.0" font-family="JetBrains Mono" font-size="18.0" fill="#3C424B">0x59414F32</text>
+  <text x="56" y="1170.0" font-family="DejaVu Sans" font-size="19.0" fill="#525866">Chuẩn YAF v2</text>
+  <rect x="242" y="1046" width="224" height="148" rx="10" ry="10" fill="#FFFFFF" stroke="#3C424B" stroke-width="2.2" stroke-dasharray="8,5"/>
+  <path d="M 252,1046 H 456 A 10,10 0 0 1 466,1056 V 1090 H 242 V 1056 A 10,10 0 0 1 252,1046 Z" fill="#FFFFFF" stroke="#3C424B" stroke-width="1.6" stroke-dasharray="8,5"/>
+  <text x="256" y="1075.4" font-family="DejaVu Sans" font-size="20.5" font-weight="bold" fill="#3C424B">header_len (4B)</text>
+  <text x="256" y="1118.0" font-family="JetBrains Mono" font-size="18.0" fill="#3C424B">U32 (&gt;I)</text>
+  <text x="256" y="1144.0" font-family="JetBrains Mono" font-size="18.0" fill="#3C424B">2 .. 131.072 B</text>
+  <text x="256" y="1170.0" font-family="DejaVu Sans" font-size="19.0" fill="#525866">(Trần 128 KiB)</text>
+  <rect x="480" y="1046" width="518" height="148" rx="10" ry="10" fill="#FFFFFF" stroke="#3C424B" stroke-width="2.2" stroke-dasharray="8,5"/>
+  <path d="M 490,1046 H 988 A 10,10 0 0 1 998,1056 V 1090 H 480 V 1056 A 10,10 0 0 1 490,1046 Z" fill="#FFFFFF" stroke="#3C424B" stroke-width="1.6" stroke-dasharray="8,5"/>
+  <text x="494" y="1075.4" font-family="DejaVu Sans" font-size="20.5" font-weight="bold" fill="#3C424B">header_bytes (UTF-8 JSON — 6 trường)</text>
+  <text x="494" y="1118.0" font-family="JetBrains Mono" font-size="18.0" fill="#3C424B">format=&quot;YAO&quot;, version=2, archive_id,</text>
+  <text x="494" y="1144.0" font-family="JetBrains Mono" font-size="18.0" fill="#3C424B">chunk_size, cipher=&quot;AES-256-GCM&quot;,</text>
+  <text x="494" y="1170.0" font-family="JetBrains Mono" font-size="18.0" fill="#3C424B">kdf={argon2id, salt(16B), t, m, p, 32}</text>
+  <text x="42.0" y="1230.0" text-anchor="start" font-family="DejaVu Sans" font-size="19.5" font-weight="bold" fill="#672B3D">B. Chuỗi khung bản ghi [TIỀN TỐ 13B RÕ GẮN AAD + BẢN MÃ &amp; THẺ GCM 16B]:</text>
+  <rect x="42" y="1246" width="434" height="166" rx="10" ry="10" fill="#FFFFFF" stroke="#672B3D" stroke-width="2.2"/>
+  <rect x="46" y="1250" width="426" height="158" rx="7" ry="7" fill="none" stroke="#672B3D" stroke-width="1.1"/>
+  <path d="M 52,1246 H 466 A 10,10 0 0 1 476,1256 V 1290 H 42 V 1256 A 10,10 0 0 1 52,1246 Z" fill="#F5EDE4" stroke="#672B3D" stroke-width="1.6"/>
+  <text x="56" y="1275.4" font-family="DejaVu Sans" font-size="20.5" font-weight="bold" fill="#672B3D">Khung &#x27;R&#x27; seq = 0..N-1 (enc_key)</text>
+  <text x="56" y="1318.0" font-family="JetBrains Mono" font-size="17.8" fill="#3C424B">Prefix 13B: b&quot;R&quot;||U64(seq)||U32(len)</text>
+  <text x="56" y="1344.5" font-family="DejaVu Sans" font-size="18.8" fill="#3C424B">AEAD: INNER(19B) + path_utf8</text>
+  <text x="56" y="1371.0" font-family="DejaVu Sans" font-size="18.8" fill="#3C424B">+ data (&lt;= 1 MiB) + Tag GCM 16B</text>
+  <rect x="490" y="1246" width="380" height="166" rx="10" ry="10" fill="#FFFFFF" stroke="#672B3D" stroke-width="2.2"/>
+  <rect x="494" y="1250" width="372" height="158" rx="7" ry="7" fill="none" stroke="#672B3D" stroke-width="1.1"/>
+  <path d="M 500,1246 H 860 A 10,10 0 0 1 870,1256 V 1290 H 490 V 1256 A 10,10 0 0 1 500,1246 Z" fill="#F5EDE4" stroke="#672B3D" stroke-width="1.6"/>
+  <text x="504" y="1275.4" font-family="DejaVu Sans" font-size="20.5" font-weight="bold" fill="#672B3D">Trailer &#x27;T&#x27; seq = N (man_key)</text>
+  <text x="504" y="1318.0" font-family="JetBrains Mono" font-size="17.8" fill="#3C424B">Prefix: b&quot;T&quot;||U64(N)||U32(len)</text>
+  <text x="504" y="1344.5" font-family="DejaVu Sans" font-size="18.8" fill="#3C424B">AEAD: TrailerJSON (stream_sha256,</text>
+  <text x="504" y="1371.0" font-family="DejaVu Sans" font-size="18.8" fill="#3C424B">bộ đếm, source_names) + Tag 16B</text>
+  <rect x="884" y="1246" width="114" height="166" rx="10" ry="10" fill="#FFFFFF" stroke="#23533A" stroke-width="2.2"/>
+  <path d="M 894,1246 H 988 A 10,10 0 0 1 998,1256 V 1290 H 884 V 1256 A 10,10 0 0 1 894,1246 Z" fill="#E3EFE8" stroke="#23533A" stroke-width="1.6"/>
+  <text x="898" y="1275.4" font-family="DejaVu Sans" font-size="20.5" font-weight="bold" fill="#23533A">EOF</text>
+  <text x="898" y="1318.0" font-family="DejaVu Sans" font-size="18.8" font-weight="bold" fill="#3C424B">0 byte</text>
+  <text x="898" y="1344.5" font-family="DejaVu Sans" font-size="18.8" font-weight="bold" fill="#3C424B">dư</text>
+  <text x="898" y="1371.0" font-family="DejaVu Sans" font-size="18.8" fill="#525866">Bắt buộc</text>
+</svg>

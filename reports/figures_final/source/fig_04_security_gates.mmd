@@ -1,0 +1,21 @@
+flowchart TD
+    IN["Đầu vào khôi phục: archive (.yaf / .yao / YAO1 / thư mục B2), mật khẩu, đích target"] --> G1
+    G1["Cổng 1 — Nhận diện nội dung & Kiểm tra chuỗi thư mục đích\n• detect_backup_kind() theo magic b'YAO2'/b'YAO1' (không tin đuôi tệp)\n• validate_destination_root_no_symlinks(target): kiểm đích & mọi thư mục cha/tổ tiên\n• Tạo thư mục đệm riêng .yao-restore-* (chmod 0o700 POSIX)"]
+    G1 -->|Đạt| G2
+    G1 -->|Vi phạm| R1["Từ chối sớm (Fail-Closed)\nFileNotFoundError / InvalidArchiveError / UnsafePathError\n(Chưa chạm thư mục đích)"]
+
+    G2["Cổng 2 — Phân tích Header chặt & Chống DoS tham số KDF\n• 2 <= header_len <= 128 KiB; JSON strict (chặn khóa trùng & kiểu bool)\n• Trần KDF: t<=10, m<=256 MiB, p<=8, t*m<=1 GiB-pass (YAO1 cao -> đòi xác nhận)\n• Dẫn xuất Argon2id -> HKDF-SHA256(header_hash) -> enc_key, manifest_key"]
+    G2 -->|Đạt| G3
+    G2 -->|Vi phạm| R2["Từ chối & Xóa Staging\nInvalidArchiveError / LegacyKdfLimitError\n(Thư mục đích nguyên vẹn)"]
+
+    G3["Cổng 3 — Giải mã từng khung 'R' trên Staging & Kiểm biên/Đường dẫn\n• Kiểm seq_idx liên tục 0..N-1 & biên ct_len trước khi cấp phát RAM\n• Xác thực thẻ AES-256-GCM + AAD 45B; cập nhật stream_sha256\n• _safe_relative_path() + chống va chạm hoa thường trên Staging"]
+    G3 -->|Đạt| G4
+    G3 -->|Vi phạm| R3["Từ chối & Xóa Staging\nAuthenticationError / InvalidArchiveError / UnsafePathError\n(Thư mục đích nguyên vẹn)"]
+
+    G4["Cổng 4 — Xác thực toàn gói: Trailer 'T', stream_sha256, 0B dư & B2\n• Giải mã Trailer 'T' (manifest_key) + kiểm 0 byte dư ở EOF\n• Đối chiếu record_count, files, dirs, bytes & hmac.compare_digest(stream_sha256)\n• Kiểm kích thước tệp thực trên Staging + đối chiếu metadata.json B2 (nếu có)"]
+    G4 -->|Đạt đủ Cổng 1–4: Verify-before-Commit| G5
+    G4 -->|Vi phạm| R4["Từ chối & Xóa Staging\nAuthenticationError / InvalidArchiveError / MetadataMismatchError\n(Thư mục đích nguyên vẹn)"]
+
+    G5["Cổng 5 — Tiền kiểm hợp nhất (_preflight_merge) -> Commit & Best-Effort Rollback\n• Kiểm lại symlink/junction đích & tổ tiên, tên cấm Win32/ADS, xung đột overwrite=False\n• Sao lưu tệp cũ vào .yao-rollback-* (khi overwrite=True) rồi os.replace() sang đích"]
+    G5 -->|Hoàn tất| OK["Thành công: Xóa Staging & .yao-rollback-*\nTrả kết quả verified (hoặc legacy_unverified với YAO1)"]
+    G5 -->|Lỗi trước hoặc trong Commit| R5["Xử lý lỗi Commit\n• Trước ghi: UnsafePathError / FileExistsError (đích nguyên vẹn)\n• Lỗi I/O giữa ghi: _perform_rollback() (lỗi kép -> giữ nguyên .yao-rollback-*)"]

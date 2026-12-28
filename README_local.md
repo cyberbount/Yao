@@ -1,50 +1,47 @@
-# Yao
+# Yao (v0.2.0)
 
-Yao là ứng dụng desktop sao lưu và khôi phục dữ liệu có mã hóa, được xây dựng bằng Python và PySide6 cho đề tài môn Mật mã học.
+Yao là hệ thống sao lưu và khôi phục dữ liệu có mã hóa (Đề tài 2 — *Mật mã học và Chứng thực điện tử*, `CLO4` chính, `CLO7` bổ trợ), xây dựng trên Python và PySide6 với lõi mật mã độc lập giao diện.
 
-## Phạm vi bản đầu tiên
+## Kiến trúc & Định dạng Yao Archive Format (YAF v2)
 
-- Sao lưu một tệp hoặc một thư mục, giữ cấu trúc thư mục.
-- Dẫn xuất khóa bằng Argon2id.
-- Mã hóa và xác thực từng chunk bằng AES-256-GCM.
-- Khôi phục vào thư mục đích an toàn, có kiểm tra đường dẫn.
-- Giao diện không bị treo khi đang xử lý tác vụ dài.
-- Kiểm thử mật khẩu sai, bản sao bị sửa và khôi phục dữ liệu.
+- **Định dạng mặc định:** Tệp đơn `.yaf` (magic `b"YAO2"`, đặc tả mở tại `docs/YAF_FORMAT_SPEC.md`).
+- **Primitive mật mã chuẩn hóa:** `Argon2id` (`t=3`, `m=64 MiB`, `p=2`, `salt` 16B), `HKDF-SHA256` tách khóa `enc_key` / `manifest_key` theo `SHA-256(header_bytes)`, `AES-256-GCM` luồng 1 MiB/chunk với nonce tất định (`Y2RC`/`Y2TR`) và AAD 45 byte, cùng `stream_sha256` niêm phong trong Authenticated Trailer `'T'`.
+- **An toàn khôi phục:** Giải mã và xác minh toàn gói trên thư mục đệm Staging biệt lập (`0o700` POSIX) trước khi hợp nhất, chặn Path Traversal / symlink / NTFS junction / tên Win32 / ADS / va chạm hoa thường, hỗ trợ *best-effort rollback*.
+- **Tương thích ngược không phá hủy:** Đọc và xác minh bản sao `YAO1` (nhãn `legacy_unverified`) và thư mục cũ `{data.enc, metadata.json}` (đối chiếu chéo B2).
 
-## Cài đặt
+## Cài đặt & Vận hành
 
 ```bash
 python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
+.venv/bin/python -m pip install -r requirements.txt
+# Hoặc cài package (đi kèm font JetBrains Mono và lệnh yao / yao-cli):
+.venv/bin/python -m pip install .
 ```
 
-Chạy giao diện:
+Chạy giao diện Desktop hoặc CLI độc lập (không cần `PySide6` cho lõi `yao/`):
 
 ```bash
-python app.py
+.venv/bin/python app.py
+.venv/bin/python -m yao.cli --help
 ```
 
-Chạy kiểm thử:
+Khôi phục độc lập bằng trình đọc tham chiếu (không import `yao/` hoặc `ui/`):
 
 ```bash
-python -m unittest discover -s tests -v
+.venv/bin/python docs/reference_yaf_reader.py backup.yaf --extract ./restored
 ```
 
-## Định dạng bản sao
+Chạy bộ kiểm thử tự động (`64` ca trên 6 mô-đun):
 
-File `.yao` có header JSON chứa tham số Argon2id và kích thước chunk. Mỗi chunk được mã hóa độc lập bằng nonce riêng và AES-GCM tag. Header cùng metadata của record được đưa vào associated data, vì vậy sửa header, đường dẫn hoặc thứ tự chunk đều làm kiểm tra xác thực thất bại.
+```bash
+QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s tests -v
+```
 
-Mật khẩu không được ghi vào file, cấu hình hoặc log. Bản sao được ghi vào file tạm rồi đổi tên nguyên tử khi hoàn tất.
+## Đóng gói Windows 11 Native
 
-## Đóng gói Windows
-
-Sau khi kiểm tra ứng dụng trên Windows:
+Chạy trên Windows PowerShell từ thư mục gốc dự án (xem chi tiết tại `docs/BUILD_AND_RECOVERY.md`):
 
 ```powershell
-py -m pip install -r requirements.txt
-py -m pip install pyinstaller
-pyinstaller --noconfirm --clean --windowed --name Yao app.py
+Set-ExecutionPolicy -Scope Process Bypass
+.\packaging\build_windows.ps1
 ```
-
-Bản build thử nằm trong `dist/Yao/`. Nên kiểm tra bản thư mục này trước khi dùng tùy chọn `--onefile`.

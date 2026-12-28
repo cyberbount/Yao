@@ -5,11 +5,15 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QFrame,
     QHBoxLayout,
+    QHeaderView,
     QLabel,
     QLineEdit,
     QListWidget,
+    QProgressBar,
     QVBoxLayout,
 )
+
+from yao import __version__ as YAO_VERSION
 
 from .picker import SafeComboBox
 from .widgets import ActivityChart, card
@@ -41,7 +45,9 @@ def dashboard(w):
     hero_row.setSpacing(24)
     hero_left = QVBoxLayout()
     hero_left.setSpacing(8)
-    w.hero_badge = QLabel("ARGON2ID · AES-256-GCM · AAD VERIFIED", objectName="hero-pill")
+    w.hero_badge = QLabel(
+        "ARGON2ID · HKDF-SHA256 · AES-256-GCM · YAF V2", objectName="hero-pill"
+    )
     hero_left.addWidget(w.hero_badge)
     hero_left.addWidget(QLabel("Trung tâm Điều khiển Yao", objectName="hero-title"))
     w.system_detail = QLabel()
@@ -56,7 +62,10 @@ def dashboard(w):
     w.device_inspector_button = w.button(
         "◈ Quét thiết bị · Ổ đĩa", w._open_device_inspector, busy=True
     )
-    for btn in (b1, b2, w.device_inspector_button):
+    w.benchmark_button = w.button(
+        "◈ Thống kê hiệu năng", w._open_benchmark_dialog, busy=True
+    )
+    for btn in (b1, b2, w.device_inspector_button, w.benchmark_button):
         btn.setMinimumWidth(220)
         hero_actions.addWidget(btn)
     hero_row.addLayout(hero_actions)
@@ -69,10 +78,12 @@ def dashboard(w):
         "Bản sao hoàn tất",
         "Dữ liệu đã sao lưu",
         "Khôi phục thành công",
-        "Toàn vẹn GCM",
+        "Xác thực YAF",
     ):
         frame, inside = card(title)
-        value = QLabel("0" if title != "Toàn vẹn GCM" else "100%", objectName="metric")
+        value = QLabel(
+            "0" if title != "Xác thực YAF" else "Chưa có dữ liệu", objectName="metric"
+        )
         w.metrics.append(value)
         inside.addWidget(value)
         row.addWidget(frame)
@@ -85,7 +96,10 @@ def dashboard(w):
     w.chart = ActivityChart()
     chart_inside.addWidget(w.chart)
     chart_inside.addWidget(
-        note(chart_inside, "Chunk 1 MiB · Nonce 96-bit riêng · Xác thực AAD Header + Path")
+        note(
+            chart_inside,
+            "YAF v2 · Chunk 1 MiB · Nonce tất định · SHA-256 Stream + Trailer 'T' AES-GCM",
+        )
     )
     telemetry_row.addWidget(chart_frame, 7)
 
@@ -109,7 +123,8 @@ def dashboard(w):
 
 def backup(w):
     layout = w.page(
-        "Sao lưu", "Chọn nhiều nguồn, quét phạm vi rồi tạo thư mục bản sao mã hóa."
+        "Sao lưu",
+        "Chọn nhiều nguồn, quét phạm vi rồi tạo tệp bản sao Yao Archive Format (.yaf) độc lập.",
     )
     frame, inside = card("01 / Nguồn dữ liệu")
     row = QHBoxLayout()
@@ -178,18 +193,34 @@ def backup(w):
     layout.addWidget(frame)
     frame, inside = card("02 / Nơi lưu và mật khẩu")
     w.archive_edit = w.path_row(
-        inside, "Thư mục bản sao mới", "Chọn nơi lưu", w._choose_archive
+        inside, "Tệp bản sao YAF (.yaf)", "Chọn nơi lưu .yaf", w._choose_archive
     )
-    w.archive_edit.setPlaceholderText("Chọn nơi lưu hoặc nhập đường dẫn thư mục bản sao…")
-    w.password_edit = w.password("Mật khẩu bảo vệ bản sao")
+    w.archive_edit.setPlaceholderText(
+        "Chọn nơi lưu hoặc nhập đường dẫn tệp .yaf (ví dụ: Ban-sao-2026.yaf)…"
+    )
+    w.password_edit = w.password("Mật khẩu bảo vệ bản sao (tối thiểu 12 ký tự)")
+    w.password_edit.textChanged.connect(w._update_password_strength)
     w.confirm_password = w.password("Nhập lại mật khẩu")
     inside.addWidget(w.password_edit)
+    strength_row = QHBoxLayout()
+    strength_row.setContentsMargins(2, 0, 2, 0)
+    strength_row.setSpacing(10)
+    w.password_strength_bar = QProgressBar()
+    w.password_strength_bar.setRange(0, 100)
+    w.password_strength_bar.setValue(0)
+    w.password_strength_bar.setTextVisible(False)
+    w.password_strength_bar.setMaximumHeight(6)
+    w.password_strength_label = QLabel("Độ mạnh: Chưa nhập (0/100)", objectName="muted")
+    w.password_strength_label.setMinimumWidth(210)
+    strength_row.addWidget(w.password_strength_bar, 1)
+    strength_row.addWidget(w.password_strength_label)
+    inside.addLayout(strength_row)
     inside.addWidget(w.confirm_password)
     note(
         inside,
-        "Bản sao gồm data.enc và metadata.json; giữ cả hai tệp để khôi phục.",
+        "Định dạng mặc định: Yao Archive Format (YAF v2, .yaf). Tạo một tệp duy nhất bảo vệ cả nội dung, tên tệp và Trailer 'T' (không cần metadata.json ngoài).",
     )
-    w.backup_button = w.button("Tạo bản sao", w._start_backup, primary=True, busy=True)
+    w.backup_button = w.button("Tạo bản sao .yaf", w._start_backup, primary=True, busy=True)
     inside.addWidget(w.backup_button)
     layout.addWidget(frame)
     layout.addStretch()
@@ -198,19 +229,40 @@ def backup(w):
 
 def restore(w):
     layout = w.page(
-        "Khôi phục", "Chọn thư mục bản sao, nhập mật khẩu và chọn nơi nhận dữ liệu."
+        "Khôi phục",
+        "Chọn tệp .yaf / .yao (hoặc thư mục bản sao cũ), xem thông tin sơ bộ, xác minh toàn vẹn và khôi phục.",
     )
     frame, inside = card("01 / Bản sao cần khôi phục")
-    w.restore_archive_edit = w.path_row(
-        inside,
-        "Thư mục chứa data.enc và metadata.json",
-        "Chọn bản sao",
-        w._choose_restore_archive,
+    archive_row = QHBoxLayout()
+    w.restore_archive_edit = QLineEdit()
+    w.restore_archive_edit.setPlaceholderText(
+        "Đường dẫn tệp .yaf / .yao hoặc thư mục bản sao cũ (data.enc + metadata.json)…"
     )
+    w._busy_controls.append(w.restore_archive_edit)
+    archive_row.addWidget(w.restore_archive_edit, 1)
+    archive_row.addWidget(
+        w.button("Chọn tệp .yaf/.yao", w._choose_restore_archive, busy=True)
+    )
+    archive_row.addWidget(
+        w.button("Chọn thư mục cũ", w._choose_restore_folder, busy=True)
+    )
+    inside.addLayout(archive_row)
     w.metadata_label = note(inside, "Chưa chọn bản sao.")
-    inside.addWidget(w.button("Đọc thông tin bản sao", w._show_metadata, busy=True))
+    preview_actions = QHBoxLayout()
+    preview_actions.addWidget(
+        w.button("Đọc thông tin sơ bộ (chưa xác thực)", w._show_metadata, busy=True)
+    )
+    w.verify_button = w.button("Kiểm tra toàn vẹn", w._start_verify, busy=True)
+    preview_actions.addWidget(w.verify_button)
+    preview_actions.addStretch()
+    inside.addLayout(preview_actions)
     w.restore_password_edit = w.password("Mật khẩu của bản sao")
     inside.addWidget(w.restore_password_edit)
+    w.allow_legacy_high_kdf_check = QCheckBox(
+        "Cho phép tham số Argon2id di sản vượt ngưỡng mới (chỉ bật với tệp YAO1 cũ đáng tin cậy)"
+    )
+    w._busy_controls.append(w.allow_legacy_high_kdf_check)
+    inside.addWidget(w.allow_legacy_high_kdf_check)
     layout.addWidget(frame)
     frame, inside = card("02 / Vị trí khôi phục")
     w.restore_destination_edit = w.path_row(
@@ -224,7 +276,7 @@ def restore(w):
     inside.addWidget(w.conflict_combo)
     note(
         inside,
-        "Nhiều nguồn được đặt dưới từng thư mục gốc riêng. Với một thư mục nguồn, nội dung được khôi phục trực tiếp vào đích.",
+        "Nhiều nguồn được đặt dưới từng thư mục gốc riêng. Với một thư mục nguồn, nội dung được khôi phục trực tiếp vào đích sau khi xác thực xong trên staging.",
     )
     w.restore_button = w.button(
         "Khôi phục dữ liệu", w._start_restore, primary=True, busy=True
@@ -244,8 +296,13 @@ def history(w):
     row.addStretch()
     layout.addLayout(row)
     w.history_table = w.table(
-        ["Thời gian", "Tác vụ", "Trạng thái", "Số tệp", "Dung lượng", "Giây"]
+        ["Thời gian", "Tác vụ", "Kết quả", "Xác thực", "Số tệp", "Dung lượng", "Giây"]
     )
+    hdr = w.history_table.horizontalHeader()
+    for col in (0, 2, 4, 5, 6):
+        hdr.setSectionResizeMode(col, QHeaderView.ResizeMode.ResizeToContents)
+    for col in (1, 3):
+        hdr.setSectionResizeMode(col, QHeaderView.ResizeMode.Stretch)
     w.history_table.setMinimumHeight(240)
     w.history_table.itemSelectionChanged.connect(w._history_selection)
     layout.addWidget(w.history_table)
@@ -308,7 +365,7 @@ def settings(w):
     frame, inside = card("Thông tin ứng dụng")
     note(
         inside,
-        f"Yao 0.2.0\nĐịnh dạng: thư mục bản sao mã hóa\nDữ liệu ứng dụng: {w.store.directory}",
+        f"Yao {YAO_VERSION}\nĐịnh dạng mặc định: Yao Archive Format (YAF v2, .yaf)\nHỗ trợ đọc ngược: .yao, YAO1 và thư mục bản sao cũ (data.enc + metadata.json)\nDữ liệu ứng dụng: {w.store.directory}",
     )
     layout.addWidget(frame)
     layout.addStretch()

@@ -1,0 +1,56 @@
+[715] | **Mã phát hiện** | **FIND-001** |
+[715] | **Mã phát hiện** | **FIND-002** |
+[715] | **Mã phát hiện** | **FIND-003** |
+[715] | **Mã phát hiện** | **FIND-004** |
+[715] | **Mã phát hiện** | **FIND-005** |
+[715] | **Mã phát hiện** | **FIND-006** |
+[715] | **Mã phát hiện** | **FIND-007** |
+[715] | **Mã phát hiện** | **FIND-008 (Mở rộng §6.3 & §4.1)** |
+[715] | **Mã phát hiện** | **FIND-009** |
+[715] | **Mã phát hiện** | **FIND-010** |
+[715] | **Mã phát hiện** | **FIND-011** |
+[715] | **Mã phát hiện** | **FIND-012** |
+[715] | **Mã phát hiện** | **FIND-013** |
+[715] | **Mã phát hiện** | **FIND-014** |
+[715] | **Mã phát hiện** | **FIND-015** |
+[715] | **Mã phát hiện** | **FIND-016** |
+[715] | **Mã phát hiện** | **FIND-017** |
+[715] | **Mã phát hiện** | **FIND-018** |
+[715] | **Mã phát hiện** | **FIND-019** |
+[724] | **FIND-001** | YAO1 chỉ dùng AEAD độc lập theo từng bản ghi (`'D'`/`'F'`) kết thúc bằng 1 byte rõ `b\"E\"`, không có trường thứ tự toàn cục và không có bản ghi kết thúc/manifest xác thực tổng hợp. | Lỗ hổng thiết kế & triển khai định dạng
+[724] | **FIND-002** | `restore_backup()` đọc `U32 plaintext_length` trực tiếp để cấp phát buffer `_read_exact(handle, pt_len + 16)` trước khi xác thực GCM tag, và không kiểm chứng `header[\"chunk_size\"]`. | Lỗ hổng kiểm soát tài nguyên đầu vào 
+[724] | **FIND-003** | Ghi `relative_path`, `size`, `source_names`, `created_at` ở dạng rõ vào `data.enc` để tạo `AAD` cho từng bản ghi, nhưng tài liệu diễn giải nhầm xác thực AAD thành bảo mật bí mật siêu dữ liệu. | Hạn chế bảo mật YAO1 + Sai lệ
+[724] | **FIND-004** | `read_folder_metadata()` chỉ kiểm tra schema 3 khóa tĩnh (`format`, `version`, `payload`), bỏ qua đối chiếu chéo số liệu với `data.enc`, và UI hiển thị thông tin chưa xác thực như dữ liệu tin cậy. | Sai sót triển khai + Thi
+[724] | **FIND-005** | `KdfParams.from_dict()` đặt trần `m <= 1 GiB, t <= 20` khá cao (`5,71s` + `1 GiB` RAM trước khi xác thực mật khẩu) và báo cáo chưa đối chiếu `p=2` với RFC 9106 §4 (`p=4`). | Ngưỡng tài nguyên lỏng + Thiếu căn cứ RFC |
+[724] | **FIND-006** | `staging` đặt ở `target.parent` (rủi ro `EXDEV` khi `target` là mountpoint) và `_merge_staging()` chép/đổi tên tuần tự từng tệp không có vùng sao lưu hoàn tác nếu hỏng I/O giữa chừng, trong khi báo cáo gọi là *\"tính nguyên
+[724] | **FIND-007** | `MainWindow._task_result()` không đọc `result.skipped` cho nhánh `backup`, ghi `status=\"success\"` dù có tệp/thư mục bị bỏ qua do quyền/symlink. | Thiếu xử lý trạng thái tác vụ |
+[724] | **FIND-008A** | `_safe_relative_path()` kiểm tra đường dẫn kiểu POSIX (`PurePosixPath`), chưa xét tên thiết bị dành riêng Win32 (`CON`, `NUL`,...), dấu `:` (NTFS ADS), khoảng trắng/dấu chấm cuối và reparse point Windows. | Thiếu phòng vệ 
+[724] | **FIND-008B** | `create_backup()` và `_start_backup()` chấp nhận mọi mật khẩu khác rỗng (kể cả 1 ký tự), chưa cảnh báo/xác nhận khi điểm mạnh mật khẩu yếu (`< 40/100`). | Thiếu kiểm soát chính sách mật khẩu |
+[724] | **FIND-009** | `LocalAuthServer` không thu hồi `google_state` sau callback; `exchange_google_code()` chỉ đọc `/v1/userinfo` `email` mà không xác minh `id_token` JWT (claims `iss`/`aud`/`sub`/`exp`), `email_verified` hay định danh theo `su
+[724] | **FIND-010A** | Desktop dialog dùng `source_key=\"local\"` còn `LocalAuthServer` dùng `client_address[0]` (`\"127.0.0.1\"`), tách thành 2 bộ đếm rate limit. | Sai sót logic rate-limit |
+[724] | **FIND-010B** | `StateStore` tạo `state.sqlite3` theo umask mặc định (`0644`), để user cục bộ khác đọc được hash Argon2id & lịch sử đường dẫn. | Thiếu hardening quyền tệp |
+[724] | **FIND-010C** | Schema SQLite không bật `PRAGMA foreign_keys = ON` và không định nghĩa FK, gây lệch với mô tả ERD `Hình 7`. | Lệch thiết kế/sơ đồ vs DDL |
+[724] | **FIND-011** | `48-bit` SHA-256 của `machine-id` bị hiểu nhầm thành cơ chế xác thực thiết bị mạnh ở vài đoạn báo cáo. | Nhầm lẫn nhận diện vs xác thực |
+[724] | **FIND-012** | Bộ `30` test thiếu nhiều ca tiêu cực & biên sau khi tinh gọn test cũ (mất nguyên tệp, truncate giữa chunk, header/metadata giả, traversal E2E, symlink đích, hủy khôi phục, `> 1 MiB`, `overwrite=True`). | Thiếu độ bao phủ ki
+[724] | **FIND-013A** | `benchmark.py` đo 1 lượt/mức trên `/tmp` WSL2 page-cache với 2 tệp mẫu lặp lại, dẫn đến biến động lớn giữa các lần chạy (`241–471 MiB/s`). | Hạn chế phương pháp thực nghiệm |
+[724] | **FIND-013B** | Dashboard hiển thị chuỗi cứng `\"Toàn vẹn GCM\": \"100%\"` không phản ánh lỗi xác thực/bỏ qua hay xác minh thực tế. | Sai sót hiển thị UI |
+[724] | **FIND-014..019** | Lỗi biên tập tài liệu DOCX thủ công, sai phạm vi mô tả công cụ tĩnh Bandit/Ruff, thiếu đối chiếu ngược mã nguồn cho 4 sơ đồ, bỏ sót `CLO4`/`CLO7` và nhận định tuyệt đối hóa. | Lỗi báo cáo học thuật |
+[724] > **Khuyến nghị kiến trúc:** Chọn **Phương án B (`YAO2`)** vì giải quyết triệt để đồng thời cả **FIND-001** (toàn vẹn chuỗi bản ghi toàn gói), **FIND-002** (chống cấp phát RAM vô hạn trước xác thực), và **FIND-003** (bí mật cả nội dung lẫn 
+[724] | **FIND-001** | YAO1 dùng `'E'` rõ, thiếu thứ tự toàn cục & manifest xác thực | Triển khai `YAO2`: HKDF subkeys + `seq_idx` trong AAD + Encrypted Trailer `'T'` (`manifest_sha256`, counts) | `yao/archive.py`, `yao/crypto.py`, `yao/folder_ba
+[724] | **FIND-002** | Đọc `pt_len` trước GCM tag; không kiểm `chunk_size` | Chặn `chunk_size` `[64 KiB, 16 MiB]` + `ct_len <= chunk_size + overhead` + `seq_idx == expected` trước đọc (cho cả YAO2 & YAO1) | `yao/archive.py` | Test `pt_len=128 MiB
+[724] | **FIND-003** | Path/size lưu plaintext trong `data.enc`; báo cáo nhầm | Mã hóa `kind`, `path`, `size`, `chunk_index` bên trong AEAD record YAO2; tách rõ trong báo cáo | `yao/archive.py`, `yao/folder_backup.py` | Kiểm tra byte thô `data.en
+[724] | **FIND-004** | `read_folder_metadata()` không đối chiếu với `data.enc` | Thêm kiểm chứng khớp `metadata.json` (`archive_id`, `cipher`, `kdf`, `chunk_size`, và counts nếu có) trước `_merge_staging`; dán nhãn UI chưa xác thực | `yao/folder_
+[724] | **FIND-005** | Ngưỡng `1 GiB, t=20` mất `5,71s` + thiếu đối chiếu RFC 9106 | Hạ trần `m <= 512 MiB` (hoặc `256 MiB`), `t <= 10`, `t*m <= 1 GiB-pass`; giữ tạo mặc định `64M, t=3, p=2`; sửa giải thích RFC 9106 | `yao/crypto.py` (+ test & bá
+[724] | **FIND-006** | Staging tại `target.parent` (rủi ro `EXDEV`); không rollback khi merge lỗi | Đưa staging vào trong `target` (`.yao-staging-*`), thêm rollback stack (`.yao-rollback-*`), kiểm đĩa & symlink/junction ngay trước ghi | `yao/arch
+[724] | **FIND-007** | Bỏ qua tệp lỗi quyền vẫn log `success` | Phân trạng thái `partial_success` / cảnh báo rõ `skipped` trong UI, SQLite, CSV & `'T'` | `yao/archive.py`, `yao/folder_backup.py`, `ui/main_window.py` | Test backup có thư mục `chmo
+[724] | **FIND-008A** | Chưa chặn tên thiết bị Win32, ADS `:`, junction & va chạm case | Kiểm tra tên cấm Win32/NTFS ADS khi đích là Windows/WSL `/mnt/*`, kiểm `is_junction()`, phát hiện trùng tên `casefold()` | `yao/archive.py` | Unit & integrat
+[724] | **FIND-008B** | Cho phép tạo bản sao lưu mật khẩu 1 ký tự không cảnh báo | Cảnh báo xác nhận khi điểm độ mạnh `< 40` trên GUI sao lưu (giữ API tương thích) | `ui/main_window.py` | Kiểm tra logic cảnh báo với mật khẩu yếu | Baseline: tạo t
+[724] | **FIND-009** | `google_state` dùng nhiều lần; không kiểm `sub`, `email_verified`, `id_token` | `google_state` single-use + TTL; verify claims `id_token` từ `/token` & `email_verified` + khóa tài khoản theo `sub` | `yao/auth.py` | Test gọi
+[724] | **FIND-010A** | Lockout tách `\"local\"` vs `\"127.0.0.1\"` | Thống nhất `source_key` cục bộ (`\"local_device\"`) | `yao/auth.py`, `ui/dialogs.py` | Test sai 5 lần trên GUI rồi thử tiếp qua HTTP bị khóa | Baseline: bypass qua kênh HTTP (`
+[724] | **FIND-010B** | `state.sqlite3` quyền `0644` | `os.chmod(self.path, 0o600)` trên POSIX | `yao/state.py` | Test kiểm tra `(stat.S_IMODE & 0o077) == 0` trên Linux | Baseline: `-rw-r--r--` (`EXP7/8`) -> Sau sửa: **`-rw-------` (`0600`)** |
+[724] | **FIND-010C** | Không có SQLite FK; ERD vẽ sai | Cập nhật ERD & tài liệu (giữ `history` không ràng buộc xóa cứng theo user, hoặc bật FK cho bảng phụ thuộc) | `yao/state.py` (tùy chọn), báo cáo/ERD | Test hành vi bảng SQLite khớp thiết kế 
+[724] | **FIND-011** | Diễn giải nhầm `device_id` 48-bit trong báo cáo | Chỉ cần làm rõ giới hạn phân tách định danh vs xác thực mật mã | *(Không sửa code)* -> Cập nhật báo cáo | Không cần test code mới | Sửa mô tả Mục 1.7, 3.3 |
+[724] | **FIND-012** | Thiếu test symlink đích, hủy restore, >1 MiB, E2E traversal | Viết đầy đủ các ca kiểm thử hồi quy + phân biệt mock tests | `tests/test_archive.py`, `tests/test_auth_permissions.py`, `tests/test_security_controls.py` | Chạy 
+[724] | **FIND-013A** | Benchmark 1 lượt trong page-cache; biến động cao | Thêm `--repeats` (mặc định 1 khi chạy nhanh UI, >=3–5 khi tạo bằng chứng) tính mean/min/max/stddev + bộ nhiều tệp nhỏ | `benchmark.py` *(chỉ đo lại thật khi bạn duyệt)* | 
+[724] | **FIND-013B** | Dashboard cứng `\"Toàn vẹn GCM\": \"100%\"` | Tính từ số liệu thực (`history`): hiển thị trạng thái xác thực thực tế (số lượt đạt / cảnh báo YAO1 / số lỗi toàn vẹn) | `ui/main_window.py` | Test logic tính chỉ số Dashboard 
+[724] | **FIND-014..019** | Sai phạm vi Bandit/Ruff, 4 sơ đồ sai, DOCX mất số trang/footnotes/CLO/trùng `[5]` | Chạy lại kiểm chứng thật, vẽ lại 4 sơ đồ chuẩn xác, xuất lại báo cáo DOCX hoàn chỉnh | `scripts/export_bao_cao_yao.py` + `dtc245220047

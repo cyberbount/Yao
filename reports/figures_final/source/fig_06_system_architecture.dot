@@ -1,0 +1,53 @@
+digraph YaoSystemArchitecture {
+    rankdir=TB;
+    fontname="DejaVu Sans";
+    node [shape=record, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, penwidth=1.6];
+    edge [fontname="DejaVu Sans", fontsize=10, color="#3C424B", penwidth=1.5];
+
+    subgraph cluster_entry {
+        label="Tầng Giao diện & Điều phối (Entry Points)";
+        style="rounded";
+        color="#3C424B";
+        bgcolor="#FAF8F5";
+        GUI [label="{Desktop GUI (PySide6)|app.py, ui/main_window.py, pages.py, dialogs.py,\npicker.py, widgets.py, theme.py, branding.py, splash.py}", fillcolor="#FFFFFF", color="#3C424B"];
+        CLI [label="{Headless CLI (0 phụ thuộc PySide6)|yao/cli.py, packaging/cli_entry.py\n(version, info, backup, verify, restore)}", fillcolor="#FFFFFF", color="#3C424B"];
+    }
+
+    subgraph cluster_core {
+        label="Lõi xử lý Yao Core (yao/ — Độc lập 100% với PySide6 & ui/)";
+        style="rounded";
+        color="#672B3D";
+        bgcolor="#FAF5F6";
+        BIZ  [label="{Nghiệp vụ Archive & Tương thích|yao/archive.py (YAF v2 & YAO1)\nyao/folder_backup.py (B2) | yao/sources.py}", fillcolor="#FFFFFF", color="#672B3D"];
+        SAFE [label="{An toàn đường dẫn & Giao dịch tệp|yao/path_safety.py | yao/staging.py\nyao/errors.py}", fillcolor="#FFFFFF", color="#672B3D"];
+        CRYP [label="{Lõi Mật mã Chuẩn hóa|yao/crypto.py\n(argon2-cffi: Argon2id | cryptography: HKDF, AES-GCM, SHA-256)}", fillcolor="#F5EDE4", color="#672B3D", penwidth=2.0];
+        AUX  [label="{Trạng thái, Phiên, Thiết bị & Thực nghiệm|yao/state.py | yao/auth.py (auth_html.py)\nyao/permissions.py | yao/devices.py | yao/benchmark.py}", fillcolor="#FFFFFF", color="#3C424B"];
+    }
+
+    subgraph cluster_ref {
+        label="Đối chứng độc lập (0 import yao/ hoặc ui/)";
+        style="rounded,dashed";
+        color="#7C4D1E";
+        bgcolor="#FDF9F3";
+        REF [label="{Reference Reader|docs/reference_yaf_reader.py\n(Theo docs/YAF_FORMAT_SPEC.md)}", fillcolor="#FFFFFF", color="#7C4D1E"];
+    }
+
+    subgraph cluster_storage {
+        label="Tầng Dữ liệu & Hệ thống tệp (ext4 / NTFS)";
+        style="rounded";
+        color="#23533A";
+        bgcolor="#F6FAF7";
+        YAF [label="{Tệp lưu trữ YAF v2 (.yaf, magic b'YAO2') & Di sản (YAO1, B2)|Tự chứa đủ siêu dữ liệu giải mã — KHÔNG phụ thuộc SQLite}", fillcolor="#FFFFFF", color="#23533A"];
+        DB  [label="{Cơ sở dữ liệu cục bộ state.sqlite3|5 bảng: users, device_permissions, login_attempts, history, settings\n(Chỉ phục vụ quản trị phiên, quyền thiết bị & lịch sử)}", fillcolor="#FFFFFF", color="#3C424B"];
+    }
+
+    GUI -> BIZ [label="QThread TaskWorker"];
+    GUI -> AUX;
+    CLI -> BIZ [label="Gọi trực tiếp"];
+    BIZ -> SAFE;
+    BIZ -> CRYP;
+    BIZ -> YAF [label="Đọc / Ghi luồng"];
+    SAFE -> YAF [style=dashed, label="Staging & Rollback"];
+    AUX -> DB [label="SQLite '?' (0o600)"];
+    REF -> YAF [style=dashed, label="Đọc & Xác minh chéo"];
+}

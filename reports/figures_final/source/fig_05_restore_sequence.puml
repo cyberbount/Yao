@@ -1,0 +1,64 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam SequenceMessageAlign left
+skinparam ArrowColor #3C424B
+skinparam ParticipantBorderColor #672B3D
+skinparam ParticipantBackgroundColor #FAF8F5
+skinparam SequenceLifeLineBorderColor #6B7280
+skinparam SequenceGroupBorderColor #672B3D
+
+participant "GUI TaskWorker\n/ yao-cli" as Caller
+participant "ArchiveCore\n(yao/archive.py)" as Core
+participant "PathSafety\n(yao/path_safety.py)" as PathSafe
+participant "Crypto\n(yao/crypto.py)" as Crypto
+participant "Staging & FS\n(yao/staging.py)" as Stage
+
+Caller -> Core : restore_backup(archive, target, password, overwrite)
+activate Core
+
+Core -> PathSafe : validate_destination_root_no_symlinks(target)
+activate PathSafe
+PathSafe --> Core : OK (hoặc ném UnsafePathError trước khi tạo Staging)
+deactivate PathSafe
+
+Core -> Stage : mkdtemp(".yao-restore-*", chmod 0o700 POSIX)
+Core -> Core : Đọc magic (YAO2/YAO1) + HeaderJSON (<=128 KiB) + kiểm trần KDF
+
+Core -> Crypto : derive_key(Argon2id) + derive_archive_keys(HKDF-SHA256)
+activate Crypto
+Crypto --> Core : (enc_key, manifest_key) [del master_key]
+deactivate Crypto
+
+loop Mỗi khung bản ghi 'R' (seq = 0 .. N-1)
+  Core -> Core : Kiểm seq_idx & biên ct_len; cập nhật stream_sha256;\ngiải mã AES-256-GCM(enc_key, Nonce_R, AAD_R)
+  Core -> PathSafe : _safe_relative_path(raw_path)
+  Core -> Stage : Ghi vào Staging + kiểm va chạm hoa thường
+end
+
+Core -> Core : Giải mã Trailer 'T' (manifest_key) + kiểm 0B dư EOF\n+ hmac.compare_digest(stream_sha256) + kiểm kích thước tệp
+
+opt Thư mục sao lưu di sản B2 ({data.enc, metadata.json})
+  Core -> Core : pre_commit_check(): đối chiếu metadata.json trước hợp nhất
+end
+
+alt Sai mật khẩu, hỏng bản mã/Trailer, sai B2 hoặc đường dẫn nguy hiểm
+  Core -> Stage : rmtree(staging) trong finally; xóa tham chiếu khóa
+  Core --> Caller : Ném AuthenticationError / InvalidArchiveError / UnsafePathError\n(Thư mục đích hoàn toàn chưa bị ghi)
+else Toàn bộ Cổng 1–4 hợp lệ (Verify-before-Commit)
+  Core -> Stage : _merge_staging(staging, target, overwrite)
+  activate Stage
+  Stage -> PathSafe : _preflight_merge(): kiểm lại tổ tiên, Win32/ADS, xung đột tên
+  Stage -> Stage : Tạo .yao-rollback-*; di chuyển tệp đã xác thực sang target (os.replace)
+  opt Lỗi I/O (ENOSPC/EACCES) hoặc Hủy giữa pha Commit
+    Stage -> Stage : _perform_rollback() khôi phục từ .yao-rollback-*\n(Nếu hoàn tác lỗi -> giữ nguyên .yao-rollback-* & ném RollbackFailedError)
+  end
+  Stage --> Core : Hợp nhất hoàn tất (xóa .yao-rollback-*)
+  deactivate Stage
+  Core -> Stage : rmtree(staging) trong finally; xóa tham chiếu khóa
+  Core --> Caller : RestoreStats(task_status='success', verification_status='verified')
+end
+
+deactivate Core
+@enduml

@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yao"
+version = "0.2.0"
+description = "Cong cu sao luu va khoi phuc du lieu co ma hoa theo chuan Yao Archive Format (YAF)."
+readme = "README_local.md"
+requires-python = ">=3.12"
+dependencies = [
+    "PySide6>=6.7,<7",
+    "cryptography==51.0.1",
+    "argon2-cffi>=23.1,<26",
+]
+
+[project.scripts]
+yao = "ui.main_window:run"
+yao-cli = "yao.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["yao", "yao.*", "ui", "ui.*"]
+
+[tool.setuptools.package-data]
+ui = ["assets/fonts/*.ttf"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+include = [
+    "app.py",
+    "benchmark.py",
+    "yao/*.py",
+    "ui/*.py",
+    "tests/*.py",
+    "docs/*.py",
+]
+exclude = [
+    ".git",
+    ".venv",
+    "tools",
+    ".ruff_cache",
+]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "BLE"]
+
+[tool.bandit]
+targets = ["yao", "ui", "app.py", "benchmark.py"]
+exclude_dirs = ["tests", ".venv", "tools"]

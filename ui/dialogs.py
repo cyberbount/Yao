@@ -2,16 +2,21 @@
 
 from __future__ import annotations
 
+import json
 import os
+import tempfile
+from pathlib import Path
 
 from PySide6.QtCore import QThread, QTimer, Signal, Slot
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
+    QAbstractItemView,
     QApplication,
     QCheckBox,
     QDialog,
     QFrame,
     QHBoxLayout,
+    QHeaderView,
     QInputDialog,
     QLabel,
     QLineEdit,
@@ -21,23 +26,27 @@ from PySide6.QtWidgets import (
     QPushButton,
     QScrollArea,
     QStackedWidget,
+    QTableWidget,
+    QTableWidgetItem,
     QVBoxLayout,
     QWidget,
 )
 
 from yao.auth import (
+    LOCAL_AUTH_SOURCE_KEY,
     LocalAuthServer,
     authenticate_local_user,
     change_local_password,
     open_url_in_browser,
     register_local_user,
 )
+from yao.benchmark import run_benchmark, save_benchmark_json
 from yao.devices import scan_storage_devices
 from yao.permissions import PermissionCheck, current_device_id, device_profile
 from yao.state import StateStore
 
 from .branding import APP_NAME, YaoLogoWidget, load_jetbrains_mono
-from .widgets import attach_password_toggle, format_bytes
+from .widgets import attach_password_toggle, clear_layout, format_bytes
 
 
 def resolve_ui_font(point_size: int = 10) -> QFont:
@@ -66,7 +75,10 @@ class _AuthWorker(QThread):
                 authed = register_local_user(self.store, self.username, self.password)
             else:
                 authed = authenticate_local_user(
-                    self.store, self.username, self.password
+                    self.store,
+                    self.username,
+                    self.password,
+                    source_key=LOCAL_AUTH_SOURCE_KEY,
                 )
             self.succeeded.emit(authed)
         except ValueError as exc:
@@ -108,8 +120,8 @@ class AuthDialog(QDialog):
         )
         self.setWindowTitle(f"{APP_NAME} · Mở khóa thiết bị")
         self.setModal(True)
-        self.setMinimumWidth(560)
-        self.resize(580, 580)
+        self.setMinimumSize(580, 640)
+        self.resize(620, 660)
         self._browser_authenticated.connect(self._accept_from_browser)
         self._build_ui()
         self._server.start()
@@ -193,6 +205,7 @@ class AuthDialog(QDialog):
 
         self.browser_status = QLabel("Đang chờ xác thực…", objectName="muted")
         self.browser_status.setWordWrap(True)
+        self.browser_status.setMinimumHeight(38)
         inside.addWidget(self.browser_status)
         layout.addWidget(card)
 
@@ -280,7 +293,7 @@ class AuthDialog(QDialog):
         self.reg_user = QLineEdit()
         self.reg_user.setPlaceholderText("Tên tài khoản (3–40 ký tự)")
         self.reg_pass = QLineEdit()
-        self.reg_pass.setPlaceholderText("Mật khẩu (tối thiểu 6 ký tự)")
+        self.reg_pass.setPlaceholderText("Mật khẩu (tối thiểu 8 ký tự)")
         attach_password_toggle(self.reg_pass)
         self.reg_confirm = QLineEdit()
         self.reg_confirm.setPlaceholderText("Nhập lại mật khẩu")
@@ -519,7 +532,7 @@ class ChangePasswordDialog(QDialog):
         self.current_edit.setPlaceholderText("Mật khẩu hiện tại")
         attach_password_toggle(self.current_edit)
         self.new_edit = QLineEdit()
-        self.new_edit.setPlaceholderText("Mật khẩu mới (tối thiểu 6 ký tự)")
+        self.new_edit.setPlaceholderText("Mật khẩu mới (tối thiểu 8 ký tự)")
         attach_password_toggle(self.new_edit)
         self.confirm_edit = QLineEdit()
         self.confirm_edit.setPlaceholderText("Nhập lại mật khẩu mới")
@@ -610,6 +623,11 @@ class DeviceInspectorDialog(QDialog):
         self.resize(740, 580)
         self._build_ui()
         self._render_drives()
+
+    @property
+    def devices(self) -> list[dict]:
+        """Return a shallow copy of scanned storage device metadata."""
+        return list(self._devices)
 
     def closeEvent(self, event) -> None:
         if self._scan_worker is not None and self._scan_worker.isRunning():
@@ -725,16 +743,8 @@ class DeviceInspectorDialog(QDialog):
             f"Đã sao chép lệnh gắn {host_label} vào khay nhớ tạm: {hint}"
         )
 
-    def _populate_drives(self) -> None:
-        self._devices = scan_storage_devices(include_host=False)
-        self._render_drives()
-
     def _render_drives(self) -> None:
-        while self.drives_layout.count():
-            item = self.drives_layout.takeAt(0)
-            if item.widget():
-                item.widget().hide()
-                item.widget().deleteLater()
+        clear_layout(self.drives_layout)
         grants = self.store.list_device_permissions(self.username, self._device_id)
         granted_read = {g["path"] for g in grants if g["scope"] == "read"}
         granted_write = {g["path"] for g in grants if g["scope"] == "write"}
@@ -849,3 +859,196 @@ class DeviceInspectorDialog(QDialog):
         self.accept()
         if self.on_browse_drive is not None:
             self.on_browse_drive(path)
+
+
+class _BenchmarkWorker(QThread):
+    """Run 1/10/50/100 MiB benchmark in a temporary folder off the UI thread."""
+
+    completed = Signal(object)
+    failed = Signal(str)
+
+    def __init__(
+        self,
+        *,
+        sizes: tuple[int, ...] = (1, 10, 50, 100),
+        report_path: Path | None = None,
+        parent=None,
+    ) -> None:
+        super().__init__(parent)
+        self.sizes = sizes
+        self.report_path = report_path
+
+    def run(self) -> None:
+        try:
+            with tempfile.TemporaryDirectory(prefix="yao-ui-bench-") as tmp:
+                tmp_root = Path(tmp)
+                rows = run_benchmark(
+                    tmp_root / "datasets",
+                    tmp_root / "backup",
+                    sizes=self.sizes,
+                )
+            if self.report_path is not None:
+                save_benchmark_json(rows, self.report_path)
+            self.completed.emit(rows)
+        except Exception as exc:  # noqa: BLE001 -- surface benchmark error safely to UI.
+            self.failed.emit(str(exc))
+
+
+class BenchmarkDialog(QDialog):
+    """Interactive dialog displaying per-stage crypto benchmark metrics and runner."""
+
+    def __init__(
+        self,
+        *,
+        report_path: Path | None = None,
+        sizes: tuple[int, ...] = (1, 10, 50, 100),
+        parent: QWidget | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self.report_path = (
+            report_path
+            or Path(__file__).resolve().parents[1] / "reports" / "benchmark_results.json"
+        )
+        self.sizes = sizes
+        self._worker: _BenchmarkWorker | None = None
+        self.setWindowTitle(f"{APP_NAME} · Thống kê hiệu năng mật mã")
+        self.setModal(True)
+        self.setMinimumWidth(920)
+        self.resize(1040, 500)
+        self._build_ui()
+        self._load_existing()
+
+    def closeEvent(self, event) -> None:
+        if self._worker is not None and self._worker.isRunning():
+            self._worker.wait(3000)
+        super().closeEvent(event)
+
+    def _build_ui(self) -> None:
+        root = QVBoxLayout(self)
+        root.setContentsMargins(24, 22, 24, 22)
+        root.setSpacing(14)
+
+        hero = QFrame(objectName="hero")
+        hero_layout = QVBoxLayout(hero)
+        hero_layout.setContentsMargins(22, 16, 22, 16)
+        hero_layout.setSpacing(4)
+        hero_layout.addWidget(
+            QLabel("Thống kê & Phân rã Hiệu năng YAF v2 (.yaf)", objectName="hero-title")
+        )
+        hero_layout.addWidget(
+            QLabel(
+                "Đo Argon2id + HKDF-SHA256, mã hóa/giải mã chunk 1 MiB, Trailer 'T' & đối chiếu SHA-256."
+            )
+        )
+        root.addWidget(hero)
+
+        controls = QHBoxLayout()
+        self.status_label = QLabel(
+            f"Tệp kết quả: {self.report_path}", objectName="muted"
+        )
+        self.status_label.setWordWrap(True)
+        controls.addWidget(self.status_label, 1)
+        self.run_button = QPushButton(
+            "▶ Chạy đo hiệu năng (1–100 MiB)", objectName="primary"
+        )
+        self.run_button.clicked.connect(self._start_benchmark)
+        controls.addWidget(self.run_button)
+        root.addLayout(controls)
+
+        headers = [
+            "Mức",
+            "KDF Lưu\n(s)",
+            "AES+I/O\n(s)",
+            "Tổng Lưu\n(s)",
+            "Lưu\n(MiB/s)",
+            "KDF Hồi\n(s)",
+            "Giải mã\n(s)",
+            "Merge\n(s)",
+            "Tổng Hồi\n(s)",
+            "Hồi\n(MiB/s)",
+            "Khớp",
+        ]
+        self.table = QTableWidget(0, len(headers))
+        self.table.setHorizontalHeaderLabels(headers)
+        self.table.verticalHeader().hide()
+        self.table.horizontalHeader().setSectionResizeMode(
+            QHeaderView.ResizeMode.Stretch
+        )
+        self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        root.addWidget(self.table, 1)
+
+        footer = QHBoxLayout()
+        footer.addStretch()
+        close_btn = QPushButton("Đóng")
+        close_btn.clicked.connect(self.accept)
+        footer.addWidget(close_btn)
+        root.addLayout(footer)
+
+    def _load_existing(self) -> None:
+        if not self.report_path.is_file():
+            self.status_label.setText(
+                "Chưa có benchmark_results.json. Bấm «Chạy đo hiệu năng» để thực hiện đo trên máy này."
+            )
+            return
+        try:
+            data = json.loads(self.report_path.read_text(encoding="utf-8"))
+            rows = data.get("rows") or []
+            self._populate_rows(rows)
+            generated = data.get("generated_at", "")
+            self.status_label.setText(
+                f"Đã nạp {len(rows)} mức dung lượng từ {self.report_path.name}"
+                + (f" ({generated})" if generated else "")
+            )
+        except (OSError, ValueError, TypeError) as exc:
+            self.status_label.setText(f"Không đọc được kết quả cũ: {exc}")
+
+    def _populate_rows(self, rows: list[dict]) -> None:
+        self.table.setRowCount(len(rows))
+        for r_idx, row in enumerate(rows):
+            values = [
+                f"{row.get('size_mib', 0)} MiB",
+                f"{float(row.get('backup_kdf_seconds', 0.0)):.4f}",
+                f"{float(row.get('backup_encrypt_io_seconds', 0.0)):.4f}",
+                f"{float(row.get('backup_seconds', 0.0)):.4f}",
+                f"{float(row.get('backup_mib_per_sec', 0.0)):.2f}",
+                f"{float(row.get('restore_kdf_seconds', 0.0)):.4f}",
+                f"{float(row.get('restore_decrypt_staging_seconds', 0.0)):.4f}",
+                f"{float(row.get('restore_merge_seconds', 0.0)):.4f}",
+                f"{float(row.get('restore_seconds', 0.0)):.4f}",
+                f"{float(row.get('restore_mib_per_sec', 0.0)):.2f}",
+                "Khớp SHA-256" if row.get("bytes_match") else "Sai lệch",
+            ]
+            for c_idx, val in enumerate(values):
+                self.table.setItem(r_idx, c_idx, QTableWidgetItem(val))
+
+    def _start_benchmark(self) -> None:
+        if self._worker is not None and self._worker.isRunning():
+            return
+        self.run_button.setEnabled(False)
+        self.run_button.setText("Đang đo hiệu năng…")
+        self.status_label.setText(
+            "Đang tạo bộ dữ liệu mẫu và đo thời gian sao lưu/khôi phục…"
+        )
+        self._worker = _BenchmarkWorker(
+            sizes=self.sizes, report_path=self.report_path, parent=self
+        )
+        self._worker.completed.connect(self._on_completed)
+        self._worker.failed.connect(self._on_failed)
+        self._worker.start()
+
+    @Slot(object)
+    def _on_completed(self, rows: list[dict]) -> None:
+        self.run_button.setEnabled(True)
+        self.run_button.setText("▶ Chạy đo hiệu năng (1–100 MiB)")
+        self._populate_rows(rows)
+        self.status_label.setText(
+            f"Đo hoàn tất {len(rows)} mức dung lượng và đã lưu {self.report_path.name}."
+        )
+
+    @Slot(str)
+    def _on_failed(self, message: str) -> None:
+        self.run_button.setEnabled(True)
+        self.run_button.setText("▶ Chạy đo hiệu năng (1–100 MiB)")
+        self.status_label.setText(f"Không thể chạy benchmark: {message}")
+        QMessageBox.warning(self, "Lỗi đo hiệu năng", message)

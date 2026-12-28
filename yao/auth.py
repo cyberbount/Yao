@@ -13,6 +13,7 @@ import secrets
 import shutil
 import sqlite3
 import threading
+import time
 import urllib.error
 import urllib.request
 import webbrowser
@@ -22,19 +23,41 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlparse
 
-from .crypto import KdfParams, b64decode, b64encode, derive_key, new_salt
-from .sources import _is_wsl
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.asymmetric import ec, padding, rsa
+
+from .auth_html import render_auth_form_page, render_html_document
+from .crypto import (
+    MIN_ACCOUNT_PASSWORD_LEN,
+    KdfParams,
+    b64decode,
+    b64encode,
+    derive_key,
+    new_salt,
+)
+from .errors import (
+    AccountRateLimitError,
+    AuthError,
+    OidcVerificationError,
+    PasswordPolicyError,
+)
+from .sources import is_wsl
 from .state import StateStore
 
 _USERNAME_RE = re.compile(r"^[a-zA-Z0-9_.-]{3,40}$")
-_MIN_PASSWORD_LEN = 6
+LOCAL_AUTH_SOURCE_KEY = "local"
+_LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
+_DEFAULT_OAUTH_STATE_TTL_SECONDS = 300.0
 _GOOGLE_AUTH_ENDPOINT = "https://accounts.google.com/o/oauth2/v2/auth"
 _GOOGLE_TOKEN_ENDPOINT = "https://oauth2.googleapis.com/token"
-_GOOGLE_USERINFO_ENDPOINT = "https://openidconnect.googleapis.com/v1/userinfo"
+_GOOGLE_JWKS_ENDPOINT = "https://www.googleapis.com/oauth2/v3/certs"
+_GOOGLE_ISSUERS = frozenset({"https://accounts.google.com", "accounts.google.com"})
+_SENSITIVE_OIDC_TOKENS = frozenset({"access_token", "id_token", "refresh_token"})
 
 
 def _find_browser_executable() -> str | None:
-    if _is_wsl():
+    if is_wsl():
         candidates = [
             Path("/mnt/c/Program Files/Google/Chrome/Application/chrome.exe"),
             Path("/mnt/c/Program Files (x86)/Google/Chrome/Application/chrome.exe"),
@@ -94,21 +117,29 @@ def open_url_in_browser(url: str) -> tuple[bool, str]:
     return False, "unavailable"
 
 
+def resolve_local_source_key(client_address: str | None = None) -> str:
+    """Map local Desktop and loopback browser clients to one shared rate-limit bucket."""
+    cleaned = (client_address or "").strip().casefold()
+    if not cleaned or cleaned in _LOOPBACK_HOSTS:
+        return LOCAL_AUTH_SOURCE_KEY
+    return cleaned
+
+
 def validate_username(username: str) -> str:
     """Normalize and validate a local account username."""
     cleaned = username.strip()
     if not _USERNAME_RE.match(cleaned):
-        raise ValueError(
+        raise AuthError(
             "Tên tài khoản cần dài 3–40 ký tự và chỉ gồm chữ, số, '.', '_', '-'."
         )
     return cleaned.casefold()
 
 
 def validate_account_password(password: str) -> None:
-    """Ensure account passwords meet a minimum length."""
-    if len(password) < _MIN_PASSWORD_LEN:
-        raise ValueError(
-            f"Mật khẩu tài khoản cần ít nhất {_MIN_PASSWORD_LEN} ký tự."
+    """Ensure newly registered or updated local account passwords meet minimum length."""
+    if not isinstance(password, str) or len(password) < MIN_ACCOUNT_PASSWORD_LEN:
+        raise PasswordPolicyError(
+            f"Mật khẩu tài khoản mới cần ít nhất {MIN_ACCOUNT_PASSWORD_LEN} ký tự."
         )
 
 
@@ -122,26 +153,59 @@ def register_local_user(
     salt = new_salt()
     digest = derive_key(password, salt, kdf)
     try:
-        store.create_user(normalized, b64encode(salt), b64encode(digest), kdf.as_dict())
+        store.create_user(
+            normalized,
+            b64encode(salt),
+            b64encode(digest),
+            kdf.as_dict(),
+            auth_provider="local",
+        )
     except sqlite3.IntegrityError as exc:
-        raise ValueError(f"Tài khoản '{normalized}' đã tồn tại trên thiết bị này.") from exc
+        raise AuthError(f"Tài khoản '{normalized}' đã tồn tại trên thiết bị này.") from exc
     return normalized
 
 
-def authenticate_local_user(store: StateStore, username: str, password: str) -> str:
-    """Verify local credentials against the stored Argon2id hash."""
+def authenticate_local_user(
+    store: StateStore,
+    username: str,
+    password: str,
+    *,
+    source_key: str = LOCAL_AUTH_SOURCE_KEY,
+    max_attempts: int = 5,
+    window_seconds: int = 300,
+) -> str:
+    """Verify local credentials against the stored Argon2id hash with shared rate limiting.
+
+    Existing accounts created prior to the 8-character policy continue authenticating
+    without retroactive lockout; new registrations and password changes enforce >= 8 chars.
+    """
     normalized = validate_username(username)
     if not password:
-        raise ValueError("Vui lòng nhập mật khẩu.")
+        raise AuthError("Vui lòng nhập mật khẩu.")
+    resolved_source = resolve_local_source_key(source_key)
+    remaining = store.login_lockout_remaining(
+        normalized,
+        resolved_source,
+        max_attempts=max_attempts,
+        window_seconds=window_seconds,
+    )
+    if remaining > 0:
+        raise AccountRateLimitError(
+            f"Bạn đã nhập sai mật khẩu quá {max_attempts} lần. "
+            f"Vui lòng thử lại sau {remaining} giây."
+        )
     record = store.get_user(normalized)
     if not record:
-        raise ValueError("Tên tài khoản hoặc mật khẩu không đúng.")
+        store.record_failed_login(normalized, resolved_source)
+        raise AuthError("Tên tài khoản hoặc mật khẩu không đúng.")
     salt = b64decode(record["password_salt"])
     expected = b64decode(record["password_hash"])
     params = KdfParams.from_dict(record["kdf_params"])
     actual = derive_key(password, salt, params)
     if not hmac.compare_digest(actual, expected):
-        raise ValueError("Tên tài khoản hoặc mật khẩu không đúng.")
+        store.record_failed_login(normalized, resolved_source)
+        raise AuthError("Tên tài khoản hoặc mật khẩu không đúng.")
+    store.clear_failed_logins(normalized, resolved_source)
     return normalized
 
 
@@ -152,9 +216,12 @@ def change_local_password(
     new_password: str,
     *,
     params: KdfParams | None = None,
+    source_key: str = LOCAL_AUTH_SOURCE_KEY,
 ) -> None:
     """Verify the current password and store a newly salted Argon2id hash."""
-    normalized = authenticate_local_user(store, username, current_password)
+    normalized = authenticate_local_user(
+        store, username, current_password, source_key=source_key
+    )
     validate_account_password(new_password)
     kdf = params or KdfParams()
     salt = new_salt()
@@ -169,39 +236,257 @@ def _pkce_challenge(verifier: str) -> str:
     return base64.urlsafe_b64encode(digest).decode("ascii").rstrip("=")
 
 
+def _validate_loopback_redirect_uri(redirect_uri: str) -> str:
+    """Ensure the OAuth redirect_uri uses loopback HTTP callback with strict path."""
+    cleaned = redirect_uri.strip()
+    parsed = urlparse(cleaned)
+    if (
+        parsed.scheme != "http"
+        or (parsed.hostname or "").casefold() not in _LOOPBACK_HOSTS
+        or not parsed.port
+        or parsed.path != "/oauth/google/callback"
+        or parsed.query
+        or parsed.fragment
+        or parsed.username
+        or parsed.password
+    ):
+        raise OidcVerificationError("redirect_uri Google OAuth không hợp lệ.")
+    return cleaned
+
+
+def _b64url_decode(segment: str) -> bytes:
+    if not isinstance(segment, str) or not segment:
+        raise OidcVerificationError("Định dạng Base64URL của JWT không hợp lệ.")
+    padded = segment + ("=" * (-len(segment) % 4))
+    try:
+        return base64.urlsafe_b64decode(padded.encode("ascii"))
+    except (ValueError, UnicodeEncodeError) as exc:
+        raise OidcVerificationError("Không thể giải mã Base64URL từ ID Token.") from exc
+
+
+def _jwk_int(value: object) -> int:
+    if not isinstance(value, str) or not value:
+        raise OidcVerificationError("Tham số khóa JWK không hợp lệ.")
+    raw = _b64url_decode(value)
+    return int.from_bytes(raw, "big")
+
+
+def _verify_jws_signature(
+    alg: str, signing_input: bytes, signature: bytes, jwk: dict
+) -> None:
+    """Verify JWS RS256 or ES256 signature against a JWKS public key."""
+    if jwk.get("use") not in (None, "sig"):
+        raise OidcVerificationError("Khóa JWKS không dành cho mục đích ký số.")
+    kty = jwk.get("kty")
+    try:
+        if alg == "RS256" and kty == "RSA":
+            pub = rsa.RSAPublicNumbers(_jwk_int(jwk.get("e")), _jwk_int(jwk.get("n"))).public_key()
+            pub.verify(signature, signing_input, padding.PKCS1v15(), hashes.SHA256())
+            return
+        if alg == "ES256" and kty == "EC" and jwk.get("crv") == "P-256":
+            from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
+
+            if len(signature) != 64:
+                raise OidcVerificationError("Độ dài chữ ký ES256 không hợp lệ.")
+            r = int.from_bytes(signature[:32], "big")
+            s = int.from_bytes(signature[32:], "big")
+            if r <= 0 or s <= 0:
+                raise OidcVerificationError("Thành phần chữ ký ES256 không hợp lệ.")
+            pub_ec = ec.EllipticCurvePublicNumbers(
+                _jwk_int(jwk.get("x")),
+                _jwk_int(jwk.get("y")),
+                ec.SECP256R1(),
+            ).public_key()
+            pub_ec.verify(
+                encode_dss_signature(r, s), signing_input, ec.ECDSA(hashes.SHA256())
+            )
+            return
+    except InvalidSignature as exc:
+        raise OidcVerificationError("Chữ ký ID Token không hợp lệ.") from exc
+    except (ValueError, TypeError) as exc:
+        raise OidcVerificationError("Khóa công khai JWKS không hợp lệ.") from exc
+    raise OidcVerificationError(f"Thuật toán ký ID Token không được hỗ trợ: {alg}.")
+
+
 def build_google_auth_url(
-    *, client_id: str, redirect_uri: str, state: str, code_verifier: str
+    *,
+    client_id: str,
+    redirect_uri: str,
+    state: str,
+    code_verifier: str,
+    nonce: str = "",
 ) -> str:
-    """Build an RFC 7636 PKCE Google OAuth 2.0 authorization URL."""
-    if not client_id.strip():
-        raise ValueError("Chưa cấu hình Google OAuth Client ID.")
-    query = urlencode(
-        {
-            "client_id": client_id.strip(),
-            "redirect_uri": redirect_uri,
-            "response_type": "code",
-            "scope": "openid email profile",
-            "state": state,
-            "code_challenge": _pkce_challenge(code_verifier),
-            "code_challenge_method": "S256",
-            "prompt": "select_account",
-        }
-    )
+    """Build an RFC 7636 PKCE Google OAuth 2.0 / OIDC authorization URL."""
+    cleaned_client = client_id.strip()
+    if not cleaned_client:
+        raise OidcVerificationError("Chưa cấu hình Google OAuth Client ID.")
+    safe_redirect = _validate_loopback_redirect_uri(redirect_uri)
+    if not state.strip() or not code_verifier.strip():
+        raise OidcVerificationError("Thiếu state hoặc PKCE code_verifier hợp lệ.")
+    params_dict: dict[str, str] = {
+        "client_id": cleaned_client,
+        "redirect_uri": safe_redirect,
+        "response_type": "code",
+        "scope": "openid email profile",
+        "state": state,
+        "code_challenge": _pkce_challenge(code_verifier),
+        "code_challenge_method": "S256",
+        "prompt": "select_account",
+    }
+    if nonce.strip():
+        params_dict["nonce"] = nonce.strip()
+    query = urlencode(params_dict)
     return f"{_GOOGLE_AUTH_ENDPOINT}?{query}"
 
 
-def _https_json_request(url: str, *, data: bytes | None = None, headers: dict | None = None) -> dict:
+def _https_json_request(
+    url: str, *, data: bytes | None = None, headers: dict | None = None
+) -> dict:
     if not url.startswith("https://"):
-        raise ValueError("Chỉ chấp nhận kết nối HTTPS tới Google OAuth.")
+        raise OidcVerificationError("Chỉ chấp nhận kết nối HTTPS tới Google OAuth.")
     req = urllib.request.Request(url, data=data, headers=headers or {})
     try:
         with urllib.request.urlopen(req, timeout=15) as resp:  # nosec B310 -- scheme validated above
             return json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", errors="replace")
-        raise ValueError(f"Google OAuth từ chối yêu cầu ({exc.code}): {detail[:180]}") from exc
+        for token_key in _SENSITIVE_OIDC_TOKENS:
+            if token_key in detail:
+                detail = "token endpoint error (detail redacted)"
+                break
+        raise OidcVerificationError(
+            f"Google OAuth từ chối yêu cầu ({exc.code}): {detail[:180]}"
+        ) from exc
     except (urllib.error.URLError, OSError, json.JSONDecodeError) as exc:
-        raise ValueError(f"Không thể kết nối tới Google OAuth: {exc}") from exc
+        raise OidcVerificationError(
+            f"Không thể kết nối tới Google OAuth: {type(exc).__name__}"
+        ) from exc
+
+
+def fetch_google_jwks(jwks_uri: str = _GOOGLE_JWKS_ENDPOINT) -> dict:
+    """Download Google's OpenID Connect JSON Web Key Set over HTTPS."""
+    jwks = _https_json_request(jwks_uri)
+    if not isinstance(jwks, dict) or not isinstance(jwks.get("keys"), list):
+        raise OidcVerificationError("JWKS trả về từ Google không đúng cấu trúc.")
+    return jwks
+
+
+def verify_google_id_token(
+    id_token: str,
+    *,
+    client_id: str,
+    jwks: dict | None = None,
+    jwks_fetcher: Callable[[], dict] | None = None,
+    expected_nonce: str | None = None,
+    now: float | None = None,
+    clock_skew_seconds: int = 60,
+) -> dict[str, object]:
+    """Cryptographically verify a Google OIDC ID Token and validate its core claims."""
+    cleaned_client = client_id.strip()
+    if not cleaned_client:
+        raise OidcVerificationError("Thiếu Google Client ID để xác minh ID Token.")
+    if not isinstance(id_token, str) or id_token.count(".") != 2:
+        raise OidcVerificationError("ID Token không đúng định dạng JWT 3 phần.")
+    header_b64, payload_b64, sig_b64 = id_token.split(".")
+    try:
+        header = json.loads(_b64url_decode(header_b64).decode("utf-8"))
+        claims = json.loads(_b64url_decode(payload_b64).decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise OidcVerificationError("Không thể phân tích JSON của ID Token.") from exc
+    if not isinstance(header, dict) or not isinstance(claims, dict):
+        raise OidcVerificationError("Cấu trúc header/claims của ID Token không hợp lệ.")
+
+    alg = str(header.get("alg") or "")
+    if alg not in ("RS256", "ES256"):
+        raise OidcVerificationError(f"Thuật toán JWT bị từ chối: {alg or 'empty'}.")
+    if header.get("crit"):
+        raise OidcVerificationError("ID Token chứa header mở rộng 'crit' không được hỗ trợ.")
+    if header.get("b64") is False:
+        raise OidcVerificationError("ID Token với 'b64=false' không được hỗ trợ.")
+    kid = str(header.get("kid") or "").strip()
+    if not kid:
+        raise OidcVerificationError("ID Token thiếu header 'kid'.")
+
+    key_set = jwks if jwks is not None else (jwks_fetcher() if jwks_fetcher else fetch_google_jwks())
+    keys = key_set.get("keys") if isinstance(key_set, dict) else None
+    if not isinstance(keys, list):
+        raise OidcVerificationError("Tập khóa JWKS không hợp lệ.")
+    matched = next(
+        (item for item in keys if isinstance(item, dict) and item.get("kid") == kid),
+        None,
+    )
+    if matched is None:
+        raise OidcVerificationError("Không tìm thấy khóa JWKS khớp với 'kid' của ID Token.")
+    if matched.get("alg") and matched.get("alg") != alg:
+        raise OidcVerificationError("Thuật toán khóa JWKS không khớp header 'alg' của ID Token.")
+    if isinstance(matched.get("key_ops"), list) and "verify" not in matched["key_ops"]:
+        raise OidcVerificationError("Khóa JWKS không cấp quyền thao tác 'verify'.")
+
+    signing_input = f"{header_b64}.{payload_b64}".encode("ascii")
+    signature = _b64url_decode(sig_b64)
+    _verify_jws_signature(alg, signing_input, signature, matched)
+
+    issuer = str(claims.get("iss") or "").strip()
+    if issuer not in _GOOGLE_ISSUERS:
+        raise OidcVerificationError("Claim 'iss' của ID Token không khớp Google.")
+
+    aud = claims.get("aud")
+    if isinstance(aud, str):
+        if aud != cleaned_client:
+            raise OidcVerificationError("Claim 'aud' của ID Token không khớp Client ID.")
+    elif isinstance(aud, list) and all(isinstance(x, str) for x in aud):
+        if cleaned_client not in aud or (len(aud) > 1 and claims.get("azp") != cleaned_client):
+            raise OidcVerificationError("Danh sách 'aud'/'azp' của ID Token không hợp lệ.")
+    else:
+        raise OidcVerificationError("Claim 'aud' của ID Token không hợp lệ.")
+    if "azp" in claims and claims.get("azp") != cleaned_client:
+        raise OidcVerificationError("Claim 'azp' của ID Token không khớp Client ID.")
+
+    current_ts = time.time() if now is None else float(now)
+    exp = claims.get("exp")
+    if isinstance(exp, bool) or not isinstance(exp, (int, float)):
+        raise OidcVerificationError("ID Token thiếu hoặc sai kiểu claim 'exp'.")
+    if float(exp) < current_ts - clock_skew_seconds:
+        raise OidcVerificationError("ID Token Google đã hết hạn.")
+
+    if "iat" in claims:
+        iat = claims["iat"]
+        if isinstance(iat, bool) or not isinstance(iat, (int, float)):
+            raise OidcVerificationError("Claim 'iat' của ID Token không hợp lệ.")
+        if float(iat) > current_ts + clock_skew_seconds:
+            raise OidcVerificationError("ID Token có thời điểm phát hành ở tương lai.")
+
+    if "nbf" in claims:
+        nbf = claims["nbf"]
+        if isinstance(nbf, bool) or not isinstance(nbf, (int, float)):
+            raise OidcVerificationError("Claim 'nbf' của ID Token không hợp lệ.")
+        if float(nbf) > current_ts + clock_skew_seconds:
+            raise OidcVerificationError("ID Token chưa tới thời điểm hiệu lực.")
+
+    if expected_nonce:
+        token_nonce = str(claims.get("nonce") or "")
+        if not hmac.compare_digest(token_nonce, expected_nonce):
+            raise OidcVerificationError("Claim 'nonce' của ID Token không khớp phiên.")
+
+    sub = claims.get("sub")
+    if not isinstance(sub, str) or not sub.strip() or len(sub.strip()) > 255:
+        raise OidcVerificationError("ID Token thiếu định danh người dùng 'sub' hợp lệ.")
+
+    if claims.get("email_verified") is not True:
+        raise OidcVerificationError(
+            "Tài khoản Google chưa xác minh email (email_verified != true)."
+        )
+    email = str(claims.get("email") or "").strip().casefold()
+    if not email or "@" not in email:
+        raise OidcVerificationError("ID Token không chứa email hợp lệ.")
+
+    return {
+        "iss": issuer,
+        "sub": sub.strip(),
+        "email": email,
+        "email_verified": True,
+        "name": str(claims.get("name") or email),
+    }
 
 
 def exchange_google_code(
@@ -211,12 +496,18 @@ def exchange_google_code(
     redirect_uri: str,
     code_verifier: str,
     client_secret: str = "",
-) -> dict[str, str]:
-    """Exchange a Google OAuth authorization code for verified user email/profile."""
+    expected_nonce: str | None = None,
+    jwks: dict | None = None,
+    jwks_fetcher: Callable[[], dict] | None = None,
+) -> dict[str, object]:
+    """Exchange an OAuth authorization code and verify the returned OIDC ID Token."""
+    if not code.strip():
+        raise OidcVerificationError("Thiếu authorization code từ Google OAuth.")
+    safe_redirect = _validate_loopback_redirect_uri(redirect_uri)
     payload = {
-        "code": code,
+        "code": code.strip(),
         "client_id": client_id.strip(),
-        "redirect_uri": redirect_uri,
+        "redirect_uri": safe_redirect,
         "grant_type": "authorization_code",
         "code_verifier": code_verifier,
     }
@@ -227,200 +518,112 @@ def exchange_google_code(
         data=urlencode(payload).encode("utf-8"),
         headers={"Content-Type": "application/x-www-form-urlencoded"},
     )
-    access_token = token_data.get("access_token")
-    if not access_token:
-        raise ValueError("Google OAuth không trả về access_token hợp lệ.")
-    profile = _https_json_request(
-        _GOOGLE_USERINFO_ENDPOINT,
-        headers={"Authorization": f"Bearer {access_token}"},
+    id_token = token_data.get("id_token")
+    if not isinstance(id_token, str) or not id_token.strip():
+        raise OidcVerificationError("Google OAuth không trả về id_token hợp lệ để xác minh.")
+    return verify_google_id_token(
+        id_token.strip(),
+        client_id=client_id,
+        jwks=jwks,
+        jwks_fetcher=jwks_fetcher,
+        expected_nonce=expected_nonce,
     )
-    email = str(profile.get("email") or "").strip().casefold()
-    if not email:
-        raise ValueError("Không lấy được địa chỉ email từ tài khoản Google.")
-    return {"email": email, "name": str(profile.get("name") or email)}
+
+
+def _google_account_username(issuer: str, sub: str) -> str:
+    safe_sub = re.sub(r"[^a-zA-Z0-9._-]", "_", sub.strip())
+    if len(safe_sub) <= 32 and safe_sub:
+        return f"google:{safe_sub}"
+    digest = hashlib.sha256(f"{issuer}|{sub}".encode()).hexdigest()[:24]
+    return f"google:{digest}"
 
 
 def ensure_google_local_user(
-    store: StateStore, email: str, *, params: KdfParams | None = None
+    store: StateStore,
+    email: str = "",
+    *,
+    issuer: str = "",
+    sub: str = "",
+    email_verified: bool = False,
+    name: str = "",
+    params: KdfParams | None = None,
+    confirm_legacy_migration: bool = False,
 ) -> str:
-    """Create or return a local profile bound to a verified Google email."""
-    username = f"google:{email.strip().casefold()}"
+    """Resolve a local Yao profile keyed by verified OIDC (issuer, sub).
+
+    Never auto-merges into an existing local password account on email match alone,
+    and never treats `email_verified=True` alone as sufficient proof to silently transfer
+    ownership of a pre-1C `google:<email>` legacy record (`confirm_legacy_migration=False`
+    keeps legacy records untouched and creates an isolated `(issuer, sub)` profile).
+    """
+    norm_issuer = issuer.strip()
+    norm_sub = sub.strip()
+    norm_email = email.strip().casefold()
+    if norm_issuer not in _GOOGLE_ISSUERS or not norm_sub:
+        raise OidcVerificationError("Thiếu cặp định danh OIDC (issuer, sub) hợp lệ.")
+    if email_verified is not True:
+        raise OidcVerificationError("Không liên kết tài khoản Google chưa xác minh email.")
+
+    existing = store.get_user_by_oauth(norm_issuer, norm_sub)
+    if existing:
+        store.bind_oauth_identity(
+            existing["username"],
+            auth_provider="google",
+            oauth_issuer=norm_issuer,
+            oauth_sub=norm_sub,
+            email=norm_email,
+            email_verified=True,
+            display_name=name or existing.get("display_name", ""),
+        )
+        return existing["username"]
+
+    if confirm_legacy_migration and norm_email:
+        legacy_username = f"google:{norm_email}"
+        legacy = store.get_user(legacy_username)
+        if (
+            legacy
+            and legacy.get("auth_provider") == "google"
+            and not legacy.get("oauth_sub")
+        ):
+            store.bind_oauth_identity(
+                legacy_username,
+                auth_provider="google",
+                oauth_issuer=norm_issuer,
+                oauth_sub=norm_sub,
+                email=norm_email,
+                email_verified=True,
+                display_name=name or legacy.get("display_name", ""),
+            )
+            return legacy_username
+
+    username = _google_account_username(norm_issuer, norm_sub)
     if store.get_user(username):
-        return username
+        suffix = hashlib.sha256(f"{norm_issuer}|{norm_sub}".encode()).hexdigest()[:12]
+        username = f"google:{suffix}"
+
     kdf = params or KdfParams()
     salt = new_salt()
     random_secret = secrets.token_urlsafe(32)
     digest = derive_key(random_secret, salt, kdf)
     try:
-        store.create_user(username, b64encode(salt), b64encode(digest), kdf.as_dict())
+        store.create_user(
+            username,
+            b64encode(salt),
+            b64encode(digest),
+            kdf.as_dict(),
+            auth_provider="google",
+            oauth_issuer=norm_issuer,
+            oauth_sub=norm_sub,
+            email=norm_email,
+            email_verified=True,
+            display_name=name,
+        )
     except sqlite3.IntegrityError:
-        return username
+        bound = store.get_user_by_oauth(norm_issuer, norm_sub)
+        if bound:
+            return bound["username"]
+        raise
     return username
-
-
-def _render_html(title: str, body: str) -> bytes:
-    page = f"""<!doctype html>
-<html lang="vi">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{html.escape(title)}</title>
-  <style>
-    :root {{
-      --bg: #F4F0EA;
-      --card: #FFFCF8;
-      --plum: #70263D;
-      --plum-hover: #842E4A;
-      --ink: #29282B;
-      --muted: #777174;
-      --border: #E5DDD8;
-      --danger-bg: #FDECEE;
-      --danger-ink: #8E2434;
-    }}
-    * {{ box-sizing: border-box; }}
-    body {{
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 28px 18px;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: "JetBrains Mono", "Inter", "Segoe UI", "Lato", monospace;
-    }}
-    .shell {{
-      width: 100%;
-      max-width: 460px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 28px;
-      box-shadow: 0 20px 44px rgba(39, 39, 43, 0.10);
-    }}
-    .badge {{
-      display: inline-block;
-      background: #EADDE1;
-      color: var(--plum);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 6px 12px;
-      border-radius: 999px;
-      margin-bottom: 14px;
-      max-width: 100%;
-      overflow-wrap: anywhere;
-    }}
-    h1 {{ margin: 0 0 8px; font-size: 22px; letter-spacing: -0.3px; }}
-    p.sub {{ margin: 0 0 18px; color: var(--muted); font-size: 13px; line-height: 1.55; }}
-    .error {{
-      background: var(--danger-bg);
-      color: var(--danger-ink);
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 12px;
-      margin-bottom: 16px;
-      line-height: 1.45;
-    }}
-    .section {{
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px;
-      background: #FFFDFB;
-    }}
-    .section h2 {{ margin: 0 0 14px; font-size: 15px; }}
-    .field {{ margin-bottom: 12px; }}
-    label {{ display: block; font-size: 12px; color: var(--muted); margin: 0 0 6px; font-weight: 600; }}
-    .pw-wrap {{
-      position: relative;
-      display: flex;
-      align-items: center;
-    }}
-    input[type=text], input[type=password] {{
-      width: 100%;
-      padding: 10px 13px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      font-size: 13px;
-      font-family: inherit;
-      background: #FFFFFF;
-    }}
-    .pw-wrap input {{ padding-right: 54px; }}
-    .eye-btn {{
-      position: absolute;
-      right: 6px;
-      width: auto;
-      margin: 0;
-      padding: 5px 9px;
-      border-radius: 8px;
-      background: #EFE7E4;
-      color: var(--ink);
-      font-size: 11px;
-      font-weight: 600;
-    }}
-    .eye-btn:hover {{ background: #DFC8D0; }}
-    input:focus {{ outline: 2px solid #DFC8D0; border-color: var(--plum); }}
-    button {{
-      width: 100%;
-      margin-top: 10px;
-      padding: 11px 16px;
-      border: none;
-      border-radius: 12px;
-      background: var(--plum);
-      color: #FFFCF8;
-      font-weight: 700;
-      font-size: 13px;
-      font-family: inherit;
-      cursor: pointer;
-    }}
-    button:hover {{ background: var(--plum-hover); }}
-    .secondary {{
-      background: #EADDE1;
-      color: var(--plum);
-    }}
-    .secondary:hover {{ background: #DFC8D0; }}
-    .google-btn {{
-      display: block;
-      text-align: center;
-      text-decoration: none;
-      width: 100%;
-      margin-top: 14px;
-      padding: 11px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: #FFFFFF;
-      color: var(--ink);
-      font-weight: 700;
-      font-size: 13px;
-    }}
-    .google-btn:hover {{ background: #F5F0EC; }}
-    .tabs {{
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: #EDE5E0;
-      padding: 4px;
-      border-radius: 14px;
-      margin-bottom: 16px;
-    }}
-    .tab-btn {{
-      margin: 0;
-      padding: 9px 12px;
-      border-radius: 10px;
-      background: transparent;
-      color: var(--muted);
-      font-size: 13px;
-    }}
-    .tab-btn.active {{
-      background: var(--plum);
-      color: #FFFCF8;
-    }}
-    .hidden {{ display: none; }}
-  </style>
-</head>
-<body>
-  <div class="shell">{body}</div>
-</body>
-</html>"""
-    return page.encode("utf-8")
 
 
 class LocalAuthServer:
@@ -435,6 +638,9 @@ class LocalAuthServer:
         kdf_params: KdfParams | None = None,
         google_client_id: str = "",
         google_client_secret: str = "",
+        oauth_state_ttl: float = _DEFAULT_OAUTH_STATE_TTL_SECONDS,
+        jwks: dict | None = None,
+        jwks_fetcher: Callable[[], dict] | None = None,
     ) -> None:
         self.store = store
         self.device_label = device_label
@@ -442,10 +648,18 @@ class LocalAuthServer:
         self.kdf_params = kdf_params
         self.google_client_id = google_client_id.strip()
         self.google_client_secret = google_client_secret.strip()
+        self.oauth_state_ttl = max(1.0, float(oauth_state_ttl))
+        self.jwks = jwks
+        self.jwks_fetcher = jwks_fetcher
         self.state = secrets.token_urlsafe(24)
         self.google_state = secrets.token_urlsafe(24)
         self.google_verifier = secrets.token_urlsafe(48)
-        self._codes: dict[str, str] = {}
+        self.google_nonce = secrets.token_urlsafe(24)
+        now = time.monotonic()
+        self._state_expires_at = now + self.oauth_state_ttl
+        self._google_state_expires_at = now + self.oauth_state_ttl
+        self._google_state_used = False
+        self._codes: dict[str, tuple[str, float]] = {}
         self._lock = threading.Lock()
         self._httpd: ThreadingHTTPServer | None = None
         self._thread: threading.Thread | None = None
@@ -465,7 +679,29 @@ class LocalAuthServer:
             redirect_uri=self.google_redirect_uri,
             state=self.google_state,
             code_verifier=self.google_verifier,
+            nonce=self.google_nonce,
         )
+
+    def _consume_google_state(self, req_state: str) -> bool:
+        with self._lock:
+            valid = (
+                bool(self.google_client_id)
+                and not self._google_state_used
+                and time.monotonic() <= self._google_state_expires_at
+                and bool(req_state)
+                and hmac.compare_digest(req_state, self.google_state)
+            )
+            if valid:
+                self._google_state_used = True
+            return valid
+
+    def _is_local_state_valid(self, req_state: str) -> bool:
+        with self._lock:
+            return (
+                time.monotonic() <= self._state_expires_at
+                and bool(req_state)
+                and hmac.compare_digest(req_state, self.state)
+            )
 
     def start(self) -> str:
         if self._httpd is not None:
@@ -477,7 +713,7 @@ class LocalAuthServer:
                 return
 
             def _send_html(self, status: int, title: str, body: str) -> None:
-                payload = _render_html(title, body)
+                payload = render_html_document(title, body)
                 self.send_response(status)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(payload)))
@@ -488,111 +724,27 @@ class LocalAuthServer:
             def _render_auth_form(
                 self, error: str = "", active_tab: str | None = None
             ) -> bytes:
-                err_html = (
-                    f'<div class="error">{html.escape(error)}</div>' if error else ""
+                return render_auth_form_page(
+                    device_label=server_ref.device_label,
+                    state=server_ref.state,
+                    has_users=server_ref.store.has_users(),
+                    error=error,
+                    active_tab=active_tab,
+                    google_auth_url=(
+                        server_ref.google_auth_url() if server_ref.google_client_id else ""
+                    ),
                 )
-                has_users = server_ref.store.has_users()
-                tab = active_tab or ("login" if has_users else "register")
-                hint = (
-                    "Đăng nhập bằng tài khoản cục bộ hoặc tạo tài khoản mới trên thiết bị."
-                    if has_users
-                    else "Chưa có tài khoản trên thiết bị này. Hãy tạo tài khoản mới trước."
-                )
-                state_val = html.escape(server_ref.state)
-                login_cls = "active" if tab == "login" else ""
-                reg_cls = "active" if tab == "register" else ""
-                login_hide = "" if tab == "login" else "hidden"
-                reg_hide = "" if tab == "register" else "hidden"
-                google_btn = ""
-                if server_ref.google_client_id:
-                    g_url = html.escape(server_ref.google_auth_url())
-                    google_btn = (
-                        f'<a class="google-btn" href="{g_url}">'
-                        "Đăng nhập bằng tài khoản Google</a>"
-                    )
-                body = f"""
-                  <div class="badge">Yao · {html.escape(server_ref.device_label)}</div>
-                  <h1>Xác thực truy cập Yao</h1>
-                  <p class="sub">{html.escape(hint)}</p>
-                  {err_html}
-                  <div class="tabs">
-                    <button type="button" class="tab-btn {login_cls}" id="btn-login" onclick="switchAuthTab('login')">Đăng nhập</button>
-                    <button type="button" class="tab-btn {reg_cls}" id="btn-reg" onclick="switchAuthTab('register')">Tạo tài khoản</button>
-                  </div>
-                  <div class="section {login_hide}" id="pane-login">
-                    <h2>Đăng nhập tài khoản</h2>
-                    <form method="post" action="/auth/login">
-                      <input type="hidden" name="state" value="{state_val}" />
-                      <div class="field">
-                        <label>Tên tài khoản</label>
-                        <input type="text" name="username" required autocomplete="username" placeholder="Nhập tên tài khoản" />
-                      </div>
-                      <div class="field">
-                        <label>Mật khẩu</label>
-                        <div class="pw-wrap">
-                          <input type="password" id="login-pw" name="password" required autocomplete="current-password" placeholder="Nhập mật khẩu" />
-                          <button type="button" class="eye-btn" onclick="togglePw('login-pw', this)">Hiện</button>
-                        </div>
-                      </div>
-                      <button type="submit">Đăng nhập &amp; Mở Yao</button>
-                    </form>
-                  </div>
-                  <div class="section {reg_hide}" id="pane-register">
-                    <h2>Tạo tài khoản mới</h2>
-                    <form method="post" action="/auth/register">
-                      <input type="hidden" name="state" value="{state_val}" />
-                      <div class="field">
-                        <label>Tên tài khoản (3–40 ký tự)</label>
-                        <input type="text" name="username" required autocomplete="username" placeholder="Ví dụ: cyberbount" />
-                      </div>
-                      <div class="field">
-                        <label>Mật khẩu (tối thiểu 6 ký tự)</label>
-                        <div class="pw-wrap">
-                          <input type="password" id="reg-pw" name="password" required autocomplete="new-password" placeholder="Tối thiểu 6 ký tự" />
-                          <button type="button" class="eye-btn" onclick="togglePw('reg-pw', this)">Hiện</button>
-                        </div>
-                      </div>
-                      <div class="field">
-                        <label>Nhập lại mật khẩu</label>
-                        <div class="pw-wrap">
-                          <input type="password" id="reg-cf" name="confirm" required autocomplete="new-password" placeholder="Xác nhận mật khẩu" />
-                          <button type="button" class="eye-btn" onclick="togglePw('reg-cf', this)">Hiện</button>
-                        </div>
-                      </div>
-                      <button type="submit">Tạo tài khoản &amp; Mở Yao</button>
-                    </form>
-                  </div>
-                  {google_btn}
-                  <script>
-                    function switchAuthTab(tab) {{
-                      var isLogin = tab === 'login';
-                      document.getElementById('pane-login').classList.toggle('hidden', !isLogin);
-                      document.getElementById('pane-register').classList.toggle('hidden', isLogin);
-                      document.getElementById('btn-login').classList.toggle('active', isLogin);
-                      document.getElementById('btn-reg').classList.toggle('active', !isLogin);
-                    }}
-                    function togglePw(id, btn) {{
-                      var input = document.getElementById(id);
-                      var show = input.type === 'password';
-                      input.type = show ? 'text' : 'password';
-                      btn.textContent = show ? 'Ẩn' : 'Hiện';
-                    }}
-                  </script>
-                """
-                return _render_html("Yao · Đăng nhập trình duyệt", body)
 
             def do_GET(self) -> None:
                 parsed = urlparse(self.path)
                 params = parse_qs(parsed.query)
                 req_state = (params.get("state") or [""])[0]
                 if parsed.path == "/oauth/google/callback":
-                    if not server_ref.google_client_id or not hmac.compare_digest(
-                        req_state, server_ref.google_state
-                    ):
+                    if not server_ref._consume_google_state(req_state):
                         self._send_html(
                             HTTPStatus.FORBIDDEN,
                             "Phiên Google OAuth không hợp lệ",
-                            "<h1>Phiên Google OAuth không hợp lệ</h1><p class='sub'>Vui lòng thử lại từ ứng dụng Yao.</p>",
+                            "<h1>Phiên Google OAuth đã sử dụng, hết hạn hoặc không hợp lệ</h1><p class='sub'>Vui lòng thử lại từ ứng dụng Yao.</p>",
                         )
                         return
                     oauth_err = (params.get("error") or [""])[0]
@@ -611,13 +763,20 @@ class LocalAuthServer:
                             redirect_uri=server_ref.google_redirect_uri,
                             code_verifier=server_ref.google_verifier,
                             client_secret=server_ref.google_client_secret,
+                            expected_nonce=server_ref.google_nonce,
+                            jwks=server_ref.jwks,
+                            jwks_fetcher=server_ref.jwks_fetcher,
                         )
                         username = ensure_google_local_user(
                             server_ref.store,
-                            profile["email"],
+                            str(profile["email"]),
+                            issuer=str(profile["iss"]),
+                            sub=str(profile["sub"]),
+                            email_verified=bool(profile["email_verified"]),
+                            name=str(profile.get("name") or ""),
                             params=server_ref.kdf_params,
                         )
-                    except ValueError as exc:
+                    except (ValueError, OidcVerificationError) as exc:
                         self._send_html(
                             HTTPStatus.BAD_REQUEST,
                             "Lỗi Google OAuth",
@@ -630,16 +789,16 @@ class LocalAuthServer:
                         HTTPStatus.OK,
                         "Đăng nhập Google thành công",
                         f"<div class='badge'>Yao · Google OAuth</div>"
-                        f"<h1>Xin chào, {html.escape(profile['name'])}!</h1>"
-                        f"<p class='sub'>Đã đăng nhập bằng {html.escape(profile['email'])}. Bạn có thể đóng tab trình duyệt này.</p>",
+                        f"<h1>Xin chào, {html.escape(str(profile['name']))}!</h1>"
+                        f"<p class='sub'>Đã xác thực qua {html.escape(str(profile['email']))}. Bạn có thể đóng tab trình duyệt này.</p>",
                     )
                     return
 
-                if not hmac.compare_digest(req_state, server_ref.state):
+                if not server_ref._is_local_state_valid(req_state):
                     self._send_html(
                         HTTPStatus.FORBIDDEN,
                         "Phiên không hợp lệ",
-                        "<h1>Phiên xác thực không hợp lệ</h1><p class='sub'>Vui lòng mở lại liên kết từ ứng dụng Yao.</p>",
+                        "<h1>Phiên xác thực hết hạn hoặc không hợp lệ</h1><p class='sub'>Vui lòng mở lại liên kết từ ứng dụng Yao.</p>",
                     )
                     return
                 if parsed.path == "/auth":
@@ -653,8 +812,11 @@ class LocalAuthServer:
                     return
                 if parsed.path == "/callback":
                     code = (params.get("code") or [""])[0]
+                    username = None
                     with server_ref._lock:
-                        username = server_ref._codes.pop(code, None)
+                        entry = server_ref._codes.pop(code, None)
+                        if entry and time.monotonic() <= entry[1]:
+                            username = entry[0]
                     if not username:
                         self._send_html(
                             HTTPStatus.BAD_REQUEST,
@@ -691,19 +853,27 @@ class LocalAuthServer:
                 raw = self.rfile.read(length).decode("utf-8", errors="replace")
                 form = parse_qs(raw, keep_blank_values=True)
                 req_state = (form.get("state") or [""])[0]
-                if not hmac.compare_digest(req_state, server_ref.state):
+                if not server_ref._is_local_state_valid(req_state):
                     self._send_html(
                         HTTPStatus.FORBIDDEN,
                         "Phiên không hợp lệ",
-                        "<h1>Mã phiên không khớp</h1>",
+                        "<h1>Mã phiên không khớp hoặc đã hết hạn</h1>",
                     )
                     return
                 username = (form.get("username") or [""])[0]
                 password = (form.get("password") or [""])[0]
                 try:
                     if parsed.path == "/auth/login":
+                        client_ip = (
+                            self.client_address[0]
+                            if self.client_address
+                            else "127.0.0.1"
+                        )
                         authed = authenticate_local_user(
-                            server_ref.store, username, password
+                            server_ref.store,
+                            username,
+                            password,
+                            source_key=resolve_local_source_key(client_ip),
                         )
                     elif parsed.path == "/auth/register":
                         confirm = (form.get("confirm") or [""])[0]
@@ -734,7 +904,7 @@ class LocalAuthServer:
                     return
                 code = secrets.token_urlsafe(24)
                 with server_ref._lock:
-                    server_ref._codes[code] = authed
+                    server_ref._codes[code] = (authed, time.monotonic() + 120.0)
                 location = f"/callback?code={code}&state={server_ref.state}"
                 self.send_response(HTTPStatus.SEE_OTHER)
                 self.send_header("Location", location)

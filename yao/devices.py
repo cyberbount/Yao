@@ -9,7 +9,9 @@ import subprocess  # nosec B404 -- only invokes fixed Windows system PowerShell 
 import tempfile
 from pathlib import Path
 
-_VIRTUAL_FS = {
+from .sources import is_wsl
+
+VIRTUAL_FILESYSTEMS: frozenset[str] = frozenset({
     "tmpfs",
     "devtmpfs",
     "proc",
@@ -32,7 +34,7 @@ _VIRTUAL_FS = {
     "binfmt_misc",
     "devpts",
     "efivarfs",
-}
+})
 
 _POWERSHELL_CANDIDATES = (
     "/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe",
@@ -57,13 +59,6 @@ _HOST_VOLUME_SCRIPT = (
     "Model=if($d -and $d.FriendlyName){[string]$d.FriendlyName.Trim()}else{''} "
     "} } | ConvertTo-Json -Compress"
 )
-
-
-def is_wsl() -> bool:
-    try:
-        return "microsoft" in Path("/proc/version").read_text(encoding="utf-8", errors="ignore").lower()
-    except OSError:
-        return False
 
 
 def classify_storage_kind(
@@ -258,7 +253,7 @@ def _mounted_posix_entries() -> dict[str, dict]:
             source = parts[0]
             mount_point = parts[1].replace("\\040", " ")
             fs_type = parts[2]
-            if fs_type in _VIRTUAL_FS:
+            if fs_type in VIRTUAL_FILESYSTEMS:
                 continue
             mount_sources[mount_point] = (source, fs_type)
     else:

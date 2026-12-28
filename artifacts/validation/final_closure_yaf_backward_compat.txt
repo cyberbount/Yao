@@ -1,0 +1,2 @@
+GENUINE_YAO1_HEAD_7BB4581_B2_FOLDER_COMPAT_OK: status=legacy_unverified sha256_match=2/2
+YAF_V2_CORE_AND_REFERENCE_READER_COMPAT_OK: backup_vstatus=not_verified verify_vstatus=verified sha256_match=2/2

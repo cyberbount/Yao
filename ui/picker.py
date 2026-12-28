@@ -88,7 +88,7 @@ class PathPickerDialog(QDialog):
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
-        self.mode = mode  # "dir", "files", "save"
+        self.mode = mode  # "dir", "file", "files", "save"
         self.selected_paths: list[str] = []
         self._current_dir = self._resolve_initial_dir(start_dir)
         self._entries: list[tuple[bool, str, str, int]] = []
@@ -198,6 +198,7 @@ class PathPickerDialog(QDialog):
 
         action_text = {
             "dir": "Chọn thư mục",
+            "file": "Chọn tệp",
             "files": "Chọn tệp",
             "save": "Lưu tệp",
         }[self.mode]
@@ -261,6 +262,17 @@ class PathPickerDialog(QDialog):
                 self.status_label.setText(f"Đang chọn: {path}")
             else:
                 self.status_label.setText(f"Thư mục hiện tại: {self._current_dir}")
+        elif self.mode == "file":
+            files = [
+                item.data(Qt.ItemDataRole.UserRole)[1]
+                for item in selected
+                if not item.data(Qt.ItemDataRole.UserRole)[0]
+            ]
+            self.status_label.setText(
+                f"Đang chọn: {files[0]}"
+                if files
+                else "Chọn một tệp bản sao (.yaf, .yao) hoặc nhấn đúp để mở thư mục."
+            )
         elif self.mode == "files":
             files = [
                 item.data(Qt.ItemDataRole.UserRole)[1]
@@ -281,7 +293,7 @@ class PathPickerDialog(QDialog):
         is_dir, path, _name = item.data(Qt.ItemDataRole.UserRole)
         if is_dir:
             self._load_directory(Path(path))
-        elif self.mode == "files":
+        elif self.mode in {"file", "files"}:
             self.selected_paths = [path]
             self.accept()
         elif self.mode == "save":
@@ -326,7 +338,7 @@ class PathPickerDialog(QDialog):
             self.accept()
             return
 
-        if self.mode == "files":
+        if self.mode in {"file", "files"}:
             files = [
                 item.data(Qt.ItemDataRole.UserRole)[1]
                 for item in selected
@@ -336,11 +348,14 @@ class PathPickerDialog(QDialog):
                 self._load_directory(Path(selected[0].data(Qt.ItemDataRole.UserRole)[1]))
                 return
             if not files:
-                QMessageBox.information(
-                    self, "Chưa chọn tệp", "Hãy chọn ít nhất một tệp để tiếp tục."
+                prompt = (
+                    "Hãy chọn một tệp bản sao (.yaf/.yao) để tiếp tục."
+                    if self.mode == "file"
+                    else "Hãy chọn ít nhất một tệp để tiếp tục."
                 )
+                QMessageBox.information(self, "Chưa chọn tệp", prompt)
                 return
-            self.selected_paths = files
+            self.selected_paths = [files[0]] if self.mode == "file" else files
             self.accept()
             return
 

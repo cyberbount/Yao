@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="1380" viewBox="0 0 1040 1380">
+  <rect x="0" y="0" width="1040" height="1380" fill="#FFFFFF"/>
+  <rect x="22" y="18" width="654" height="68" rx="10" ry="10" fill="#FAF8F5" stroke="#3C424B" stroke-width="2.1"/>
+  <text x="349.0" y="41.7" text-anchor="middle" font-family="DejaVu Sans" font-size="20.5" font-weight="bold" fill="#3C424B">Yêu cầu Khôi phục / Kiểm tra toàn vẹn</text>
+  <text x="349.0" y="69.2" text-anchor="middle" font-family="DejaVu Sans" font-size="20.5" fill="#3C424B">Đầu vào: archive (.yaf / YAO1 / B2), mật khẩu, đích target</text>
+  <polyline points="349.0,86.0 349.0,104.0" fill="none" stroke="#3C424B" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="349.0,114.0 342.5,101.0 355.5,101.0" fill="#3C424B"/>
+  <rect x="22" y="114" width="654" height="156" rx="10" ry="10" fill="#FFFFFF" stroke="#672B3D" stroke-width="2.2"/>
+  <path d="M 32,114 H 666 A 10,10 0 0 1 676,124 V 158 H 22 V 124 A 10,10 0 0 1 32,114 Z" fill="#F5EDE4" stroke="#672B3D" stroke-width="1.6"/>
+  <text x="36" y="143.7" font-family="DejaVu Sans" font-size="21.5" font-weight="bold" fill="#672B3D">Cổng 1: Nhận diện nội dung &amp; Kiểm chuỗi đích</text>
+  <text x="36" y="186.0" font-family="DejaVu Sans" font-size="20.0" fill="#3C424B">• detect_backup_kind() theo magic b&#x27;YAO2&#x27;/b&#x27;YAO1&#x27;</text>
+  <text x="36" y="213.5" font-family="DejaVu Sans" font-size="20.0" fill="#3C424B">• validate_destination_root_no_symlinks(target):</text>
+  <text x="36" y="241.0" font-family="DejaVu Sans" font-size="20.0" fill="#3C424B">  chặn symlink/junction ở đích &amp; mọi thư mục cha</text>
+  <rect x="742" y="114" width="276" height="156" rx="10" ry="10" fill="#FDF3F4" stroke="#8B2635" stroke-width="2.2" stroke-dasharray="8,5"/>
+  <path d="M 752,114 H 1008 A 10,10 0 0 1 1018,124 V 154 H 742 V 124 A 10,10 0 0 1 752,114 Z" fill="#FADCE0" stroke="#8B2635" stroke-width="1.6" stroke-dasharray="8,5"/>
+  <text x="756" y="141.2" font-family="DejaVu Sans" font-size="20.0" font-weight="bold" fill="#8B2635">Từ chối sớm</text>
+  <text x="756" y="182.0" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">FileNotFoundError /</text>
+  <text x="756" y="206.5" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">InvalidArchiveError /</text>
+  <text x="756" y="231.0" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">UnsafePathError</text>
+  <text x="756" y="255.5" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">(Chưa chạm đích)</text>
+  <polyline points="676.0,192.0 732.0,192.0" fill="none" stroke="#8B2635" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="742.0,192.0 729.0,198.5 729.0,185.5" fill="#8B2635"/>
+  <rect x="684.0" y="162.5" width="44.0" height="25.5" rx="4" ry="4" fill="#FFFFFF" fill-opacity="0.95"/>
+  <text x="706.0" y="182.0" text-anchor="middle" font-family="DejaVu Sans" font-size="18.5" font-weight="bold" fill="#8B2635">Lỗi</text>
+  <polyline points="349.0,270.0 349.0,294.0" fill="none" stroke="#23533A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="349.0,304.0 342.5,291.0 355.5,291.0" fill="#23533A"/>
+  <rect x="356.1" y="274.0" width="51.8" height="26.0" rx="4" ry="4" fill="#FFFFFF" fill-opacity="0.95"/>
+  <text x="382.0" y="294.0" text-anchor="middle" font-family="DejaVu Sans" font-size="19.0" font-weight="bold" fill="#23533A">Đạt</text>
+  <rect x="22" y="304" width="654" height="156" rx="10" ry="10" fill="#FFFFFF" stroke="#672B3D" stroke-width="2.2"/>
+  <path d="M 32,304 H 666 A 10,10 0 0 1 676,314 V 348 H 22 V 314 A 10,10 0 0 1 32,304 Z" fill="#F5EDE4" stroke="#672B3D" stroke-width="1.6"/>
+  <text x="36" y="333.7" font-family="DejaVu Sans" font-size="21.5" font-weight="bold" fill="#672B3D">Cổng 2: Phân tích Header &amp; Chống DoS KDF</text>
+  <text x="36" y="376.0" font-family="DejaVu Sans" font-size="20.0" fill="#3C424B">• 2 &lt;= header_len &lt;= 128 KiB; JSON strict (chặn bool)</text>
+  <text x="36" y="403.5" font-family="DejaVu Sans" font-size="20.0" fill="#3C424B">• Trần KDF: t&lt;=10, m&lt;=256 MiB, p&lt;=8, &lt;= 1 GiB-pass</text>
+  <text x="36" y="431.0" font-family="DejaVu Sans" font-size="20.0" fill="#3C424B">• Argon2id -&gt; HKDF-SHA256 -&gt; (enc_key, manifest_key)</text>
+  <rect x="742" y="304" width="276" height="156" rx="10" ry="10" fill="#FDF3F4" stroke="#8B2635" stroke-width="2.2" stroke-dasharray="8,5"/>
+  <path d="M 752,304 H 1008 A 10,10 0 0 1 1018,314 V 344 H 742 V 314 A 10,10 0 0 1 752,304 Z" fill="#FADCE0" stroke="#8B2635" stroke-width="1.6" stroke-dasharray="8,5"/>
+  <text x="756" y="331.2" font-family="DejaVu Sans" font-size="20.0" font-weight="bold" fill="#8B2635">Từ chối KDF/Header</text>
+  <text x="756" y="372.0" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">InvalidArchiveError /</text>
+  <text x="756" y="396.5" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">LegacyKdfLimitError</text>
+  <text x="756" y="421.0" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">(Xóa Staging;</text>
+  <text x="756" y="445.5" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">đích nguyên vẹn)</text>
+  <polyline points="676.0,382.0 732.0,382.0" fill="none" stroke="#8B2635" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="742.0,382.0 729.0,388.5 729.0,375.5" fill="#8B2635"/>
+  <rect x="684.0" y="352.5" width="44.0" height="25.5" rx="4" ry="4" fill="#FFFFFF" fill-opacity="0.95"/>
+  <text x="706.0" y="372.0" text-anchor="middle" font-family="DejaVu Sans" font-size="18.5" font-weight="bold" fill="#8B2635">Lỗi</text>
+  <polyline points="349.0,460.0 349.0,484.0" fill="none" stroke="#23533A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="349.0,494.0 342.5,481.0 355.5,481.0" fill="#23533A"/>
+  <rect x="356.1" y="464.0" width="51.8" height="26.0" rx="4" ry="4" fill="#FFFFFF" fill-opacity="0.95"/>
+  <text x="382.0" y="484.0" text-anchor="middle" font-family="DejaVu Sans" font-size="19.0" font-weight="bold" fill="#23533A">Đạt</text>
+  <rect x="22" y="494" width="654" height="156" rx="10" ry="10" fill="#FFFFFF" stroke="#672B3D" stroke-width="2.2"/>
+  <path d="M 32,494 H 666 A 10,10 0 0 1 676,504 V 538 H 22 V 504 A 10,10 0 0 1 32,494 Z" fill="#F5EDE4" stroke="#672B3D" stroke-width="1.6"/>
+  <text x="36" y="523.7" font-family="DejaVu Sans" font-size="21.5" font-weight="bold" fill="#672B3D">Cổng 3: Giải mã khung &#x27;R&#x27; trên Staging 0o700</text>
+  <text x="36" y="566.0" font-family="DejaVu Sans" font-size="20.0" fill="#3C424B">• Kiểm seq_idx 0..N-1 &amp; biên ct_len trước đọc RAM</text>
+  <text x="36" y="593.5" font-family="DejaVu Sans" font-size="20.0" fill="#3C424B">• AES-256-GCM + AAD 45B; cập nhật stream_sha256</text>
+  <text x="36" y="621.0" font-family="DejaVu Sans" font-size="20.0" fill="#3C424B">• _safe_relative_path() + chống va chạm hoa thường</text>
+  <rect x="742" y="494" width="276" height="156" rx="10" ry="10" fill="#FDF3F4" stroke="#8B2635" stroke-width="2.2" stroke-dasharray="8,5"/>
+  <path d="M 752,494 H 1008 A 10,10 0 0 1 1018,504 V 534 H 742 V 504 A 10,10 0 0 1 752,494 Z" fill="#FADCE0" stroke="#8B2635" stroke-width="1.6" stroke-dasharray="8,5"/>
+  <text x="756" y="521.2" font-family="DejaVu Sans" font-size="20.0" font-weight="bold" fill="#8B2635">Hủy &amp; Dọn Staging</text>
+  <text x="756" y="562.0" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">AuthenticationError /</text>
+  <text x="756" y="586.5" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">InvalidArchiveError /</text>
+  <text x="756" y="611.0" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">UnsafePathError</text>
+  <text x="756" y="635.5" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">(Đích nguyên vẹn)</text>
+  <polyline points="676.0,572.0 732.0,572.0" fill="none" stroke="#8B2635" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="742.0,572.0 729.0,578.5 729.0,565.5" fill="#8B2635"/>
+  <rect x="684.0" y="542.5" width="44.0" height="25.5" rx="4" ry="4" fill="#FFFFFF" fill-opacity="0.95"/>
+  <text x="706.0" y="562.0" text-anchor="middle" font-family="DejaVu Sans" font-size="18.5" font-weight="bold" fill="#8B2635">Lỗi</text>
+  <polyline points="349.0,650.0 349.0,674.0" fill="none" stroke="#23533A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="349.0,684.0 342.5,671.0 355.5,671.0" fill="#23533A"/>
+  <rect x="356.1" y="654.0" width="51.8" height="26.0" rx="4" ry="4" fill="#FFFFFF" fill-opacity="0.95"/>
+  <text x="382.0" y="674.0" text-anchor="middle" font-family="DejaVu Sans" font-size="19.0" font-weight="bold" fill="#23533A">Đạt</text>
+  <rect x="22" y="684" width="654" height="156" rx="10" ry="10" fill="#FFFFFF" stroke="#672B3D" stroke-width="2.2"/>
+  <path d="M 32,684 H 666 A 10,10 0 0 1 676,694 V 728 H 22 V 694 A 10,10 0 0 1 32,684 Z" fill="#F5EDE4" stroke="#672B3D" stroke-width="1.6"/>
+  <text x="36" y="713.7" font-family="DejaVu Sans" font-size="21.5" font-weight="bold" fill="#672B3D">Cổng 4: Xác thực Trailer &#x27;T&#x27;, 0B dư &amp; B2</text>
+  <text x="36" y="756.0" font-family="DejaVu Sans" font-size="20.0" fill="#3C424B">• Giải mã Trailer &#x27;T&#x27; (manifest_key) + 0 byte dư EOF</text>
+  <text x="36" y="783.5" font-family="DejaVu Sans" font-size="20.0" fill="#3C424B">• Khớp bộ đếm, kích thước &amp; stream_sha256</text>
+  <text x="36" y="811.0" font-family="DejaVu Sans" font-size="20.0" fill="#3C424B">• Đối chiếu metadata.json B2 (verify dừng tại đây)</text>
+  <rect x="742" y="684" width="276" height="156" rx="10" ry="10" fill="#FDF3F4" stroke="#8B2635" stroke-width="2.2" stroke-dasharray="8,5"/>
+  <path d="M 752,684 H 1008 A 10,10 0 0 1 1018,694 V 724 H 742 V 694 A 10,10 0 0 1 752,684 Z" fill="#FADCE0" stroke="#8B2635" stroke-width="1.6" stroke-dasharray="8,5"/>
+  <text x="756" y="711.2" font-family="DejaVu Sans" font-size="20.0" font-weight="bold" fill="#8B2635">Hủy &amp; Dọn Staging</text>
+  <text x="756" y="752.0" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">AuthenticationError /</text>
+  <text x="756" y="776.5" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">InvalidArchiveError /</text>
+  <text x="756" y="801.0" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">MetadataMismatch</text>
+  <text x="756" y="825.5" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">(Đích nguyên vẹn)</text>
+  <polyline points="676.0,762.0 732.0,762.0" fill="none" stroke="#8B2635" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="742.0,762.0 729.0,768.5 729.0,755.5" fill="#8B2635"/>
+  <rect x="684.0" y="732.5" width="44.0" height="25.5" rx="4" ry="4" fill="#FFFFFF" fill-opacity="0.95"/>
+  <text x="706.0" y="752.0" text-anchor="middle" font-family="DejaVu Sans" font-size="18.5" font-weight="bold" fill="#8B2635">Lỗi</text>
+  <polyline points="349.0,840.0 349.0,862.0" fill="none" stroke="#23533A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="349.0,872.0 342.5,859.0 355.5,859.0" fill="#23533A"/>
+  <rect x="22" y="872" width="996" height="56" rx="10" ry="10" fill="#F3F8F5" stroke="#23533A" stroke-width="2.1"/>
+  <text x="520.0" y="903.3" text-anchor="middle" font-family="DejaVu Sans" font-size="20.0" font-weight="bold" fill="#23533A">VERIFY-BEFORE-COMMIT: Chỉ đạt đủ Cổng 1–4 mới được phép ghi thư mục đích</text>
+  <polyline points="349.0,928.0 349.0,950.0" fill="none" stroke="#23533A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="349.0,960.0 342.5,947.0 355.5,947.0" fill="#23533A"/>
+  <rect x="22" y="960" width="654" height="164" rx="10" ry="10" fill="#FFFFFF" stroke="#23533A" stroke-width="2.2"/>
+  <path d="M 32,960 H 666 A 10,10 0 0 1 676,970 V 1004 H 22 V 970 A 10,10 0 0 1 32,960 Z" fill="#E3EFE8" stroke="#23533A" stroke-width="1.6"/>
+  <text x="36" y="989.7" font-family="DejaVu Sans" font-size="21.5" font-weight="bold" fill="#23533A">Cổng 5: Tiền kiểm (_preflight_merge) &amp; Commit</text>
+  <text x="36" y="1032.0" font-family="DejaVu Sans" font-size="20.0" fill="#3C424B">• Kiểm lại chuỗi tổ tiên đích, tên cấm Win32/ADS</text>
+  <text x="36" y="1059.5" font-family="DejaVu Sans" font-size="20.0" fill="#3C424B">• Kiểm xung đột tệp (overwrite=False) tại đích</text>
+  <text x="36" y="1087.0" font-family="DejaVu Sans" font-size="20.0" fill="#3C424B">• Sao lưu vào .yao-rollback-* rồi os.replace() sang đích</text>
+  <rect x="742" y="960" width="276" height="164" rx="10" ry="10" fill="#FDF3F4" stroke="#8B2635" stroke-width="2.2" stroke-dasharray="8,5"/>
+  <path d="M 752,960 H 1008 A 10,10 0 0 1 1018,970 V 1000 H 742 V 970 A 10,10 0 0 1 752,960 Z" fill="#FADCE0" stroke="#8B2635" stroke-width="1.6" stroke-dasharray="8,5"/>
+  <text x="756" y="987.2" font-family="DejaVu Sans" font-size="20.0" font-weight="bold" fill="#8B2635">Lỗi pha Commit</text>
+  <text x="756" y="1028.0" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">Trước ghi: FileExists /</text>
+  <text x="756" y="1053.0" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">UnsafePath (đích sạch)</text>
+  <text x="756" y="1078.0" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">Lỗi I/O: Rollback;</text>
+  <text x="756" y="1103.0" font-family="DejaVu Sans" font-size="19.0" fill="#3C424B">lỗi kép -&gt; giữ rollback-*</text>
+  <polyline points="676.0,1042.0 732.0,1042.0" fill="none" stroke="#8B2635" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="742.0,1042.0 729.0,1048.5 729.0,1035.5" fill="#8B2635"/>
+  <rect x="684.0" y="1012.5" width="44.0" height="25.5" rx="4" ry="4" fill="#FFFFFF" fill-opacity="0.95"/>
+  <text x="706.0" y="1032.0" text-anchor="middle" font-family="DejaVu Sans" font-size="18.5" font-weight="bold" fill="#8B2635">Lỗi</text>
+  <polyline points="349.0,1124.0 349.0,1148.0" fill="none" stroke="#23533A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="349.0,1158.0 342.5,1145.0 355.5,1145.0" fill="#23533A"/>
+  <rect x="356.1" y="1128.0" width="51.8" height="26.0" rx="4" ry="4" fill="#FFFFFF" fill-opacity="0.95"/>
+  <text x="382.0" y="1148.0" text-anchor="middle" font-family="DejaVu Sans" font-size="19.0" font-weight="bold" fill="#23533A">Đạt</text>
+  <rect x="22" y="1158" width="654" height="70" rx="10" ry="10" fill="#F3F8F5" stroke="#23533A" stroke-width="2.1"/>
+  <text x="349.0" y="1182.8" text-anchor="middle" font-family="DejaVu Sans" font-size="20.0" font-weight="bold" fill="#23533A">Hoàn tất: Xóa Staging &amp; .yao-rollback-*</text>
+  <text x="349.0" y="1209.8" text-anchor="middle" font-family="DejaVu Sans" font-size="20.0" fill="#3C424B">Trả trạng thái verified (hoặc legacy_unverified với YAO1)</text>
+  <rect x="22" y="1248" width="996" height="112" rx="10" ry="10" fill="#FDF8F2" stroke="#7C4D1E" stroke-width="2.1" stroke-dasharray="7,5"/>
+  <text x="36.0" y="1281.6" font-family="DejaVu Sans" font-size="18.0" font-weight="bold" fill="#7C4D1E">Giới hạn an toàn công bố trung thực (Residual Risk):</text>
+  <text x="36.0" y="1306.6" font-family="DejaVu Sans" font-size="18.0" fill="#3C424B">• Kiểm tra symlink/junction chạy tại user-space (thu hẹp nhưng không loại bỏ tuyệt đối race TOCTOU).</text>
+  <text x="36.0" y="1331.6" font-family="DejaVu Sans" font-size="18.0" fill="#3C424B">• Hoàn tác qua .yao-rollback-* là nỗ lực tối đa (best-effort), không nguyên tử phần cứng khi mất điện.</text>
+</svg>

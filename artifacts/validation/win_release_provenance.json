@@ -1,0 +1,36 @@
+{
+  "built_at_utc": "2026-12-28T09:21:22.012858+00:00",
+  "release_dir": "dist/",
+  "platform": "Windows 11 Native (NTFS)",
+  "python_version": "3.13.11",
+  "dependencies": {
+    "PySide6": "6.12.1",
+    "cryptography": "51.0.1",
+    "argon2-cffi": "25.1.0",
+    "pyinstaller": "6.22.3"
+  },
+  "binaries": {
+    "dist/Yao/Yao.exe": {
+      "size": 2439601,
+      "sha256": "380ea807022ba6b14df0ceeb364d65d3609c56ccfda661f411351dfcb73bb887"
+    },
+    "dist/yao-cli/yao-cli.exe": {
+      "size": 1976821,
+      "sha256": "f49ec2f9c17f8379fa9d0a79a3f0a82c7786163192fe7e864486046af56af039"
+    }
+  },
+  "manifest_file_count": 97,
+  "source_provenance_sha256": {
+    "yao/archive.py": "1cf1902f84a12304864faa830e49132f0547829dada766cb95a105798887caa5",
+    "yao/crypto.py": "0a076e4cc8e2c63a818e03c33ac17c9ff150a898ca019e31844e79974afd6d1c",
+    "yao/path_safety.py": "631235ccd2d74e896c249dccc01bab7e41f3f43cd0870a9bfeb53cb1afb187df",
+    "yao/staging.py": "cd8bb3b291e2f03d37470d5979fe83b96c9770b5b148ec54f57557f28db75f39",
+    "yao/folder_backup.py": "41324fbd55bb851acbaedc596abfb01d1d32f37b91e87ada5a21351b4a1a1c0b",
+    "yao/cli.py": "65bc180048fa1f1b79aa7fae9db9d2d1994d9efcb0abe917dca93dfed20074df",
+    "requirements.txt": "0cfe97a79c1db49cad0777b64c9f271d259de649d6f02d02dd2ee750e4d3ab8d",
+    "pyproject.toml": "3ab422758ed599dd7d59e7fe6fe514efa9c3d680f471df9a3f9b7ab5447dc4d0",
+    "packaging/build_windows.ps1": "79c913412d74c5c0609dfe434e1b26119dc1e19cd0a2aa18b2c75961eed5caa8",
+    "packaging/yao.spec": "7312a5956094d2b27e8ca2a4e94d25dafe95dade57348274d5d32f9d531e3729",
+    "packaging/yao_cli.spec": "aa1a7bae96081aca7969e920a93cbc45764909316d1684a8e2ad43405b733cf1"
+  }
+}

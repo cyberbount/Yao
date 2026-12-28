@@ -1,0 +1,183 @@
+Requirement already satisfied: pip in .\.venv-win\Lib\site-packages (26.3.1)
+Requirement already satisfied: PySide6<7,>=6.7 in .\.venv-win\Lib\site-packages (from -r C:\Users\Moderator\AppData\Local\Temp\yao-win-build\requirements.txt (line 1)) (6.12.1)
+Requirement already satisfied: cryptography==51.0.1 in .\.venv-win\Lib\site-packages (from -r C:\Users\Moderator\AppData\Local\Temp\yao-win-build\requirements.txt (line 2)) (51.0.1)
+Requirement already satisfied: argon2-cffi<26,>=23.1 in .\.venv-win\Lib\site-packages (from -r C:\Users\Moderator\AppData\Local\Temp\yao-win-build\requirements.txt (line 3)) (25.1.0)
+Requirement already satisfied: cffi>=2.0.0 in .\.venv-win\Lib\site-packages (from cryptography==51.0.1->-r C:\Users\Moderator\AppData\Local\Temp\yao-win-build\requirements.txt (line 2)) (2.1.1)
+Requirement already satisfied: PySide6_Essentials==6.12.1 in .\.venv-win\Lib\site-packages (from PySide6<7,>=6.7->-r C:\Users\Moderator\AppData\Local\Temp\yao-win-build\requirements.txt (line 1)) (6.12.1)
+Requirement already satisfied: PySide6_Addons==6.12.1 in .\.venv-win\Lib\site-packages (from PySide6<7,>=6.7->-r C:\Users\Moderator\AppData\Local\Temp\yao-win-build\requirements.txt (line 1)) (6.12.1)
+Requirement already satisfied: PySide6_WebEngine==6.12.1.140 in .\.venv-win\Lib\site-packages (from PySide6<7,>=6.7->-r C:\Users\Moderator\AppData\Local\Temp\yao-win-build\requirements.txt (line 1)) (6.12.1.140)
+Requirement already satisfied: PySide6_Pdf==6.12.1.140 in .\.venv-win\Lib\site-packages (from PySide6<7,>=6.7->-r C:\Users\Moderator\AppData\Local\Temp\yao-win-build\requirements.txt (line 1)) (6.12.1.140)
+Requirement already satisfied: shiboken6==6.12.1 in .\.venv-win\Lib\site-packages (from PySide6_Essentials==6.12.1->PySide6<7,>=6.7->-r C:\Users\Moderator\AppData\Local\Temp\yao-win-build\requirements.txt (line 1)) (6.12.1)
+Requirement already satisfied: argon2-cffi-bindings in .\.venv-win\Lib\site-packages (from argon2-cffi<26,>=23.1->-r C:\Users\Moderator\AppData\Local\Temp\yao-win-build\requirements.txt (line 3)) (26.2.0)
+Requirement already satisfied: pycparser in .\.venv-win\Lib\site-packages (from cffi>=2.0.0->cryptography==51.0.1->-r C:\Users\Moderator\AppData\Local\Temp\yao-win-build\requirements.txt (line 2)) (3.12)
+Requirement already satisfied: pyinstaller in .\.venv-win\Lib\site-packages (6.22.3)
+Requirement already satisfied: altgraph in .\.venv-win\Lib\site-packages (from pyinstaller) (0.17.5)
+Requirement already satisfied: packaging>=22.0 in .\.venv-win\Lib\site-packages (from pyinstaller) (26.4)
+Requirement already satisfied: pefile>=2022.5.30 in .\.venv-win\Lib\site-packages (from pyinstaller) (2024.8.26)
+Requirement already satisfied: pyinstaller-hooks-contrib>=2026.7 in .\.venv-win\Lib\site-packages (from pyinstaller) (2026.11)
+Requirement already satisfied: pywin32-ctypes>=0.2.1 in .\.venv-win\Lib\site-packages (from pyinstaller) (0.2.3)
+Requirement already satisfied: setuptools>=42.0.0 in .\.venv-win\Lib\site-packages (from pyinstaller) (84.2.1)
+........................s..........................s.............
+----------------------------------------------------------------------
+Ran 65 tests in 13.091s
+
+OK (skipped=2)
+166 INFO: PyInstaller: 6.22.3, contrib hooks: 2026.11
+167 INFO: Python: 3.13.11
+191 INFO: Platform: Windows-11-10.0.28000-SP0
+191 INFO: Python environment: C:\Users\Moderator\AppData\Local\Temp\yao-win-build\.venv-win
+194 INFO: Removing temporary files and cleaning cache in C:\Users\Moderator\AppData\Local\pyinstaller
+196 INFO: Module search paths (PYTHONPATH):
+['C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build',
+ 'C:\\Users\\Moderator\\AppData\\Local\\Programs\\Python\\Python313\\python313.zip',
+ 'C:\\Users\\Moderator\\AppData\\Local\\Programs\\Python\\Python313\\DLLs',
+ 'C:\\Users\\Moderator\\AppData\\Local\\Programs\\Python\\Python313\\Lib',
+ 'C:\\Users\\Moderator\\AppData\\Local\\Programs\\Python\\Python313',
+ 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win',
+ 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages',
+ 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build']
+457 INFO: Appending 'datas' from .spec
+457 INFO: checking Analysis
+457 INFO: Building Analysis because Analysis-00.toc is non existent
+457 INFO: Looking for Python shared library...
+457 INFO: Using Python shared library: C:\Users\Moderator\AppData\Local\Programs\Python\Python313\python313.dll
+457 INFO: Running Analysis Analysis-00.toc
+457 INFO: Target bytecode optimization level: 0
+457 INFO: Initializing module dependency graph...
+460 INFO: Initializing module graph hook caches...
+536 INFO: Analyzing modules for base_library.zip ...
+1618 INFO: Processing standard module hook 'hook-encodings.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\PyInstaller\\hooks'
+1977 INFO: Processing standard module hook 'hook-math.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\PyInstaller\\hooks'
+2224 INFO: Processing standard module hook 'hook-heapq.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\PyInstaller\\hooks'
+3473 INFO: Processing standard module hook 'hook-pickle.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\PyInstaller\\hooks'
+4921 INFO: Caching module dependency graph...
+4954 INFO: Analyzing C:\Users\Moderator\AppData\Local\Temp\yao-win-build\app.py
+5067 INFO: Processing standard module hook 'hook-platform.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\PyInstaller\\hooks'
+5113 INFO: Processing standard module hook 'hook-sysconfig.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\PyInstaller\\hooks'
+5120 INFO: Processing standard module hook 'hook-_ctypes.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\PyInstaller\\hooks'
+5126 INFO: Processing standard module hook 'hook-sqlite3.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\PyInstaller\\hooks'
+5376 INFO: Processing standard module hook 'hook-PySide6.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\PyInstaller\\hooks'
+5539 INFO: Processing standard module hook 'hook-shiboken6.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\PyInstaller\\hooks'
+5740 INFO: Processing standard module hook 'hook-PySide6.QtNetwork.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\PyInstaller\\hooks'
+7930 INFO: Processing standard module hook 'hook-PySide6.QtCore.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\PyInstaller\\hooks'
+10868 INFO: Processing standard module hook 'hook-PySide6.QtGui.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\PyInstaller\\hooks'
+22863 INFO: Processing standard module hook 'hook-PySide6.QtWidgets.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\PyInstaller\\hooks'
+25200 INFO: Processing standard module hook 'hook-cryptography.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+25981 INFO: hook-cryptography: cryptography does not seem to be using dynamically linked OpenSSL.
+26048 INFO: Processing standard module hook 'hook-argon2.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+26636 INFO: Processing standard module hook 'hook-webbrowser.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\PyInstaller\\hooks'
+26847 INFO: Analyzing hidden import '_cffi_backend'
+26848 INFO: Processing module hooks (post-graph stage)...
+26877 INFO: Performing binary vs. data reclassification (140 entries)
+26929 INFO: Looking for ctypes DLLs
+26948 INFO: Analyzing run-time hooks ...
+26949 INFO: Including run-time hook 'pyi_rth_inspect.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+26952 INFO: Including run-time hook 'pyi_rth_cryptography_openssl.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\rthooks'
+26953 INFO: Including run-time hook 'pyi_rth_pyside6.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+26955 INFO: Processing pre-find-module-path hook 'hook-_pyi_rth_utils.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\PyInstaller\\hooks\\pre_find_module_path'
+26959 INFO: Processing standard module hook 'hook-_pyi_rth_utils.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\PyInstaller\\hooks'
+26967 INFO: Creating base_library.zip...
+26987 INFO: Looking for dynamic libraries
+27232 INFO: Extra DLL search directories (AddDllDirectory): ['C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\shiboken6']
+27232 INFO: Extra DLL search directories (PATH): ['C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\PySide6']
+28153 INFO: Warnings written to C:\Users\Moderator\AppData\Local\Temp\yao-win-build\build\yao\warn-yao.txt
+28173 INFO: Graph cross-reference written to C:\Users\Moderator\AppData\Local\Temp\yao-win-build\build\yao\xref-yao.html
+28196 INFO: checking PYZ
+28196 INFO: Building PYZ because PYZ-00.toc is non existent
+28196 INFO: Building PYZ (ZlibArchive) C:\Users\Moderator\AppData\Local\Temp\yao-win-build\build\yao\PYZ-00.pyz
+28392 INFO: Building PYZ (ZlibArchive) C:\Users\Moderator\AppData\Local\Temp\yao-win-build\build\yao\PYZ-00.pyz completed successfully.
+28400 INFO: checking PKG
+28400 INFO: Building PKG because PKG-00.toc is non existent
+28400 INFO: Building PKG (CArchive) Yao.pkg
+28413 INFO: Building PKG (CArchive) Yao.pkg completed successfully.
+28414 INFO: Bootloader C:\Users\Moderator\AppData\Local\Temp\yao-win-build\.venv-win\Lib\site-packages\PyInstaller\bootloader\Windows-64bit-intel\runw.exe
+28414 INFO: checking EXE
+28414 INFO: Building EXE because EXE-00.toc is non existent
+28414 INFO: Building EXE from EXE-00.toc
+28415 INFO: Copying bootloader EXE to C:\Users\Moderator\AppData\Local\Temp\yao-win-build\build\yao\Yao.exe
+28418 INFO: Copying icon to EXE
+28422 INFO: Copying 0 resources to EXE
+28422 INFO: Embedding manifest in EXE
+28424 INFO: Appending PKG archive to EXE
+28426 INFO: Fixing EXE headers
+28485 INFO: Building EXE from EXE-00.toc completed successfully.
+28488 INFO: checking COLLECT
+28488 INFO: Building COLLECT because COLLECT-00.toc is non existent
+28488 INFO: Building COLLECT COLLECT-00.toc
+28720 INFO: Building COLLECT COLLECT-00.toc completed successfully.
+28725 INFO: Build complete! The results are available in: C:\Users\Moderator\AppData\Local\Temp\yao-win-build\dist
+108 INFO: PyInstaller: 6.22.3, contrib hooks: 2026.11
+109 INFO: Python: 3.13.11
+131 INFO: Platform: Windows-11-10.0.28000-SP0
+131 INFO: Python environment: C:\Users\Moderator\AppData\Local\Temp\yao-win-build\.venv-win
+134 INFO: Removing temporary files and cleaning cache in C:\Users\Moderator\AppData\Local\pyinstaller
+135 INFO: Module search paths (PYTHONPATH):
+['C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build',
+ 'C:\\Users\\Moderator\\AppData\\Local\\Programs\\Python\\Python313\\python313.zip',
+ 'C:\\Users\\Moderator\\AppData\\Local\\Programs\\Python\\Python313\\DLLs',
+ 'C:\\Users\\Moderator\\AppData\\Local\\Programs\\Python\\Python313\\Lib',
+ 'C:\\Users\\Moderator\\AppData\\Local\\Programs\\Python\\Python313',
+ 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win',
+ 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages',
+ 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\packaging',
+ 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build']
+358 INFO: checking Analysis
+358 INFO: Building Analysis because Analysis-00.toc is non existent
+358 INFO: Looking for Python shared library...
+358 INFO: Using Python shared library: C:\Users\Moderator\AppData\Local\Programs\Python\Python313\python313.dll
+358 INFO: Running Analysis Analysis-00.toc
+358 INFO: Target bytecode optimization level: 0
+358 INFO: Initializing module dependency graph...
+359 INFO: Initializing module graph hook caches...
+371 INFO: Analyzing modules for base_library.zip ...
+1235 INFO: Processing standard module hook 'hook-math.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\PyInstaller\\hooks'
+1247 INFO: Processing standard module hook 'hook-heapq.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\PyInstaller\\hooks'
+1357 INFO: Processing standard module hook 'hook-encodings.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\PyInstaller\\hooks'
+3503 INFO: Processing standard module hook 'hook-pickle.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\PyInstaller\\hooks'
+4872 INFO: Caching module dependency graph...
+4906 INFO: Analyzing C:\Users\Moderator\AppData\Local\Temp\yao-win-build\packaging\cli_entry.py
+5022 INFO: Processing standard module hook 'hook-platform.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\PyInstaller\\hooks'
+5060 INFO: Processing standard module hook 'hook-sysconfig.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\PyInstaller\\hooks'
+5064 INFO: Processing standard module hook 'hook-_ctypes.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\PyInstaller\\hooks'
+5071 INFO: Processing standard module hook 'hook-cryptography.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+5787 INFO: hook-cryptography: cryptography does not seem to be using dynamically linked OpenSSL.
+5848 INFO: Processing standard module hook 'hook-argon2.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+5903 INFO: Analyzing hidden import '_cffi_backend'
+5904 INFO: Processing module hooks (post-graph stage)...
+5961 INFO: Performing binary vs. data reclassification (11 entries)
+5962 INFO: Looking for ctypes DLLs
+5981 INFO: Analyzing run-time hooks ...
+5982 INFO: Including run-time hook 'pyi_rth_inspect.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+5985 INFO: Including run-time hook 'pyi_rth_cryptography_openssl.py' from 'C:\\Users\\Moderator\\AppData\\Local\\Temp\\yao-win-build\\.venv-win\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\rthooks'
+5988 INFO: Creating base_library.zip...
+6010 INFO: Looking for dynamic libraries
+6161 INFO: Extra DLL search directories (AddDllDirectory): []
+6161 INFO: Extra DLL search directories (PATH): []
+6321 INFO: Warnings written to C:\Users\Moderator\AppData\Local\Temp\yao-win-build\build\yao_cli\warn-yao_cli.txt
+6340 INFO: Graph cross-reference written to C:\Users\Moderator\AppData\Local\Temp\yao-win-build\build\yao_cli\xref-yao_cli.html
+6357 INFO: checking PYZ
+6357 INFO: Building PYZ because PYZ-00.toc is non existent
+6357 INFO: Building PYZ (ZlibArchive) C:\Users\Moderator\AppData\Local\Temp\yao-win-build\build\yao_cli\PYZ-00.pyz
+6507 INFO: Building PYZ (ZlibArchive) C:\Users\Moderator\AppData\Local\Temp\yao-win-build\build\yao_cli\PYZ-00.pyz completed successfully.
+6512 INFO: checking PKG
+6512 INFO: Building PKG because PKG-00.toc is non existent
+6512 INFO: Building PKG (CArchive) yao-cli.pkg
+6524 INFO: Building PKG (CArchive) yao-cli.pkg completed successfully.
+6525 INFO: Bootloader C:\Users\Moderator\AppData\Local\Temp\yao-win-build\.venv-win\Lib\site-packages\PyInstaller\bootloader\Windows-64bit-intel\run.exe
+6525 INFO: checking EXE
+6525 INFO: Building EXE because EXE-00.toc is non existent
+6525 INFO: Building EXE from EXE-00.toc
+6525 INFO: Copying bootloader EXE to C:\Users\Moderator\AppData\Local\Temp\yao-win-build\build\yao_cli\yao-cli.exe
+6529 INFO: Copying icon to EXE
+6533 INFO: Copying 0 resources to EXE
+6533 INFO: Embedding manifest in EXE
+6535 INFO: Appending PKG archive to EXE
+6537 INFO: Fixing EXE headers
+6598 INFO: Building EXE from EXE-00.toc completed successfully.
+6599 INFO: checking COLLECT
+6599 INFO: Building COLLECT because COLLECT-00.toc is non existent
+6600 INFO: Building COLLECT COLLECT-00.toc
+6637 INFO: Building COLLECT COLLECT-00.toc completed successfully.
+6638 INFO: Build complete! The results are available in: C:\Users\Moderator\AppData\Local\Temp\yao-win-build\dist
+Build completed. Output under C:\Users\Moderator\AppData\Local\Temp\yao-win-build\dist\Yao and C:\Users\Moderator\AppData\Local\Temp\yao-win-build\dist\yao-cli
+Checksums saved to C:\Users\Moderator\AppData\Local\Temp\yao-win-build\dist\SHA256SUMS.txt

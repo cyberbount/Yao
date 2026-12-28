@@ -1,0 +1,12 @@
+WIN_PYTHON: 3.13.11
+WIN_CRYPTOGRAPHY_VERSION: 51.0.1
+YAO_FONTS= JetBrainsMono-Bold.ttf,JetBrainsMono-Medium.ttf,JetBrainsMono-Regular.ttf,JetBrainsMono-SemiBold.ttf
+YAO_SPEC_BUNDLED= True
+YAO_QT_PLATFORMS= qdirect2d.dll,qminimal.dll,qoffscreen.dll,qwindows.dll
+CLI_GUI_DLL_COUNT= 0
+WIN_NTFS_JUNCTION_PARENT_BLOCKED_OK: overwrite=False&True rc=2
+CLI_E2E_OK wrong_pw_rc=2 sha256_files=2
+YAO_EXE_COLD_OK db_size=45056
+GUI_LAUNCH_OK qt=windows font=JetBrains Mono
+YAO_EXE_WARM_OK
+=== ALL WINDOWS E2E CHECKS PASSED ===

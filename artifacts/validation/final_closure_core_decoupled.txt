@@ -1,0 +1,1 @@
+CORE_DECOUPLED_OK cryptography=51.0.1

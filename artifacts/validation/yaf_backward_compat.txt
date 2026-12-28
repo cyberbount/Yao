@@ -1,0 +1,10 @@
+CRYPTOGRAPHY_VERSION=51.0.1
+HEAD_CREATE: CREATED_FROM_HEAD_OK
+PREREF_CREATE: CREATED_FROM_PREREF_OK
+HEAD_YAO1_verify: status=success ver=legacy_unverified files=2
+HEAD_YAO1_restore: status=success ver=legacy_unverified files=2 sha256_match=True
+HEAD_FOLDER_verify: status=success ver=legacy_unverified files=2
+HEAD_FOLDER_restore: status=success ver=legacy_unverified files=2 sha256_match=True
+PREREF_YAO2_verify: status=success ver=verified files=2
+PREREF_YAO2_restore: status=success ver=verified files=2 sha256_match=True
+PREREF_YAO2_refreader: files=2 sha256_match=True

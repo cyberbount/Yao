@@ -1,0 +1,47 @@
+Dependency metadata reproducibility validation
+===============================================
+
+Scope: pyproject.toml dependency metadata only; no application logic, YAF
+format, GUI, or other dependency was changed.
+
+Metadata under test:
+- PySide6>=6.7,<7
+- cryptography==51.0.1
+- argon2-cffi>=23.1,<26
+- setuptools package discovery limited to yao* and ui*
+
+Fresh environment:
+- Created outside the repository with python3 -m venv.
+- Installed the project with: python -m pip install .
+- Installed versions: cryptography=51.0.1, PySide6=6.12.1,
+  argon2-cffi=25.1.0, yao=0.2.0.
+- pip check: No broken requirements found.
+- Fresh-environment core decoupling: CORE_DECOUPLED_OK (`PySide6` absent from
+  `sys.modules` after importing `yao.archive`, `yao.cli`, `yao.folder_backup`).
+
+Dependency audit in the fresh environment:
+- pip-audit: No known vulnerabilities found.
+- pip-audit skipped the local package yao (0.2.0) because it is not published
+  on PyPI; this is expected and does not affect third-party dependency audit.
+
+Repository regression checks after the metadata change:
+- `QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s tests -v`:
+  Ran 64 tests in 16.031s - OK.
+- `tools/hexstrike-ai/.venv/bin/ruff check .`: All checks passed.
+- Bandit: 0 Medium/High; 3 existing Low B105 findings remain (password
+  clearing assignments and the Google token endpoint constant).
+- Core decoupling: CORE_DECOUPLED_OK.
+- Existing `.venv` pip check: No broken requirements found.
+
+Windows artifact decision:
+- No rebuild required for the metadata-only correction.
+- packaging/build_windows.ps1 installs requirements.txt, which already pinned
+  cryptography==51.0.1 when the existing Windows build was produced.
+- Existing evidence records WIN_CRYPTOGRAPHY_VERSION=51.0.1 and successful
+  GUI/CLI E2E smoke tests: win_build_log.txt and win_artifact_smoke.txt.
+
+Evidence update:
+- `artifacts/SHA256SUMS.txt`: 66 artifact entries; `sha256sum -c` passed.
+- `YAO_FINAL_REVIEW_EVIDENCE.zip`: 99 entries; ZIP integrity test passed.
+- The final ZIP SHA-256 is reported by the release command and is not embedded
+  in this log to avoid a self-referential checksum cycle.

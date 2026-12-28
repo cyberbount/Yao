@@ -1,0 +1,4 @@
+No broken requirements found.
+CLEAN_IMPORT_PATH= /tmp/yao-final-clean-iLsZoK/venv/lib/python3.12/site-packages/yao/__init__.py
+CLEAN_BUNDLED_FONTS= JetBrainsMono-Bold.ttf,JetBrainsMono-Medium.ttf,JetBrainsMono-Regular.ttf,JetBrainsMono-SemiBold.ttf
+CLEAN_OUT_OF_REPO_INSTALL_ROUNDTRIP_AND_PARENT_SYMLINK_BLOCK_OK

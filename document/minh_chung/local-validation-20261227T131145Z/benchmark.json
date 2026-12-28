@@ -1,0 +1,15 @@
+{
+  "name": "benchmark",
+  "http_status": 200,
+  "command": "/home/cyberbount/PY_APP/.venv/bin/python benchmark.py --root /tmp/yao-validation-benchmark-sie02ozj/datasets --output-prefix /tmp/yao-validation-benchmark-sie02ozj/backup",
+  "result": {
+    "execution_time": 2.0221481323242188,
+    "partial_results": false,
+    "return_code": 0,
+    "stderr": "",
+    "stdout": "size_mib,backup_seconds,restore_seconds,backup_kdf_seconds,backup_encrypt_io_seconds,restore_kdf_seconds,restore_decrypt_staging_seconds,restore_merge_seconds,backup_mib_per_sec,restore_mib_per_sec,bytes_match\n1,0.1048,0.1052,0.0939,0.0080,0.1022,0.0011,0.0009,9.54,9.51,true\n10,0.1193,0.1050,0.0957,0.0208,0.0871,0.0127,0.0037,83.84,95.27,true\n50,0.2180,0.2330,0.1139,0.1016,0.1257,0.0572,0.0470,229.32,214.58,true\n100,0.3159,0.3519,0.1305,0.1807,0.1228,0.1323,0.0906,316.60,284.14,true\n",
+    "success": true,
+    "timed_out": false,
+    "timestamp": "2026-12-27T20:11:52.795718"
+  }
+}

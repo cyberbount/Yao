@@ -1,0 +1,295 @@
+HEAD: 7bb458146df905fec0b41c4fc5eac826d25c0a4f4dd040a9b3a5ededbb4f7546
+HEAD_SHORT: 7bb4581
+BRANCH: main
+--- git status -s ---
+ M README_local.md
+ M benchmark.py
+ M document/01_yeu_cau_va_pham_vi.md
+ M document/02_bao_cao_ky_thuat.md
+ M document/03_cai_dat_va_chay.md
+ M document/04_huong_dan_su_dung.md
+ M document/README.md
+ M document/minh_chung/cai-dat.png
+ M document/minh_chung/khoi-phuc.png
+ M document/minh_chung/lich-su.png
+ D document/minh_chung/local-validation-20261222T070004Z/bandit.json
+ D document/minh_chung/local-validation-20261222T070004Z/benchmark.json
+ D document/minh_chung/local-validation-20261222T070004Z/dependencies.json
+ D document/minh_chung/local-validation-20261222T070004Z/hexstrike.log
+ D document/minh_chung/local-validation-20261222T070004Z/metadata.json
+ D document/minh_chung/local-validation-20261222T070004Z/ruff.json
+ D document/minh_chung/local-validation-20261222T070004Z/tests.json
+ D document/minh_chung/local-validation-20261222T070054Z/bandit.json
+ D document/minh_chung/local-validation-20261222T070054Z/benchmark.json
+ D document/minh_chung/local-validation-20261222T070054Z/dependencies.json
+ D document/minh_chung/local-validation-20261222T070054Z/hexstrike.log
+ D document/minh_chung/local-validation-20261222T070054Z/metadata.json
+ D document/minh_chung/local-validation-20261222T070054Z/ruff.json
+ D document/minh_chung/local-validation-20261222T070054Z/tests.json
+ D document/minh_chung/local-validation-20261222T070136Z/bandit.json
+ D document/minh_chung/local-validation-20261222T070136Z/benchmark.json
+ D document/minh_chung/local-validation-20261222T070136Z/dependencies.json
+ D document/minh_chung/local-validation-20261222T070136Z/hexstrike.log
+ D document/minh_chung/local-validation-20261222T070136Z/metadata.json
+ D document/minh_chung/local-validation-20261222T070136Z/ruff.json
+ D document/minh_chung/local-validation-20261222T070136Z/tests.json
+ D document/minh_chung/local-validation-20261222T071702Z/bandit.json
+ D document/minh_chung/local-validation-20261222T071702Z/benchmark.json
+ D document/minh_chung/local-validation-20261222T071702Z/dependencies.json
+ D document/minh_chung/local-validation-20261222T071702Z/hexstrike.log
+ D document/minh_chung/local-validation-20261222T071702Z/metadata.json
+ D document/minh_chung/local-validation-20261222T071702Z/ruff.json
+ D document/minh_chung/local-validation-20261222T071702Z/tests.json
+ D document/minh_chung/local-validation-20261223T222550Z/bandit.json
+ D document/minh_chung/local-validation-20261223T222550Z/benchmark.json
+ D document/minh_chung/local-validation-20261223T222550Z/dependencies.json
+ D document/minh_chung/local-validation-20261223T222550Z/hexstrike.log
+ D document/minh_chung/local-validation-20261223T222550Z/metadata.json
+ D document/minh_chung/local-validation-20261223T222550Z/ruff.json
+ D document/minh_chung/local-validation-20261223T222550Z/tests.json
+ D document/minh_chung/local-validation-20261223T222954Z/bandit.json
+ D document/minh_chung/local-validation-20261223T222954Z/benchmark.json
+ D document/minh_chung/local-validation-20261223T222954Z/dependencies.json
+ D document/minh_chung/local-validation-20261223T222954Z/hexstrike.log
+ D document/minh_chung/local-validation-20261223T222954Z/metadata.json
+ D document/minh_chung/local-validation-20261223T222954Z/ruff.json
+ D document/minh_chung/local-validation-20261223T222954Z/tests.json
+ D document/minh_chung/local-validation-20261223T223046Z/bandit.json
+ D document/minh_chung/local-validation-20261223T223046Z/benchmark.json
+ D document/minh_chung/local-validation-20261223T223046Z/dependencies.json
+ D document/minh_chung/local-validation-20261223T223046Z/hexstrike.log
+ D document/minh_chung/local-validation-20261223T223046Z/metadata.json
+ D document/minh_chung/local-validation-20261223T223046Z/ruff.json
+ D document/minh_chung/local-validation-20261223T223046Z/tests.json
+ D document/minh_chung/local-validation-20261223T224205Z/bandit.json
+ D document/minh_chung/local-validation-20261223T224205Z/benchmark.json
+ D document/minh_chung/local-validation-20261223T224205Z/dependencies.json
+ D document/minh_chung/local-validation-20261223T224205Z/hexstrike.log
+ D document/minh_chung/local-validation-20261223T224205Z/metadata.json
+ D document/minh_chung/local-validation-20261223T224205Z/ruff.json
+ D document/minh_chung/local-validation-20261223T224205Z/tests.json
+ D document/minh_chung/local-validation-20261223T224636Z/bandit.json
+ D document/minh_chung/local-validation-20261223T224636Z/benchmark.json
+ D document/minh_chung/local-validation-20261223T224636Z/dependencies.json
+ D document/minh_chung/local-validation-20261223T224636Z/hexstrike.log
+ D document/minh_chung/local-validation-20261223T224636Z/metadata.json
+ D document/minh_chung/local-validation-20261223T224636Z/ruff.json
+ D document/minh_chung/local-validation-20261223T224636Z/tests.json
+ D document/minh_chung/local-validation-20261223T224732Z/bandit.json
+ D document/minh_chung/local-validation-20261223T224732Z/benchmark.json
+ D document/minh_chung/local-validation-20261223T224732Z/dependencies.json
+ D document/minh_chung/local-validation-20261223T224732Z/hexstrike.log
+ D document/minh_chung/local-validation-20261223T224732Z/metadata.json
+ D document/minh_chung/local-validation-20261223T224732Z/ruff.json
+ D document/minh_chung/local-validation-20261223T224732Z/tests.json
+ D document/minh_chung/local-validation-20261223T224811Z/bandit.json
+ D document/minh_chung/local-validation-20261223T224811Z/benchmark.json
+ D document/minh_chung/local-validation-20261223T224811Z/dependencies.json
+ D document/minh_chung/local-validation-20261223T224811Z/hexstrike.log
+ D document/minh_chung/local-validation-20261223T224811Z/metadata.json
+ D document/minh_chung/local-validation-20261223T224811Z/ruff.json
+ D document/minh_chung/local-validation-20261223T224811Z/tests.json
+ D document/minh_chung/local-validation-20261223T232154Z/bandit.json
+ D document/minh_chung/local-validation-20261223T232154Z/benchmark.json
+ D document/minh_chung/local-validation-20261223T232154Z/dependencies.json
+ D document/minh_chung/local-validation-20261223T232154Z/hexstrike.log
+ D document/minh_chung/local-validation-20261223T232154Z/metadata.json
+ D document/minh_chung/local-validation-20261223T232154Z/ruff.json
+ D document/minh_chung/local-validation-20261223T232154Z/tests.json
+ M document/minh_chung/sao-luu.png
+ M document/minh_chung/tong-quan.png
+ M requirements.txt
+ M scripts/build_document.py
+ D tests/probe_ui_close.py
+ M tests/test_archive.py
+ M tests/test_auth_permissions.py
+ D tests/test_folder_backup.py
+ D tests/test_functional.py
+ D tests/test_ui.py
+ M ui/branding.py
+ M ui/dialogs.py
+ M ui/main_window.py
+ M ui/pages.py
+ M ui/picker.py
+ M ui/widgets.py
+ M yao/archive.py
+ M yao/auth.py
+ M yao/crypto.py
+ M yao/devices.py
+ M yao/errors.py
+ M yao/folder_backup.py
+ M yao/permissions.py
+ M yao/sources.py
+ M yao/state.py
+?? AGENTS.md
+?? YAO_FINAL_REVIEW_EVIDENCE.zip
+?? artifacts/
+?? docs/
+?? document/05_kich_ban_kiem_thu.md
+?? document/06_bao_cao_kiem_thu.md
+?? document/07_doi_chieu_de_bai_va_barem.md
+?? document/08_tien_do_va_nghiem_thu.md
+?? document/Yao_Ho_so_du_an.docx
+?? document/minh_chung/benchmark_chart.png
+?? document/minh_chung/diagram_1_security_layers.png
+?? document/minh_chung/diagram_2_crypto_flow.png
+?? document/minh_chung/diagram_3_use_case.png
+?? document/minh_chung/diagram_4_verify_gate.png
+?? document/minh_chung/diagram_5_sequence.png
+?? document/minh_chung/diagram_6_architecture.png
+?? document/minh_chung/diagram_7_erd.png
+?? document/minh_chung/hieu-nang.png
+?? document/minh_chung/local-validation-20261227T131145Z/
+?? packaging/
+?? pyproject.toml
+?? reports/Bao_cao_Yao.docx
+?? reports/Bao_cao_Yao_DeTai2.docx
+?? reports/Giai_thich_thuat_toan_Yao.docx
+?? reports/YAO_ACADEMIC_REPORT_REVISION_PLAN.md
+?? reports/YAO_ACADEMIC_RUBRIC_REVIEW.md
+?? reports/YAO_CRYPTOGRAPHIC_REVIEW.md
+?? reports/YAO_DEFENSE_GUIDE.md
+?? reports/YAO_FINAL_ACCEPTANCE_REPORT.md
+?? reports/YAO_FINAL_IMPLEMENTATION_REPORT.md
+?? reports/YAO_FINAL_REPORT_CHANGELOG.md
+?? reports/YAO_FINDINGS_MATRIX.csv
+?? reports/YAO_INDEPENDENT_ACCEPTANCE_REVIEW.md
+?? reports/YAO_REQUIREMENTS_TRACEABILITY.csv
+?? reports/YAO_SECURITY_INVARIANTS.csv
+?? reports/benchmark_results.json
+?? reports/dtc245220047_Vu_Ngoc_Thien_de_tai_2.docx
+?? reports/dtc245220047_Vu_Ngoc_Thien_de_tai_2_v2.docx
+?? reports/giai_thich_thuat_toan.md
+?? scripts/export_algorithm_report_docx.py
+?? scripts/export_bao_cao_yao.py
+?? tests/test_gui_yaf.py
+?? tests/test_restore_rollback.py
+?? tests/test_security_controls.py
+?? tests/test_yaf_format.py
+?? ui/theme.py
+?? yao/auth_html.py
+?? yao/benchmark.py
+?? yao/cli.py
+?? yao/path_safety.py
+?? yao/staging.py
+--- git diff --stat ---
+ README_local.md                                    |    51 +-
+ benchmark.py                                       |   130 +-
+ document/01_yeu_cau_va_pham_vi.md                  |    87 +-
+ document/02_bao_cao_ky_thuat.md                    |   253 +-
+ document/03_cai_dat_va_chay.md                     |    78 +-
+ document/04_huong_dan_su_dung.md                   |   103 +-
+ document/README.md                                 |    64 +-
+ document/minh_chung/cai-dat.png                    |   Bin 58856 -> 91561 bytes
+ document/minh_chung/khoi-phuc.png                  |   Bin 64333 -> 78141 bytes
+ document/minh_chung/lich-su.png                    |   Bin 39611 -> 65945 bytes
+ .../local-validation-20261222T070004Z/bandit.json  |    15 -
+ .../benchmark.json                                 |    15 -
+ .../dependencies.json                              |    15 -
+ .../hexstrike.log                                  |   576 -
+ .../metadata.json                                  |    40 -
+ .../local-validation-20261222T070004Z/ruff.json    |    15 -
+ .../local-validation-20261222T070004Z/tests.json   |    15 -
+ .../local-validation-20261222T070054Z/bandit.json  |    15 -
+ .../benchmark.json                                 |    15 -
+ .../dependencies.json                              |    15 -
+ .../hexstrike.log                                  |   578 -
+ .../metadata.json                                  |    91 -
+ .../local-validation-20261222T070054Z/ruff.json    |    15 -
+ .../local-validation-20261222T070054Z/tests.json   |    15 -
+ .../local-validation-20261222T070136Z/bandit.json  |    15 -
+ .../benchmark.json                                 |    15 -
+ .../dependencies.json                              |    15 -
+ .../hexstrike.log                                  |   578 -
+ .../metadata.json                                  |    91 -
+ .../local-validation-20261222T070136Z/ruff.json    |    15 -
+ .../local-validation-20261222T070136Z/tests.json   |    15 -
+ .../local-validation-20261222T071702Z/bandit.json  |    15 -
+ .../benchmark.json                                 |    15 -
+ .../dependencies.json                              |    15 -
+ .../hexstrike.log                                  |   356 -
+ .../metadata.json                                  |    91 -
+ .../local-validation-20261222T071702Z/ruff.json    |    15 -
+ .../local-validation-20261222T071702Z/tests.json   |    15 -
+ .../local-validation-20261223T222550Z/bandit.json  |    15 -
+ .../benchmark.json                                 |    15 -
+ .../dependencies.json                              |    15 -
+ .../hexstrike.log                                  | 69679 -------------------
+ .../metadata.json                                  |    91 -
+ .../local-validation-20261223T222550Z/ruff.json    |    15 -
+ .../local-validation-20261223T222550Z/tests.json   |    15 -
+ .../local-validation-20261223T222954Z/bandit.json  |    15 -
+ .../benchmark.json                                 |    15 -
+ .../dependencies.json                              |    15 -
+ .../hexstrike.log                                  |   429 -
+ .../metadata.json                                  |    91 -
+ .../local-validation-20261223T222954Z/ruff.json    |    15 -
+ .../local-validation-20261223T222954Z/tests.json   |    15 -
+ .../local-validation-20261223T223046Z/bandit.json  |    15 -
+ .../benchmark.json                                 |    15 -
+ .../dependencies.json                              |    15 -
+ .../hexstrike.log                                  |   431 -
+ .../metadata.json                                  |    91 -
+ .../local-validation-20261223T223046Z/ruff.json    |    15 -
+ .../local-validation-20261223T223046Z/tests.json   |    15 -
+ .../local-validation-20261223T224205Z/bandit.json  |    15 -
+ .../benchmark.json                                 |    15 -
+ .../dependencies.json                              |    15 -
+ .../hexstrike.log                                  |   446 -
+ .../metadata.json                                  |    91 -
+ .../local-validation-20261223T224205Z/ruff.json    |    15 -
+ .../local-validation-20261223T224205Z/tests.json   |    15 -
+ .../local-validation-20261223T224636Z/bandit.json  |    15 -
+ .../benchmark.json                                 |    15 -
+ .../dependencies.json                              |    15 -
+ .../hexstrike.log                                  |   496 -
+ .../metadata.json                                  |    91 -
+ .../local-validation-20261223T224636Z/ruff.json    |    15 -
+ .../local-validation-20261223T224636Z/tests.json   |    15 -
+ .../local-validation-20261223T224732Z/bandit.json  |    15 -
+ .../benchmark.json                                 |    15 -
+ .../dependencies.json                              |    15 -
+ .../hexstrike.log                                  |   484 -
+ .../metadata.json                                  |    91 -
+ .../local-validation-20261223T224732Z/ruff.json    |    15 -
+ .../local-validation-20261223T224732Z/tests.json   |    15 -
+ .../local-validation-20261223T224811Z/bandit.json  |    15 -
+ .../benchmark.json                                 |    15 -
+ .../dependencies.json                              |    15 -
+ .../hexstrike.log                                  |   458 -
+ .../metadata.json                                  |    91 -
+ .../local-validation-20261223T224811Z/ruff.json    |    15 -
+ .../local-validation-20261223T224811Z/tests.json   |    15 -
+ .../local-validation-20261223T232154Z/bandit.json  |    15 -
+ .../benchmark.json                                 |    15 -
+ .../dependencies.json                              |    15 -
+ .../hexstrike.log                                  |   491 -
+ .../metadata.json                                  |    91 -
+ .../local-validation-20261223T232154Z/ruff.json    |    15 -
+ .../local-validation-20261223T232154Z/tests.json   |    15 -
+ document/minh_chung/sao-luu.png                    |   Bin 82937 -> 80442 bytes
+ document/minh_chung/tong-quan.png                  |   Bin 89439 -> 141947 bytes
+ requirements.txt                                   |     2 +-
+ scripts/build_document.py                          |    79 +-
+ tests/probe_ui_close.py                            |    40 -
+ tests/test_archive.py                              |   107 +-
+ tests/test_auth_permissions.py                     |   611 +-
+ tests/test_folder_backup.py                        |   139 -
+ tests/test_functional.py                           |   143 -
+ tests/test_ui.py                                   |   489 -
+ ui/branding.py                                     |     3 +
+ ui/dialogs.py                                      |   233 +-
+ ui/main_window.py                                  |   967 +-
+ ui/pages.py                                        |    99 +-
+ ui/picker.py                                       |    27 +-
+ ui/widgets.py                                      |    49 +-
+ yao/archive.py                                     |  1250 +-
+ yao/auth.py                                        |   832 +-
+ yao/crypto.py                                      |   184 +-
+ yao/devices.py                                     |    15 +-
+ yao/errors.py                                      |    56 +-
+ yao/folder_backup.py                               |   180 +-
+ yao/permissions.py                                 |    47 +-
+ yao/sources.py                                     |    38 +-
+ yao/state.py                                       |   352 +-
+ 119 files changed, 4377 insertions(+), 79274 deletions(-)

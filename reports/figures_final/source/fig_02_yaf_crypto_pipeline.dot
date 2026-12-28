@@ -1,0 +1,40 @@
+digraph YafCryptoPipeline {
+    rankdir=TB;
+    fontname="DejaVu Sans";
+    node [shape=record, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, penwidth=1.6];
+    edge [fontname="DejaVu Sans", fontsize=10, color="#3C424B", penwidth=1.5];
+
+    pw   [label="{[BÍ MẬT] Mật khẩu archive|Tạo mới >= 12 ký tự (không lưu đĩa)}", fillcolor="#FDF2F4", color="#672B3D"];
+    salt [label="{[CÔNG KHAI] salt & archive_id|16B + 16B từ os.urandom()}", style="rounded,filled,dashed", fillcolor="#FAF8F5", color="#3C424B"];
+    hdr  [label="{[CÔNG KHAI] header_bytes (UTF-8 JSON)|6 trường: format='YAO', version=2, archive_id, chunk_size, cipher, kdf}", style="rounded,filled,dashed", fillcolor="#FAF8F5", color="#3C424B"];
+
+    sha_hdr [label="{Hàm băm SHA-256 (Không mã hóa)|header_hash = SHA-256(header_bytes) (32B)}", fillcolor="#EEF2F6", color="#3C424B"];
+    argon2  [label="{Argon2id KDF (RFC 9106)|t=3, m=65536 KiB (64 MiB), p=2, L=32B -> master_key}", fillcolor="#FDF2F4", color="#672B3D"];
+    hkdf    [label="{HKDF-SHA256 (RFC 5869)|IKM = master_key, salt = header_hash; del master_key}", fillcolor="#FDF2F4", color="#672B3D"];
+
+    enc_k [label="{[KHÓA RAM] enc_key (32B)|info = b'YAO2-RECORD-AEAD'}", fillcolor="#FDF2F4", color="#672B3D"];
+    man_k [label="{[KHÓA RAM] manifest_key (32B)|info = b'YAO2-TRAILER-AEAD'}", fillcolor="#FDF2F4", color="#672B3D"];
+
+    gcm_r [label="{AES-256-GCM Khung 'R' (seq = 0..N-1)|Plaintext: INNER_RECORD(19B) || path_utf8 || data_bytes\nNonce_R (công khai): b'Y2RC' || U64(seq) | AAD_R (45B rõ): header_hash || prefix_R}", fillcolor="#F5EDE4", color="#672B3D", penwidth=2.0];
+    sha_s [label="{Hàm băm luồng tích lũy SHA-256 (Không mã hóa)|stream_sha256 = SHA-256(b'YAO2' || U32(hdr_len) || header_bytes || sum(prefix_R || ct_tag_R))}", fillcolor="#EEF2F6", color="#3C424B"];
+    gcm_t [label="{AES-256-GCM Authenticated Trailer 'T' (seq = N)|Plaintext: TrailerJSON (stream_sha256, record_count, files, dirs, bytes, skipped, source_names)\nNonce_T (công khai): b'Y2TR' || U64(N) | AAD_T (45B rõ): header_hash || prefix_T}", fillcolor="#F5EDE4", color="#672B3D", penwidth=2.0];
+
+    yaf_file [label="{Bố cục nhị phân tệp .yaf (Big-Endian)|[RÕ] b'YAO2' (4B) | [RÕ] hdr_len U32 (4B) | [RÕ] header_bytes | [MÃ HÓA AEAD] Record 'R' 0..N-1 | [MÃ HÓA AEAD] Trailer 'T' (seq=N) | EOF (0B dư)}", fillcolor="#F6FAF7", color="#23533A", penwidth=2.0];
+
+    pw -> argon2;
+    salt -> argon2;
+    hdr -> sha_hdr;
+    argon2 -> hkdf [label="master_key"];
+    sha_hdr -> hkdf [label="header_hash"];
+    hkdf -> enc_k;
+    hkdf -> man_k;
+    enc_k -> gcm_r;
+    sha_hdr -> gcm_r [style=dashed, label="AAD"];
+    hdr -> sha_s;
+    gcm_r -> sha_s [label="prefix_R || ct_tag_R"];
+    sha_s -> gcm_t [label="stream_sha256"];
+    man_k -> gcm_t;
+    sha_hdr -> gcm_t [style=dashed, label="AAD"];
+    gcm_r -> yaf_file;
+    gcm_t -> yaf_file;
+}

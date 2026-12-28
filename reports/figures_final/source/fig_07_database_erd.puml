@@ -1,0 +1,84 @@
+@startuml
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam ClassBorderColor #672B3D
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassHeaderBackgroundColor #F5EDE4
+
+entity "users" as users {
+  * **id** : INTEGER <<PK>>
+  --
+  * username : TEXT <<UNIQUE>>
+  * password_salt : TEXT
+  * password_hash : TEXT
+  * kdf_params : TEXT
+  * created_at : TEXT
+  * auth_provider : TEXT = 'local'
+  * oauth_issuer : TEXT = '' <<UQ*>>
+  * oauth_sub : TEXT = '' <<UQ*>>
+  * email : TEXT = ''
+  * email_verified : INTEGER = 0
+  * display_name : TEXT = ''
+  --
+  UQ* idx_users_oauth_identity(oauth_issuer, oauth_sub) WHERE != ''
+}
+
+entity "device_permissions" as perms {
+  * **id** : INTEGER <<PK>>
+  --
+  * username : TEXT <<UQ1>>
+  * device_id : TEXT <<UQ1>>
+  * scope : TEXT <<UQ1>>
+  * path : TEXT <<UQ1>>
+  * granted_at : TEXT
+  --
+  UQ1 UNIQUE(username, device_id, scope, path)
+}
+
+entity "login_attempts" as attempts {
+  * **id** : INTEGER <<PK>>
+  --
+  * username : TEXT <<IX1>>
+  * source_key : TEXT <<IX1>>
+  * attempted_at : INTEGER <<IX1>>
+  --
+  IX1 idx_login_attempts_lookup(username, source_key, attempted_at)
+}
+
+entity "history" as history {
+  * **id** : INTEGER <<PK>>
+  --
+  * created : TEXT
+  * kind : TEXT
+  * destination : TEXT
+  * status : TEXT
+  * files : INTEGER
+  * bytes : INTEGER
+  * seconds : REAL
+  * message : TEXT
+  * session_name : TEXT = ''
+  * app_version : TEXT = ''
+  * device_id : TEXT = ''
+  * username : TEXT = ''
+  * source : TEXT = ''
+  * task_status : TEXT = ''
+  * verification_status : TEXT = ''
+  * skipped : INTEGER = 0
+  * failed : INTEGER = 0
+  * warnings : TEXT = '[]'
+}
+
+entity "settings" as settings {
+  * **key** : TEXT <<PK>>
+  --
+  * value : TEXT
+}
+
+' Schema thực tế trong yao/state.py KHÔNG khai báo FOREIGN KEY vật lý.
+' Các đường nét đứt dưới đây biểu diễn liên kết tham chiếu logic theo cột username.
+users .. perms : "Liên kết logic: username\n(Không khai báo FOREIGN KEY)"
+users .. history : "Liên kết logic: username\n(Không FK để bảo toàn vết kiểm toán)"
+@enduml

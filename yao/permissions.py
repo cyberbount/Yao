@@ -14,7 +14,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .sources import _is_wsl, normalize_user_path
+from .sources import is_wsl, normalize_user_path
 from .state import StateStore
 
 
@@ -80,7 +80,7 @@ def device_profile() -> dict[str, str]:
     hostname = socket.gethostname() or platform.node() or "local-device"
     if platform.system() == "Linux":
         os_name = _read_linux_os_name()
-        os_short = f"{os_name} (WSL2)" if _is_wsl() else os_name
+        os_short = f"{os_name} (WSL2)" if is_wsl() else os_name
     else:
         os_short = f"{platform.system()} {platform.release()}".strip()
     arch = platform.machine() or "unknown"
@@ -148,41 +148,50 @@ def check_write_access(raw_path: str | Path) -> PermissionCheck:
     """Verify the current OS process can write inside the destination or its nearest parent."""
     normalized = normalize_user_path(raw_path)
     target = Path(normalized).expanduser().absolute()
-    probe_dir = target
-    while not probe_dir.exists():
-        parent = probe_dir.parent
-        if parent == probe_dir:
+    probe_base = target
+    while not probe_base.exists():
+        parent = probe_base.parent
+        if parent == probe_base:
             break
-        probe_dir = parent
-    if not probe_dir.exists() or not probe_dir.is_dir():
+        probe_base = parent
+    if not probe_base.exists() or not probe_base.is_dir():
         return PermissionCheck(
             "write",
             str(target),
             False,
-            f"Không tìm thấy thư mục cha hợp lệ để ghi: {probe_dir}",
+            f"Không tìm thấy thư mục cha hợp lệ để ghi: {probe_base}",
         )
     try:
-        if not os.access(probe_dir, os.W_OK | os.X_OK):
+        resolved_probe = probe_base.resolve()
+        resolved_target = (
+            resolved_probe
+            if probe_base == target
+            else resolved_probe / target.relative_to(probe_base)
+        )
+    except OSError:
+        resolved_target = target
+    try:
+        if not os.access(probe_base, os.W_OK | os.X_OK):
             return PermissionCheck(
                 "write",
-                str(target),
+                str(resolved_target),
                 False,
-                f"Thiếu quyền ghi vào {probe_dir} trên hệ điều hành.",
+                f"Thiếu quyền ghi vào {probe_base} trên hệ điều hành.",
             )
         with tempfile.NamedTemporaryFile(
-            dir=probe_dir, prefix=".yao-perm-", delete=True
+            dir=probe_base, prefix=".yao-perm-", delete=True
         ):
             pass
-        return PermissionCheck("write", str(target), True, "Quyền ghi hợp lệ.")
+        return PermissionCheck("write", str(resolved_target), True, "Quyền ghi hợp lệ.")
     except PermissionError:
         return PermissionCheck(
             "write",
-            str(target),
+            str(resolved_target),
             False,
-            f"Hệ điều hành từ chối quyền ghi tại {probe_dir} (PermissionError).",
+            f"Hệ điều hành từ chối quyền ghi tại {probe_base} (PermissionError).",
         )
     except OSError as exc:
-        return PermissionCheck("write", str(target), False, f"Không thể ghi: {exc}")
+        return PermissionCheck("write", str(resolved_target), False, f"Không thể ghi: {exc}")
 
 
 def preflight_permissions(
@@ -210,8 +219,8 @@ def preflight_permissions(
 
 def _is_path_covered(granted_path: str, requested_path: str) -> bool:
     try:
-        granted = Path(granted_path)
-        requested = Path(requested_path)
+        granted = Path(granted_path).resolve()
+        requested = Path(requested_path).resolve()
     except OSError:
         return granted_path == requested_path
     return requested == granted or requested.is_relative_to(granted)

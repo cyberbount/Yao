@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 from PySide6.QtCore import Property, QPointF, QRectF, Qt
@@ -30,6 +31,8 @@ def load_jetbrains_mono(point_size: int = 10) -> QFont:
     global _FONTS_LOADED
     if not _FONTS_LOADED:
         font_dir = Path(__file__).resolve().parent / "assets" / "fonts"
+        if not font_dir.is_dir() and hasattr(sys, "_MEIPASS"):
+            font_dir = Path(sys._MEIPASS) / "ui" / "assets" / "fonts"
         if font_dir.is_dir():
             for ttf in sorted(font_dir.glob("*.ttf")):
                 QFontDatabase.addApplicationFont(str(ttf))

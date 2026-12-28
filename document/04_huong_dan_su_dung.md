@@ -1,50 +1,53 @@
-# 04. Hướng dẫn sử dụng Yao 0.1.0
+# 04. Hướng dẫn sử dụng Yao (`v0.2.0`)
 
-## 1. Chuẩn bị
+## 1. Khởi động & Xác thực truy cập thiết bị
 
-Chạy ứng dụng theo [hướng dẫn cài đặt](03_cai_dat_va_chay.md). Lần đầu nên sử dụng một thư mục dữ liệu thử và một thư mục khôi phục mới/rỗng. Chọn nơi lưu bản sao nằm ngoài thư mục nguồn. Ghi nhớ mật khẩu: ứng dụng hiện không có chức năng lấy lại mật khẩu.
+1. Chạy ứng dụng bằng `.venv/bin/python app.py`.
+2. Màn hình **Splash (`SplashScreen`)** hiển thị logo Yao cùng trạng thái khởi động lõi `Argon2id · AES-256-GCM`.
+3. Cửa sổ **Xác thực (`AuthDialog`)** hỗ trợ 2 hình thức:
+   - **Qua trình duyệt Chrome (`LocalAuthServer`):** Mở trang xác thực cục bộ `127.0.0.1` có chống CSRF (`state`) và mã một lần (`code`), hoặc đăng nhập bằng **Google OAuth 2.0 PKCE** (nếu cấu hình Client ID).
+   - **Trực tiếp tại ứng dụng:** Chuyển sang form đăng nhập / tạo tài khoản cục bộ chạy Argon2id trên luồng nền.
+   - *Lưu ý an toàn:* Nếu nhập sai mật khẩu tài khoản quá 5 lần trong 300 giây, hệ thống tạm khóa đăng nhập cục bộ để chống dò mật khẩu.
 
-Giao diện có hai khối chức năng trên trang Tổng quan: “Tạo bản sao lưu” và “Khôi phục dữ liệu”. Có thể cần cuộn xuống để nhìn đầy đủ khối khôi phục. Các nút sidebar hiện là khung bố cục, chưa chuyển trang.
+## 2. Trang Tổng quan
 
-## 2. Tạo bản sao lưu
+Hiển thị trung tâm điều khiển với:
+- Thông tin thiết bị thực (`hostname`, hệ điều hành, kiến trúc CPU, mã phần cứng băm SHA-256) và số vùng lưu trữ đã cấp quyền.
+- 4 thẻ chỉ số: *Bản sao hoàn tất*, *Dữ liệu đã sao lưu*, *Khôi phục thành công*, *Toàn vẹn GCM*.
+- Biểu đồ cột hoạt động 7 ngày gần nhất, trạng thái các phân vùng ổ đĩa, 3 sự kiện bảo mật gần nhất.
+- Hai nút công cụ nhanh:
+  - **`◈ Quét thiết bị · Ổ đĩa`:** Mở `DeviceInspectorDialog` dò USB, NVMe SSD, SATA SSD, HDD; cấp/thu hồi quyền đọc & ghi theo ổ đĩa.
+  - **`◈ Thống kê hiệu năng`:** Mở `BenchmarkDialog` xem bảng phân rã hiệu năng hoặc chạy đo trực tiếp 4 mức `1, 10, 50, 100 MiB`.
 
-1. Bấm “Chọn nguồn”. Chọn tệp nếu cần sao lưu một tệp.
-2. Nếu muốn chọn thư mục, hủy hộp chọn tệp đầu tiên; ứng dụng hiện mở tiếp hộp chọn thư mục. Đây là thao tác tạm của bản 0.1.0, cần cải thiện.
-3. Bấm “Lưu bản sao”, chọn tên gói `.yao` nằm ngoài nguồn. Nên dùng tên mới cho mỗi lần thử để tránh ghi đè bản cũ.
-4. Nhập mật khẩu vào ô mã hóa. Không để trống.
-5. Bấm “Sao lưu ngay”. Hai nút chạy tác vụ bị vô hiệu hóa trong lúc xử lý; thanh tiến độ hiện trạng thái đang chạy và nhãn cập nhật tên tệp.
-6. Chờ thông báo hoàn tất. Kiểm tra gói `.yao` được tạo tại nơi đã chọn.
+## 3. Trang Sao lưu
 
-Thanh tiến độ hiện chưa biểu diễn phần trăm thực. Mật khẩu chưa có ô xác nhận lần hai và chưa tự xóa sau tác vụ. Không đóng cửa sổ khi đang xử lý trong bản này vì lỗi UI-05 còn mở.
+1. **Chọn nguồn dữ liệu (`01 / Nguồn dữ liệu`):**
+   - Dùng **Thêm tệp**, **Thêm thư mục**, tích chọn nhanh ổ đĩa, hoặc nhập đường dẫn trực tiếp (trên WSL hỗ trợ tự ánh xạ đường dẫn ổ Windows như `D:\Docs`).
+   - Có thể chọn nhiều nguồn cùng lúc; hệ thống tự loại trùng nguồn lồng nhau.
+2. **Quét phạm vi:** Bấm **Quét nguồn đã chọn** để kiểm tra tổng số tệp, thư mục, dung lượng và xem trước tối đa 250 tệp (liên kết tượng trưng/tệp đặc biệt bị bỏ qua).
+3. **Nơi lưu & Mật khẩu (`02 / Nơi lưu và mật khẩu`):**
+   - Chọn thư mục bản sao mới (nằm ngoài tất cả thư mục nguồn).
+   - Nhập mật khẩu và quan sát **thanh đo độ mạnh mật khẩu (0–100)** (`Yếu` / `Trung bình` / `Mạnh` / `Rất mạnh`), sau đó nhập lại xác nhận mật khẩu.
+   - Bấm **Tạo bản sao**. Khi bật chế độ yêu cầu phê duyệt thiết bị, hộp thoại `PermissionDialog` yêu cầu xác nhận quyền đọc/ghi cho các đường dẫn mới.
+   - Có thể bấm **Hủy tác vụ** bất kỳ lúc nào; nếu hủy giữa chừng, thư mục tạm bị xóa sạch.
 
-## 3. Khôi phục dữ liệu
+## 4. Trang Khôi phục
 
-1. Trong khối Khôi phục, bấm “Chọn bản sao” và mở gói `.yao`.
-2. Bấm “Chọn thư mục”, chọn một thư mục thử mới/rỗng.
-3. Nhập đúng mật khẩu của gói và bấm “Khôi phục”.
-4. Chờ thông báo kết quả; mở đích và đối chiếu nội dung/cây thư mục.
+1. **Chọn bản sao (`01 / Bản sao cần khôi phục`):** Chọn thư mục chứa `data.enc` và `metadata.json`. Bấm **Đọc thông tin bản sao** để kiểm tra ngày tạo, số tệp và dung lượng gốc.
+2. **Nhập mật khẩu giải mã** (có nút mắt hiện/ẩn).
+3. **Chọn vị trí khôi phục (`02 / Vị trí khôi phục`):** Chọn thư mục đích tách biệt với thư mục bản sao và chọn chính sách trùng tên (*Dừng nếu có tệp trùng tên* hoặc *Ghi đè tệp trùng tên có xác nhận*).
+4. Bấm **Khôi phục dữ liệu**. Dữ liệu được giải mã và kiểm chứng toàn bộ trong thư mục đệm staging trước khi đưa vào đích.
 
-Sao lưu một tệp thì đích chứa tệp mang tên gốc. Sao lưu thư mục thì các mục bên trong nguồn được đưa trực tiếp vào đích. Ứng dụng không tự tạo thêm một thư mục bao mang tên nguồn.
+## 5. Trang Lịch sử & Xuất CSV chi tiết
 
-Nếu có tệp trùng tên, giao diện hiện chưa cho chọn ghi đè/bỏ qua/đổi tên; lõi mặc định báo lỗi. Một số tệp trước chỗ xung đột có thể đã được chép ra. Đừng hiểu thông báo thất bại là đích hoàn toàn chưa thay đổi.
+- Xem toàn bộ lịch sử tác vụ thành công, thất bại hoặc đã hủy (không lưu mật khẩu hay khóa).
+- Chọn một dòng để **Mở vị trí** hoặc **Dùng bản sao này** chuyển nhanh sang trang *Khôi phục*.
+- Bấm **Xuất CSV** để lưu báo cáo định dạng `UTF-8 BOM` gồm:
+  - Khối thông tin phiên xuất (phiên bản ứng dụng, tên phiên xuất, ngày giờ cụ thể kèm múi giờ UTC, thiết bị xuất, tài khoản xuất, đường dẫn tệp CSV đích, tổng số bản ghi).
+  - Bảng 19 cột chi tiết từng tác vụ, đã tích hợp lọc **chống CSV Formula Injection** (`'`).
 
-## 4. Thông báo thường gặp
+## 6. Trang Cài đặt
 
-| Thông báo/tình huống | Ý nghĩa và xử lý |
-|---|---|
-| Thiếu thông tin | Điền đủ nguồn/gói, đích và mật khẩu |
-| Mật khẩu sai hoặc bản sao lưu đã bị thay đổi | Thử lại mật khẩu đã lưu; nếu vẫn lỗi, kiểm tra đúng gói và sử dụng bản sao khác đã xác nhận tốt |
-| Source/Archive does not exist | Kiểm tra đường dẫn hoặc thiết bị lưu trữ còn kết nối |
-| Archive cannot be stored inside source | Chọn nơi lưu ngoài thư mục nguồn |
-| Destination already exists | Đích có tệp trùng tên; chuyển sang thư mục thử mới |
-| Not a Yao archive / Archive ended unexpectedly | Tệp không có định dạng phù hợp hoặc đọc không đủ dữ liệu; không coi là khôi phục thành công |
-
-Một số lỗi lõi hiện còn tiếng Anh. Sau lỗi, kiểm tra cả thông báo lẫn thư mục đích. Chưa có lịch sử tác vụ được lưu để xem lại khi mở ứng dụng lần sau.
-
-## 5. Chức năng chưa có
-
-Lịch sử, cài đặt, hẹn lịch, sao lưu tăng dần, chọn nhiều nguồn rời nhau, hủy tác vụ, xuất báo cáo từ UI và bản `.exe` chưa được hoàn thiện. Không dùng sidebar hoặc lời giới thiệu giao diện làm minh chứng các chức năng này đã chạy.
-
-## 6. Demo nhanh
-
-Tạo thư mục `demo-source` chứa văn bản, CSV và một thư mục con. Sao lưu thành tên mới, khôi phục vào `demo-restored` mới, mở lại tệp và đối chiếu. Chạy bộ test để xem các tình huống sai mật khẩu, dữ liệu bị sửa, đường dẫn không hợp lệ và các lỗi đã biết. Kịch bản chi tiết nằm ở [tài liệu 05](05_kich_ban_kiem_thu.md).
+- Thiết lập thư mục sao lưu/khôi phục mặc định, tùy chọn tự xóa ô mật khẩu sau mỗi tác vụ, và Google OAuth Client ID (tùy chọn).
+- Đổi mật khẩu tài khoản cục bộ (`ChangePasswordDialog`) hoặc thu hồi toàn bộ quyền đọc/ghi đã ghi nhớ trên thiết bị hiện tại.
+- Chuyển đổi **Chế độ Ngày / Đêm** ở thanh bên trái (`sidebar`).
