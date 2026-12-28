@@ -250,4 +250,4 @@ Chi tiết xem [YAO_INDEPENDENT_ACCEPTANCE_REVIEW.md](reports/YAO_INDEPENDENT_AC
 
 ## Giấy phép
 
-Repository hiện chưa khai báo tệp LICENSE. Hãy bổ sung giấy phép phù hợp trước khi phân phối công khai nếu dự án yêu cầu.
+Dự án được phát hành theo [MIT License](LICENSE).
