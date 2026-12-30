@@ -110,14 +110,14 @@
   <polygon points="205.0,572.0 198.5,559.0 211.5,559.0" fill="#672B3D"/>
   <polyline points="160.0,878.0 160.0,924.0" fill="none" stroke="#23533A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8,5"/>
   <polygon points="160.0,934.0 153.5,921.0 166.5,921.0" fill="#23533A"/>
-  <rect x="163.8" y="893.0" width="256.3" height="25.0" rx="4" ry="4" fill="#FFFFFF" fill-opacity="0.95"/>
-  <text x="292.0" y="912.0" text-anchor="middle" font-family="DejaVu Sans" font-size="18.0" font-weight="bold" fill="#23533A">Đọc / Ghi .yaf &amp; Staging</text>
-  <polyline points="889.0,818.0 889.0,892.0 510.0,892.0 510.0,924.0" fill="none" stroke="#7C4D1E" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8,5"/>
+  <rect x="163.8" y="895.2" width="256.3" height="24.8" rx="4" ry="4" fill="#FFFFFF" fill-opacity="0.95"/>
+  <text x="292.0" y="914.0" text-anchor="middle" font-family="DejaVu Sans" font-size="17.8" font-weight="bold" fill="#23533A">Đọc / Ghi .yaf &amp; Staging</text>
+  <polyline points="889.0,818.0 889.0,902.0 510.0,902.0 510.0,924.0" fill="none" stroke="#7C4D1E" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8,5"/>
   <polygon points="510.0,934.0 503.5,921.0 516.5,921.0" fill="#7C4D1E"/>
-  <rect x="524.7" y="865.0" width="206.5" height="25.0" rx="4" ry="4" fill="#FFFFFF" fill-opacity="0.95"/>
-  <text x="628.0" y="884.0" text-anchor="middle" font-family="DejaVu Sans" font-size="18.0" font-weight="bold" fill="#7C4D1E">Xác minh chéo .yaf</text>
-  <polyline points="708.0,878.0 708.0,924.0" fill="none" stroke="#3C424B" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-  <polygon points="708.0,934.0 701.5,921.0 714.5,921.0" fill="#3C424B"/>
-  <rect x="727.8" y="899.0" width="108.4" height="25.0" rx="4" ry="4" fill="#FFFFFF" fill-opacity="0.95"/>
-  <text x="782.0" y="918.0" text-anchor="middle" font-family="DejaVu Sans" font-size="18.0" font-weight="bold" fill="#3C424B">SQLite &#x27;?&#x27;</text>
+  <rect x="506.7" y="875.2" width="206.5" height="24.8" rx="4" ry="4" fill="#FFFFFF" fill-opacity="0.95"/>
+  <text x="610.0" y="894.0" text-anchor="middle" font-family="DejaVu Sans" font-size="17.8" font-weight="bold" fill="#7C4D1E">Xác minh chéo .yaf</text>
+  <polyline points="722.0,878.0 722.0,924.0" fill="none" stroke="#3C424B" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="722.0,934.0 715.5,921.0 728.5,921.0" fill="#3C424B"/>
+  <rect x="747.8" y="903.2" width="108.4" height="24.8" rx="4" ry="4" fill="#FFFFFF" fill-opacity="0.95"/>
+  <text x="802.0" y="922.0" text-anchor="middle" font-family="DejaVu Sans" font-size="17.8" font-weight="bold" fill="#3C424B">SQLite &#x27;?&#x27;</text>
 </svg>

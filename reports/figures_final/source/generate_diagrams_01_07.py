@@ -1326,9 +1326,9 @@ def build_fig_06() -> list[str]:
     c.arrow([(205, 546), (205, 572)], color=BURGUNDY)
 
     # Clean separated bottom channels between Tier 2 (y=878) and Tier 3 (y=934)
-    c.arrow([(160, 878), (160, 934)], color=GREEN, dashed=True, label="Đọc / Ghi .yaf & Staging", lx=292, ly=910, label_size=18.0)
-    c.arrow([(889, 818), (889, 892), (510, 892), (510, 934)], color=AMBER, dashed=True, label="Xác minh chéo .yaf", lx=628, ly=882, label_size=18.0)
-    c.arrow([(708, 878), (708, 934)], color=SLATE, label="SQLite '?'", lx=782, ly=916, label_size=18.0)
+    c.arrow([(160, 878), (160, 934)], color=GREEN, dashed=True, label="Đọc / Ghi .yaf & Staging", lx=292, ly=912, label_size=17.8)
+    c.arrow([(889, 818), (889, 902), (510, 902), (510, 934)], color=AMBER, dashed=True, label="Xác minh chéo .yaf", lx=610, ly=892, label_size=17.8)
+    c.arrow([(722, 878), (722, 934)], color=SLATE, label="SQLite '?'", lx=802, ly=920, label_size=17.8)
 
     return c.save_all(3.0)
 
