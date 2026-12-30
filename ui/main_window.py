@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import ctypes
 import os
 import platform
 import sqlite3
@@ -234,7 +235,7 @@ class TaskWorker(QThread):
 class MainWindow(QMainWindow):
     def __init__(self, *, require_auth=False, require_permission_prompt=False):
         super().__init__()
-        self.setWindowTitle(f"{APP_NAME} · Cyber Bount")
+        self.setWindowTitle(f"{APP_NAME} — Sao lưu mã hóa (YAF v2)")
         self.setWindowIcon(brand_icon())
         self.resize(1260, 840)
         self.setMinimumSize(960, 660)
@@ -1380,7 +1381,10 @@ class MainWindow(QMainWindow):
         )
 
     def _open_benchmark_dialog(self) -> None:
-        dialog = BenchmarkDialog(parent=self)
+        dialog = BenchmarkDialog(
+            report_path=self.store.directory / "benchmark_results.json",
+            parent=self,
+        )
         try:
             dialog.exec()
         finally:
@@ -1550,12 +1554,19 @@ class MainWindow(QMainWindow):
                 QUrl.fromLocalFile(str(path if path.is_dir() else path.parent))
             )
 
+    def open_archive_for_restore(self, archive_path: str | Path) -> None:
+        """Pre-populate the Restore page with an archive path and show unverified preview only."""
+        cleaned = str(archive_path or "").strip()
+        if not cleaned or self._thread is not None:
+            return
+        self.restore_archive_edit.setText(cleaned)
+        self._show_metadata()
+        self.navigate(2)
+
     def _restore_history(self):
         entry = self._selected_history()
         if entry and self._thread is None:
-            self.restore_archive_edit.setText(entry["destination"])
-            self._show_metadata()
-            self.navigate(2)
+            self.open_archive_for_restore(entry["destination"])
 
     @staticmethod
     def _format_log_timestamp(raw: str) -> str:
@@ -1757,11 +1768,42 @@ class MainWindow(QMainWindow):
         )
 
 
+def _set_windows_app_user_model_id() -> None:
+    """Bind a stable Windows taskbar AppUserModelID before creating QApplication/windows."""
+    if sys.platform != "win32":
+        return
+    try:
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(
+            "Yao.EncryptedBackup.Desktop.0.2"
+        )
+    except (AttributeError, OSError):
+        pass
+
+
+def _extract_initial_archive_arg(argv: list[str]) -> Path | None:
+    """Select an archive argument by magic/content first, or surface fake .yaf/.yao for fail-closed preview."""
+    for raw in argv[1:]:
+        if not raw or raw.startswith("-"):
+            continue
+        candidate = Path(normalize_user_path(raw)).expanduser()
+        if not candidate.exists():
+            continue
+        try:
+            detect_backup_kind(candidate)
+            return candidate
+        except (InvalidArchiveError, OSError, ValueError):
+            if candidate.is_file() and candidate.suffix.lower() in {ARCHIVE_EXTENSION, ".yao"}:
+                return candidate
+    return None
+
+
 def run():
+    _set_windows_app_user_model_id()
     app = QApplication.instance() or QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(True)
     app.setOrganizationName("Yao")
     app.setApplicationName("Yao")
+    app.setApplicationVersion(YAO_VERSION)
     app.setWindowIcon(brand_icon())
     app.setFont(resolve_ui_font(10))
     app.setStyleSheet(STYLESHEET)
@@ -1771,5 +1813,8 @@ def run():
         window.close()
         window.deleteLater()
         return 0
+    initial_archive = _extract_initial_archive_arg(list(app.arguments()))
+    if initial_archive is not None:
+        window.open_archive_for_restore(initial_archive)
     window.show()
     return app.exec()

@@ -34,17 +34,22 @@ include = [
     "ui/*.py",
     "tests/*.py",
     "docs/*.py",
+    "packaging/*.py",
 ]
 exclude = [
     ".git",
     ".venv",
+    ".venv-win",
     "tools",
     ".ruff_cache",
+    "build",
+    "dist",
+    "release",
 ]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I", "UP", "BLE"]
 
 [tool.bandit]
-targets = ["yao", "ui", "app.py", "benchmark.py"]
-exclude_dirs = ["tests", ".venv", "tools"]
+targets = ["yao", "ui", "app.py", "benchmark.py", "packaging/cli_entry.py"]
+exclude_dirs = ["tests", ".venv", ".venv-win", "tools", "build", "dist", "release"]

@@ -233,7 +233,7 @@ def render_auth_form_page(
           <input type="hidden" name="state" value="{state_val}" />
           <div class="field">
             <label>Tên tài khoản (3–40 ký tự)</label>
-            <input type="text" name="username" required autocomplete="username" placeholder="Ví dụ: cyberbount" />
+            <input type="text" name="username" required autocomplete="username" placeholder="Ví dụ: ten_nguoi_dung" />
           </div>
           <div class="field">
             <label>Mật khẩu (tối thiểu 8 ký tự)</label>

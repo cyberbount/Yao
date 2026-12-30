@@ -2,7 +2,7 @@
 
 Tài liệu này liệt kê các kịch bản **chưa thể xác minh đầy đủ trong môi trường Linux/WSL2** và bắt buộc phải kiểm tra lại trên máy Windows bản địa trước khi tuyên bố tương thích Windows Native hoàn chỉnh.
 
-> **Ghi chú hiện trạng môi trường kiểm chứng:** Trên host hiện tại mới xác nhận có `C:\Users\Moderator\AppData\Local\Programs\Python\Python313\python.exe` (Python `3.13.11`), chưa cài `PySide6`, `argon2-cffi` hoặc `PyInstaller`. Vì vậy chưa chạy được bộ kiểm thử GUI hay file `.exe` trên Windows native ở phiên này.
+> **Ghi chú hiện trạng môi trường kiểm chứng:** Bản Release Candidate v0.2.0 đã được build từ nguồn chuẩn `/home/cyberbount/PY_APP` và kiểm thử tự động + E2E cài đặt/gỡ cài đặt trên máy Windows 11 x64 bản địa (Python `3.13.11`, `PySide6==6.12.1`, `cryptography==51.0.1`, `argon2-cffi==25.1.0`, `PyInstaller==6.22.3`, Inno Setup `6.7.3`). Các hạng mục tương tác hệ điều hành trên **một máy Windows sạch độc lập / Windows Sandbox** (DPI 125–150%, nhấp đúp `.yaf` trong Explorer, cài All Users vào `Program Files`, gỡ trên tài khoản Windows khác) hiện ở trạng thái **NOT VERIFIED** và phải kiểm tra trước khi phát hành rộng rãi.
 
 ---
 

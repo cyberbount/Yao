@@ -1,9 +1,14 @@
 .venv/
+.venv-win/
+.ruff_cache/
 __pycache__/
 *.py[cod]
 .pytest_cache/
 dist/
 build/
+release/
 *.egg-info/
 benchmark-data/
 *.yao
+*.yaf
+~$*.docx

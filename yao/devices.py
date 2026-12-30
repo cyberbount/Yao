@@ -42,6 +42,7 @@ _POWERSHELL_CANDIDATES = (
 )
 
 _HOST_VOLUME_SCRIPT = (
+    "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; "
     "$pd = @{}; "
     "Get-PhysicalDisk | ForEach-Object { $pd[[string]$_.DeviceId] = $_ }; "
     "Get-Volume | Where-Object { $_.DriveLetter -and $_.Size -gt 0 } | ForEach-Object { "
@@ -157,6 +158,13 @@ def _read_sysfs_block_info(dev_source: str) -> dict:
 
 
 def _find_powershell() -> str:
+    if os.name == "nt":
+        sys_root = Path(os.environ.get("SystemRoot") or r"C:\Windows")
+        native_ps = (
+            sys_root / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
+        )
+        if native_ps.is_file():
+            return str(native_ps)
     for cand in _POWERSHELL_CANDIDATES:
         if os.path.isabs(cand):
             if Path(cand).is_file():
@@ -173,13 +181,21 @@ def query_windows_volumes(timeout_sec: float = 5.0) -> list[dict]:
     ps_exe = _find_powershell()
     if not ps_exe:
         return []
+    run_kwargs: dict = {
+        "capture_output": True,
+        "text": True,
+        "encoding": "utf-8",
+        "errors": "replace",
+        "shell": False,
+        "timeout": timeout_sec,
+        "check": False,
+    }
+    if os.name == "nt":
+        run_kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
     try:
         completed = subprocess.run(  # nosec B603 -- fixed system binary and fixed PowerShell command, shell=False.
             [ps_exe, "-NoProfile", "-NonInteractive", "-Command", _HOST_VOLUME_SCRIPT],
-            capture_output=True,
-            text=True,
-            timeout=timeout_sec,
-            check=False,
+            **run_kwargs,
         )
     except (OSError, subprocess.SubprocessError):
         return []

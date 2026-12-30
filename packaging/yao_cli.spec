@@ -1,9 +1,11 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""PyInstaller specification for standalone headless yao-cli (no PySide6)."""
+"""PyInstaller specification for standalone headless yao-cli (strictly zero PySide6/Qt)."""
 
 from pathlib import Path
 
 ROOT = Path(SPECPATH).resolve().parent
+ICON_PATH = ROOT / "packaging" / "assets" / "yao.ico"
+VERSION_PATH = ROOT / "packaging" / "version_info_cli.txt"
 
 a = Analysis(
     [str(ROOT / "packaging" / "cli_entry.py")],
@@ -18,7 +20,7 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=["PySide6", "shiboken6", "tkinter"],
+    excludes=["PySide6", "shiboken6", "tkinter", "matplotlib", "PIL", "pytest"],
     noarchive=False,
     optimize=0,
 )
@@ -36,6 +38,8 @@ exe = EXE(
     upx=False,
     console=True,
     disable_windowed_traceback=False,
+    icon=str(ICON_PATH) if ICON_PATH.is_file() else None,
+    version=str(VERSION_PATH) if VERSION_PATH.is_file() else None,
 )
 
 coll = COLLECT(

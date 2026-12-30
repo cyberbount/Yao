@@ -187,7 +187,7 @@ tools/hexstrike-ai/.venv/bin/bandit \
 
 Bộ test bao phủ NIST AES-GCM, RFC 9106 Argon2id, RFC 5869 HKDF, archive tampering, parser bounds, path safety, rollback, interoperability và tương thích legacy.
 
-Baseline hiện tại có 64 test tự động được ghi nhận đạt trên Linux; Windows có artifact validation riêng với hai điều kiện POSIX được skip.
+Baseline hiện tại có **69 test tự động** (65 test gốc + 4 test portability/đóng gói/UI) đạt trên Linux; trên Windows 11 native đạt 67/69 (skip 2 ca đặc thù POSIX `chmod`).
 
 ## Benchmark
 
@@ -203,14 +203,17 @@ Artifact nằm tại [artifacts/benchmarks](artifacts/benchmarks). Số liệu h
 
 ## Đóng gói Windows
 
-Chạy trên Windows 10/11 bằng PowerShell:
+Chạy trên Windows 10/11 x64 bằng PowerShell (yêu cầu Python 3.12/3.13 GIL-enabled và Inno Setup 6):
 
 ~~~powershell
 Set-ExecutionPolicy -Scope Process Bypass
 .\packaging\build_windows.ps1
 ~~~
 
-Script sẽ tạo .venv-win, cài dependency từ requirements.txt, chạy test native, build Yao.exe/yao-cli.exe bằng PyInstaller và tạo dist\SHA256SUMS.txt.
+Script tự động tách sạch chỉ phần lõi (`yao/`, `ui/`, `tests/`, `docs/` đặc tả, `packaging/`) sang thư mục staging NTFS, cài đặt khóa cứng theo `requirements-build.lock` (`--no-deps`), chạy test native, build `dist\Yao\Yao.exe` và `dist\yao-cli\yao-cli.exe` kèm kiểm tra đóng bảng import PE (`packaging/check_pe_closure.py`), tạo `release\Yao-0.2.0-Portable-x64.zip`, biên dịch `release\Yao-0.2.0-Setup-x64.exe` và xuất `release\SHA256SUMS.txt` cùng `release\release_provenance.json`.
+
+- **Chính sách cài đặt an toàn:** không tự động sửa `PATH` trừ khi người dùng chủ động đánh dấu tùy chọn `Add headless yao-cli to PATH`; gỡ cài đặt giữ nguyên dữ liệu người dùng (`%LOCALAPPDATA%\Yao\state.sqlite3`); `BenchmarkDialog` lưu báo cáo vào thư mục dữ liệu người dùng (không ghi vào `Program Files`).
+- **Chưa ký số Authenticode:** máy Windows khác có thể hiện cảnh báo SmartScreen; mã SHA-256 chỉ kiểm tra toàn vẹn tệp và **không** thay thế chữ ký số.
 
 Xem thêm [docs/BUILD_AND_RECOVERY.md](docs/BUILD_AND_RECOVERY.md) và [docs/WINDOWS_NATIVE_CHECKLIST.md](docs/WINDOWS_NATIVE_CHECKLIST.md).
 
@@ -232,11 +235,11 @@ document/               Tài liệu hướng dẫn và minh chứng học phần
 ## Giới hạn đã biết
 
 - Rollback là best-effort; không bảo đảm atomic tuyệt đối khi mất điện hoặc lỗi phần cứng.
+- Kiểm tra symlink/junction ở user-space (`validate_destination_root_no_symlinks()` đã khắc phục lỗi symlink thư mục cha F-IND-001 kèm regression tests) nhưng không thể loại bỏ tuyệt đối race condition TOCTOU cấp hệ điều hành.
 - Xóa tham chiếu key trong CPython không phải cơ chế xóa vật lý RAM tuyệt đối.
-- Quyền 0o700/0o600 chủ yếu có ý nghĩa trên POSIX; Windows dựa vào ACL.
+- Quyền `0o700`/`0o600` chủ yếu có ý nghĩa trên POSIX; Windows dựa vào NTFS ACL.
 - Google OAuth/OIDC mới được kiểm thử mock; live flow cần OAuth client credentials thật.
-- Windows executable hiện được chứng minh chủ yếu qua log/hash artifact; binary phát hành cần được bàn giao riêng.
-- Independent audit đã tái hiện restore đi qua symlink ở thư mục cha của destination. Đây là vấn đề path-containment cần xử lý trước khi coi hệ thống là production-ready.
+- Bộ cài đặt Windows hiện chưa ký số Authenticode (Windows SmartScreen có thể cảnh báo) và chưa được kiểm thử trên máy Windows sạch/Sandbox độc lập thứ hai.
 
 Chi tiết xem [YAO_INDEPENDENT_ACCEPTANCE_REVIEW.md](reports/YAO_INDEPENDENT_ACCEPTANCE_REVIEW.md).
 
